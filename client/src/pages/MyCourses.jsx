@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import api, { errorMessage } from '../api/client';
 import { fetchMyCourses } from '../store/courseSlice';
+import { useSocketEvent } from '../realtime/SocketProvider';
 import { fetchCategories } from '../store/categorySlice';
 import CourseCard from '../components/CourseCard';
 import { KeyRound, Plus } from 'lucide-react';
@@ -23,7 +24,8 @@ function CreateCourseForm({ onCancel }) {
     setError('');
     try {
       const { data } = await api.post('/courses', form);
-      navigate(`/courses/${data._id}`);
+      // Giống Teams: tạo lớp xong mở ngay hộp thoại thêm thành viên
+      navigate(`/courses/${data._id}?tab=students&invite=1`);
     } catch (err) {
       setError(errorMessage(err));
       setSaving(false);
@@ -62,7 +64,9 @@ function JoinByCode({ onCancel }) {
     setBusy(true);
     setError('');
     try {
-      const { data } = await api.post('/courses/join', { code });
+      // Dán cả link mời cũng được: lấy phần mã sau /join/
+      const fromLink = code.match(/\/join\/([A-Z0-9]+)/i);
+      const { data } = await api.post('/courses/join', { code: fromLink ? fromLink[1] : code });
       navigate(`/courses/${data.courseId}`);
     } catch (err) {
       setError(errorMessage(err));
@@ -73,15 +77,15 @@ function JoinByCode({ onCancel }) {
   return (
     <form onSubmit={submit} className="card mb-5 space-y-3 p-5">
       <h2 className="font-semibold">Tham gia lớp bằng mã</h2>
-      <p className="text-sm text-slate-500">Nhập mã 6 ký tự giảng viên đã gửi cho bạn.</p>
+      <p className="text-sm text-slate-500">Nhập mã 6 ký tự hoặc dán link mời giảng viên đã gửi cho bạn.</p>
       <Alert>{error}</Alert>
       <div className="flex flex-col gap-2 sm:flex-row">
         <input
-          className="input font-mono text-lg uppercase tracking-[0.3em] sm:max-w-[14rem]"
+          className={`input sm:max-w-xs ${code.length <= 12 ? 'font-mono text-lg uppercase tracking-[0.3em]' : ''}`}
           placeholder="VD: AB12CD"
           value={code}
-          maxLength={12}
-          onChange={(e) => setCode(e.target.value.toUpperCase())}
+          maxLength={120}
+          onChange={(e) => setCode(e.target.value.length <= 12 ? e.target.value.toUpperCase() : e.target.value)}
           autoFocus
           required
         />
@@ -99,6 +103,9 @@ export default function MyCourses() {
   const [creating, setCreating] = useState(false);
   const [joining, setJoining] = useState(false);
   const isTeacher = role === 'teacher';
+
+  // Được thêm vào / xóa khỏi lớp: danh sách tự cập nhật
+  useSocketEvent('course:membership', () => dispatch(fetchMyCourses()));
 
   useEffect(() => {
     dispatch(fetchMyCourses());
