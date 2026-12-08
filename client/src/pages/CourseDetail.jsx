@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import api, { errorMessage } from '../api/client';
 import { Alert, Loading, ProgressBar, Tabs } from '../components/ui';
 import CourseEditForm from '../components/course/CourseEditForm';
 import MaterialsTab from '../components/course/MaterialsTab';
 import AssignmentsTab from '../components/course/AssignmentsTab';
 import StudentsTab from '../components/course/StudentsTab';
+import PostsTab from '../components/course/PostsTab';
+import MeetingsTab from '../components/course/MeetingsTab';
+import { useCourseRoom } from '../realtime/SocketProvider';
 
 export default function CourseDetail() {
   const { id } = useParams();
@@ -16,7 +19,9 @@ export default function CourseDetail() {
   const [assignments, setAssignments] = useState([]);
   const [error, setError] = useState('');
   const [actionError, setActionError] = useState('');
-  const [tab, setTab] = useState('materials');
+  const [params, setParams] = useSearchParams();
+  const tab = params.get('tab') || 'posts';
+  const setTab = (t) => setParams({ tab: t }, { replace: true });
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -40,6 +45,9 @@ export default function CourseDetail() {
   useEffect(() => {
     load();
   }, [load]);
+
+  // Nhận bài đăng / buổi họp mới theo thời gian thực khi đang xem khóa học
+  useCourseRoom(id, Boolean(data && (data.canManage || data.enrolled)));
 
   const run = async (fn) => {
     setBusy(true);
@@ -87,8 +95,10 @@ export default function CourseDetail() {
     setData((d) => ({ ...d, completedMaterials, progress: p }));
 
   const tabs = [
+    { key: 'posts', label: 'Bảng tin' },
     { key: 'materials', label: `Tài liệu (${course.materials.length})` },
     { key: 'assignments', label: `Bài tập (${assignments.length})` },
+    { key: 'meetings', label: 'Lịch họp' },
   ];
   if (canManage) tabs.push({ key: 'students', label: `Sinh viên (${data.studentCount ?? 0})` });
 
@@ -146,6 +156,8 @@ export default function CourseDetail() {
       {canView ? (
         <>
           <Tabs tabs={tabs} active={tab} onChange={setTab} />
+          {tab === 'posts' && <PostsTab courseId={id} canManage={canManage} />}
+          {tab === 'meetings' && <MeetingsTab courseId={id} canManage={canManage} />}
           {tab === 'materials' && (
             <MaterialsTab
               course={course}
