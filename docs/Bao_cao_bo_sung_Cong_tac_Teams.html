@@ -38,6 +38,7 @@
   .table-caption { text-align: center; font-style: italic; font-size: 11pt; margin: 0.8em 0 0.2em; break-after: avoid; }
   figure { margin: 0.8em 0; break-inside: avoid; text-align: center; }
   figure img { max-width: 100%; max-height: 9.2cm; border: 1px solid #bbb; }
+  figure.small img { max-height: 6.4cm; }
   figure.pair { display: flex; justify-content: center; gap: 0.8cm; }
   figure.pair > div { width: 5.2cm; }
   figure.pair img { width: 100%; max-height: none; }
@@ -92,11 +93,14 @@
     <li>5. Các chức năng giai đoạn 2
       <ol><li>5.1. Kênh trong lớp</li><li>5.2. Vào lớp bằng mã lớp</li><li>5.3. Tab Tệp</li><li>5.4. Chat nâng cao</li><li>5.5. Gọi video trong chat</li><li>5.6. Tìm kiếm không phân biệt dấu</li><li>5.7. Hồ sơ cá nhân và trạng thái</li><li>5.8. Thông báo đẩy trên trình duyệt</li><li>5.9. Xuất bảng điểm Excel</li><li>5.10. Giao diện trên điện thoại</li></ol>
     </li>
-    <li>6. Tài liệu API bổ sung</li>
-    <li>7. Bảo mật và phân quyền</li>
-    <li>8. Kiểm thử</li>
-    <li>9. Hạn chế và hướng phát triển</li>
-    <li>10. Kết luận</li>
+    <li>6. Các chức năng giai đoạn 3
+      <ol><li>6.1. Giao diện mới</li><li>6.2. Thêm sinh viên và link mời</li><li>6.3. Xóa sinh viên khỏi lớp</li></ol>
+    </li>
+    <li>7. Tài liệu API bổ sung</li>
+    <li>8. Bảo mật và phân quyền</li>
+    <li>9. Kiểm thử</li>
+    <li>10. Hạn chế và hướng phát triển</li>
+    <li>11. Kết luận</li>
   </ol>
 </section>
 
@@ -108,10 +112,11 @@
 <p>Báo cáo bổ sung này mô tả toàn bộ phần mở rộng đó: kiến trúc realtime, thay đổi cơ sở dữ liệu, các chức năng mới, API, cách bảo đảm an toàn, kết quả kiểm thử và hạn chế còn lại. Những nội dung đã có trong báo cáo chính (cài đặt, các API cơ bản, ERD ban đầu) không được nhắc lại.</p>
 
 <h3>1.2. Phạm vi và các giai đoạn phát triển</h3>
-<p>Phần mở rộng được phát triển trong hai giai đoạn, mỗi giai đoạn gộp vào nhánh chính bằng một pull request:</p>
+<p>Phần mở rộng được phát triển trong ba giai đoạn, mỗi giai đoạn gộp vào nhánh chính bằng pull request:</p>
 <ul>
   <li><b>Giai đoạn 1</b> (pull request #1): bảng tin lớp, chat 1-1 và nhóm, thông báo realtime, nhắc hạn nộp bài, lịch tháng, họp trực tuyến bằng Jitsi Meet.</li>
   <li><b>Giai đoạn 2</b> (pull request #2): nhiều kênh trong một lớp, vào lớp bằng mã, tab Tệp, chat nâng cao (trả lời, sửa, thu hồi, cảm xúc, nhắc tên), gọi video trong chat, tìm kiếm không phân biệt dấu, hồ sơ cá nhân và trạng thái hiện diện, thông báo đẩy trên trình duyệt, xuất bảng điểm Excel, giao diện cho điện thoại và bộ test API.</li>
+  <li><b>Giai đoạn 3</b> (pull request #6 và #8): làm mới toàn bộ giao diện theo bố cục của Teams; giảng viên thêm sinh viên vào lớp bằng tên hoặc email, gửi link mời, xóa sinh viên khỏi lớp.</li>
 </ul>
 
 <h3>1.3. Đối chiếu với Microsoft Teams</h3>
@@ -128,12 +133,14 @@
   <tr><td>Cuộc họp đã lên lịch</td><td>Buổi họp của lớp, phòng Jitsi nhúng trong trang</td><td>1</td></tr>
   <tr><td>Lịch (Calendar)</td><td>Lịch tháng gộp hạn nộp và buổi họp</td><td>1</td></tr>
   <tr><td>Hoạt động (Activity)</td><td>Chuông thông báo, toast, nhắc hạn nộp trước 24 giờ</td><td>1</td></tr>
-  <tr><td>Tham gia nhóm bằng mã</td><td>Mã lớp 6 ký tự</td><td>2</td></tr>
+  <tr><td>Tham gia nhóm bằng mã, link mời</td><td>Mã lớp 6 ký tự; link mời <code>/join/&lt;mã&gt;</code> có trang xem trước lớp</td><td>2 (link mời: 3)</td></tr>
+  <tr><td>Thêm / xóa thành viên nhóm</td><td>Giảng viên thêm sinh viên bằng tên hoặc email (nhiều người một lúc), xóa sinh viên khỏi lớp</td><td>3</td></tr>
   <tr><td>Tab Tệp (Files)</td><td>Gom file tài liệu và file đính kèm bài đăng của mọi kênh</td><td>2</td></tr>
   <tr><td>Ô tìm kiếm</td><td>Tìm lớp, bài đăng, tin nhắn, tệp, mọi người; không phân biệt dấu</td><td>2</td></tr>
   <tr><td>Trạng thái hiện diện, lời nhắn trạng thái</td><td>Có mặt, Bận, Không làm phiền, Vắng mặt, Ngoại tuyến</td><td>2</td></tr>
   <tr><td>Thông báo trên máy tính</td><td>Thông báo đẩy của trình duyệt (Notification API)</td><td>2</td></tr>
   <tr><td>Xuất điểm (Teams Assignments)</td><td>Xuất bảng điểm cả lớp ra file Excel</td><td>2</td></tr>
+  <tr><td>Thanh ứng dụng bên trái (app bar)</td><td>Thanh điều hướng dọc trên máy tính, thanh tab ở đáy màn hình trên điện thoại</td><td>3</td></tr>
 </table>
 
 <!-- ================= 2. KIẾN TRÚC ================= -->
@@ -188,7 +195,7 @@
 <p>Khi kết nối, client gửi JWT trong bước bắt tay (handshake). Server xác thực token giống middleware <code>protect</code>: token sai, hết hạn hoặc tài khoản bị khóa đều bị từ chối. Mỗi kết nối được đưa vào hai loại room:</p>
 <ul>
   <li><code>user:&lt;id&gt;</code>: room riêng của từng người, dùng cho tin nhắn, thông báo và cuộc gọi đến. Một người mở nhiều tab thì mọi tab đều nhận.</li>
-  <li><code>course:&lt;id&gt;</code>: room của một lớp. Client chỉ xin vào khi đang mở trang lớp đó, và server kiểm tra quyền xem lớp (<code>assertCanView</code>) trước khi cho vào. Các sự kiện bài đăng, kênh và buổi họp được phát trong room này.</li>
+  <li><code>course:&lt;id&gt;</code>: room của một lớp. Client chỉ xin vào khi đang mở trang lớp đó, và server kiểm tra quyền xem lớp (<code>assertCanView</code>) trước khi cho vào. Các sự kiện bài đăng, kênh và buổi họp được phát trong room này. Khi sinh viên tự rời lớp hoặc bị giảng viên xóa khỏi lớp, server đưa mọi kết nối của người đó ra khỏi room.</li>
 </ul>
 <p>Vì người gửi vừa nhận phản hồi HTTP vừa nhận sự kiện socket của chính thao tác đó, client luôn cập nhật theo kiểu <i>upsert</i>: tìm phần tử theo <code>_id</code>, có rồi thì thay, chưa có thì thêm. Nhờ vậy không bị hiện trùng tin nhắn hay bài đăng.</p>
 <p class="table-caption">Bảng 2. Các sự kiện Socket.IO</p>
@@ -204,6 +211,7 @@
   <tr><td><code>chat:read</code>, <code>chat:typing</code></td><td>Đã xem, đang nhập</td></tr>
   <tr><td><code>chat:call</code></td><td>Cuộc gọi video đến</td></tr>
   <tr><td><code>notification:new</code></td><td>Thông báo mới (đã được lưu vào CSDL trước khi đẩy)</td></tr>
+  <tr><td><code>course:membership</code></td><td>Mình vừa được thêm vào hoặc bị xóa khỏi một lớp (<code>{ courseId, joined }</code>); danh sách lớp và trang lớp tự tải lại</td></tr>
 </table>
 
 <h3>2.3. Trạng thái hiện diện</h3>
@@ -238,7 +246,7 @@
 
 <!-- ================= 5. GIAI ĐOẠN 2 ================= -->
 <h2>5. Các chức năng giai đoạn 2</h2>
-<p>Các hình trong phần này được chụp tự động từ ứng dụng đang chạy, với dữ liệu demo tạo bằng script <code>seed.js</code>.</p>
+<p>Các hình trong phần này và phần 6 được chụp tự động từ ứng dụng đang chạy, với dữ liệu demo tạo bằng script <code>seed.js</code>. Mọi hình đều đã được chụp lại sau khi làm mới giao diện ở giai đoạn 3.</p>
 
 <h3>5.1. Kênh trong lớp</h3>
 <p>Mỗi lớp có kênh <i>Chung</i> (không xóa được, chỉ đổi được mô tả) và các kênh do giảng viên tạo, ví dụ “Đồ án nhóm”, “Hỏi đáp bài tập”. Tên kênh không được trùng trong một lớp, không phân biệt hoa thường. Bảng tin hiển thị theo kênh đang chọn; mỗi kênh có số bài đăng. Xóa một kênh thì xóa luôn bài đăng và file đính kèm trong kênh đó.</p>
@@ -248,7 +256,7 @@
 </figure>
 
 <h3>5.2. Vào lớp bằng mã lớp</h3>
-<p>Mỗi lớp có một mã 6 ký tự, sinh ngẫu nhiên từ bảng chữ đã bỏ các ký tự dễ nhầm (O và 0, I và 1, L). Giảng viên thấy mã ở đầu trang lớp (Hình 2), có thể sao chép hoặc tạo mã mới; mã cũ hết hiệu lực ngay. Sinh viên nhập mã ở trang <i>Đang học</i> để vào lớp, kể cả lớp không mở ghi danh công khai. Mã không phân biệt hoa thường và khoảng trắng. Khi có sinh viên vào lớp, giảng viên nhận một thông báo.</p>
+<p>Mỗi lớp có một mã 6 ký tự, sinh ngẫu nhiên từ bảng chữ đã bỏ các ký tự dễ nhầm (O và 0, I và 1, L). Giảng viên thấy mã ở đầu trang lớp (Hình 2), có thể sao chép hoặc tạo mã mới; mã cũ hết hiệu lực ngay. Sinh viên nhập mã ở trang <i>Đang học</i> để vào lớp, kể cả lớp không mở ghi danh công khai. Mã không phân biệt hoa thường và khoảng trắng. Khi có sinh viên vào lớp, giảng viên nhận một thông báo. Ở giai đoạn 3, ô này nhận được cả link mời dán vào, và giảng viên có thêm hai cách khác để đưa sinh viên vào lớp (mục 6.2).</p>
 <figure>
   <img src="img/03-vao-lop-bang-ma.jpg" alt="Form tham gia lớp bằng mã">
   <p class="caption">Hình 3. Sinh viên tham gia lớp bằng mã ở trang Đang học</p>
@@ -367,16 +375,68 @@
 <p>Ở tab Sinh viên, giảng viên tải bảng điểm cả lớp dưới dạng file <code>.xlsx</code> (tạo bằng thư viện ExcelJS). Mỗi sinh viên một dòng, mỗi bài tập một cột điểm, cuối bảng là điểm trung bình quy về thang 10 và phần trăm tiến độ. Tên file được bỏ dấu để tải về ổn định trên mọi hệ điều hành. Chỉ giảng viên phụ trách và quản trị viên được xuất.</p>
 
 <h3>5.10. Giao diện trên điện thoại</h3>
-<p>Trên màn hình hẹp, thanh điều hướng thu gọn thành nút ☰, ô tìm kiếm chuyển thành biểu tượng kính lúp. Danh sách cuộc trò chuyện và khung chat tách thành hai màn hình, có nút quay lại. Hàng tab của lớp và danh sách kênh cuộn ngang bằng cách vuốt.</p>
+<p>Trên màn hình hẹp, thanh điều hướng bên trái chuyển thành thanh tab cố định ở đáy màn hình (như ứng dụng Teams trên điện thoại), ô tìm kiếm chuyển thành biểu tượng kính lúp. Danh sách cuộc trò chuyện và khung chat tách thành hai màn hình, có nút quay lại. Hàng tab của lớp và danh sách kênh cuộn ngang bằng cách vuốt.</p>
 <figure class="pair">
   <div><img src="img/09-dien-thoai-chat.jpg" alt="Chat trên điện thoại"><p class="caption">Hình 11. Chat nhóm trên điện thoại</p></div>
-  <div><img src="img/10-dien-thoai-menu.jpg" alt="Menu trên điện thoại"><p class="caption">Hình 12. Menu thu gọn và trang lớp trên điện thoại</p></div>
+  <div><img src="img/10-dien-thoai-lop.jpg" alt="Trang lớp trên điện thoại"><p class="caption">Hình 12. Trang lớp và thanh tab ở đáy màn hình trên điện thoại</p></div>
 </figure>
 
-<!-- ================= 6. API ================= -->
-<h2>6. Tài liệu API bổ sung</h2>
+<!-- ================= 6. GIAI ĐOẠN 3 ================= -->
+<h2>6. Các chức năng giai đoạn 3</h2>
+
+<h3>6.1. Giao diện mới</h3>
+<p>Giao diện được làm lại để gần với cách bố trí của Teams nhưng vẫn có nét riêng của một ứng dụng lớp học. Phần này chỉ thay đổi phía client, không đổi API.</p>
+<ul>
+  <li><b>Bố cục:</b> thanh ứng dụng dọc bên trái giống app bar của Teams, gồm các mục Khóa học, Đang học (giảng viên là Lớp dạy), Chat, Lịch và Điểm số. Mục đang chọn có vạch màu vàng, và số tin chưa đọc hiện trên biểu tượng Chat. Thanh trên cùng có ô tìm kiếm, chuông thông báo và menu tài khoản.</li>
+  <li><b>Màu sắc:</b> lấy ý tưởng từ bảng đen trong lớp học. Nền thanh điều hướng có màu mặt bảng (<code>#16302A</code>), màu chính của nút và liên kết là xanh bảng (<code>#1A6B53</code>), điểm nhấn là vàng phấn (<code>#F2C14E</code>). Đầu trang lớp được làm như một mặt bảng đen có gờ để phấn ở dưới (Hình 2).</li>
+  <li><b>Chữ và biểu tượng:</b> font Be Vietnam Pro, được thiết kế riêng cho tiếng Việt nên dấu hiển thị đều. Biểu tượng dùng thư viện lucide-react thay cho emoji; emoji chỉ còn dùng cho cảm xúc.</li>
+  <li><b>Chi tiết:</b>
+    <ul>
+      <li>Trang đăng nhập và đăng ký chia đôi màn hình (Hình 13).</li>
+      <li>Mỗi lớp có một ô chữ viết tắt với màu riêng.</li>
+      <li>Danh sách trống có biểu tượng và lời hướng dẫn.</li>
+      <li>Khi đang tải có vòng xoay.</li>
+      <li>Phần tử đang được chọn bằng bàn phím có viền rõ ràng.</li>
+    </ul>
+  </li>
+</ul>
+<p>Các màu được khai báo một lần trong <code>tailwind.config.js</code> (nhóm <code>brand</code>, <code>board</code>, <code>chalk</code>), mọi trang dùng chung. Vì vậy muốn đổi tông màu chỉ cần sửa một chỗ.</p>
+<figure class="small">
+  <img src="img/11-dang-nhap.jpg" alt="Trang đăng nhập mới">
+  <p class="caption">Hình 13. Trang đăng nhập: bảng giới thiệu bên trái, biểu mẫu bên phải</p>
+</figure>
+
+<h3>6.2. Thêm sinh viên và link mời</h3>
+<p>Giống Teams, giảng viên có ba cách đưa sinh viên vào lớp: gửi mã lớp (mục 5.2), gửi link mời, hoặc tự thêm sinh viên vào lớp.</p>
+<p><b>Thêm trực tiếp.</b> Ở tab Sinh viên, giảng viên bấm <i>Thêm sinh viên</i>. Hộp thoại này cũng tự mở ngay sau khi tạo lớp mới, giống bước “thêm thành viên” khi tạo nhóm trong Teams. Có hai cách chọn người:</p>
+<ul>
+  <li>Gõ tên hoặc email: hệ thống gợi ý các sinh viên chưa ở trong lớp. Tìm theo tên không cần gõ dấu (dùng chung bộ so khớp với mục 5.6).</li>
+  <li>Dán cả danh sách email một lúc.</li>
+</ul>
+<p>Sau khi thêm, hộp thoại báo kết quả cho từng người: đã thêm, đã ở trong lớp, không phải tài khoản sinh viên, tài khoản đã bị khóa, hoặc chưa có tài khoản. Người được thêm nhận một thông báo, và lớp tự hiện trong trang <i>Đang học</i> của họ mà không cần tải lại trang (sự kiện <code>course:membership</code>).</p>
+<figure>
+  <img src="img/12-them-sinh-vien.jpg" alt="Hộp thoại thêm sinh viên vào lớp">
+  <p class="caption">Hình 14. Gõ “ha” để tìm sinh viên Lê Thu Hà; bên dưới là link mời của lớp</p>
+</figure>
+<p><b>Link mời.</b> Link có dạng <code>/join/&lt;mã lớp&gt;</code> và sao chép được ở thẻ mã lớp hoặc trong hộp thoại thêm sinh viên.</p>
+<ul>
+  <li>Người mở link thấy trang xem trước lớp (tên lớp, giảng viên, số sinh viên) và nút <i>Tham gia lớp</i>.</li>
+  <li>Nếu chưa đăng nhập, họ được chuyển sang trang đăng nhập; đăng nhập hoặc đăng ký xong sẽ quay lại đúng link mời. Nhờ vậy, khi hệ thống chạy trên Internet, sinh viên mới chỉ cần mở link là vào lớp.</li>
+  <li>Trang xem trước không hiển thị mã lớp.</li>
+  <li>Giảng viên đổi mã lớp thì link cũ hết hiệu lực.</li>
+</ul>
+<figure>
+  <img src="img/13-link-moi.jpg" alt="Trang xem trước lớp khi mở link mời">
+  <p class="caption">Hình 15. Sinh viên Lê Thu Hà mở link mời của lớp Cơ sở dữ liệu nâng cao</p>
+</figure>
+
+<h3>6.3. Xóa sinh viên khỏi lớp</h3>
+<p>Ở tab Sinh viên, rê chuột vào một dòng sẽ hiện nút xóa; bấm vào thì phải xác nhận thêm một lần. Sinh viên bị xóa mất quyền xem nội dung lớp ngay lập tức. Server cũng đưa mọi kết nối của họ ra khỏi room <code>course:&lt;id&gt;</code>, nên họ không còn nhận bài đăng mới của lớp, và lớp biến mất khỏi trang <i>Đang học</i> của họ. Bài đã nộp và điểm cũ vẫn được giữ trong CSDL.</p>
+
+<!-- ================= 7. API ================= -->
+<h2>7. Tài liệu API bổ sung</h2>
 <p>Các API dưới đây bổ sung cho bảng API trong báo cáo chính. Tất cả (trừ ảnh đại diện) yêu cầu header <code>Authorization: Bearer &lt;token&gt;</code>; lỗi trả về <code>{ "message": "..." }</code>.</p>
-<p class="table-caption">Bảng 4. API của giai đoạn 2</p>
+<p class="table-caption">Bảng 4. API của giai đoạn 2 và 3</p>
 <table>
   <tr><th style="width:12%">Method</th><th style="width:40%">Endpoint</th><th>Mô tả</th><th style="width:17%">Quyền</th></tr>
   <tr><td>GET / POST</td><td><code>/api/courses/:courseId/channels</code></td><td>Danh sách kênh / tạo kênh</td><td>Thành viên lớp / Chủ khóa, Admin</td></tr>
@@ -384,6 +444,10 @@
   <tr><td>GET</td><td><code>/api/courses/:courseId/posts?channel=&amp;before=</code></td><td>Bài đăng của một kênh, phân trang</td><td>Thành viên lớp</td></tr>
   <tr><td>POST</td><td><code>/api/courses/join</code></td><td>Vào lớp bằng mã <code>{ code }</code></td><td>Student</td></tr>
   <tr><td>POST</td><td><code>/api/courses/:id/code</code></td><td>Tạo mã lớp mới</td><td>Chủ khóa, Admin</td></tr>
+  <tr><td>GET</td><td><code>/api/courses/join/:code</code></td><td>Xem trước lớp từ link mời (giai đoạn 3)</td><td>Đăng nhập</td></tr>
+  <tr><td>GET</td><td><code>/api/courses/:id/candidates?q=</code></td><td>Tìm sinh viên chưa ở trong lớp (giai đoạn 3)</td><td>Chủ khóa, Admin</td></tr>
+  <tr><td>POST</td><td><code>/api/courses/:id/members</code></td><td>Thêm sinh viên <code>{ userIds, emails }</code>, tối đa 100 người mỗi lần (giai đoạn 3)</td><td>Chủ khóa, Admin</td></tr>
+  <tr><td>DELETE</td><td><code>/api/courses/:id/members/:userId</code></td><td>Xóa sinh viên khỏi lớp (giai đoạn 3)</td><td>Chủ khóa, Admin</td></tr>
   <tr><td>GET</td><td><code>/api/courses/:id/files</code></td><td>Tab Tệp</td><td>Thành viên lớp</td></tr>
   <tr><td>GET</td><td><code>/api/courses/:id/grades/export</code></td><td>Bảng điểm Excel</td><td>Chủ khóa, Admin</td></tr>
   <tr><td>POST</td><td><code>/api/chat/conversations/:id/messages</code></td><td>Gửi tin (multipart: <code>text</code>, <code>file</code>, <code>replyTo</code>, <code>mentions</code>)</td><td>Thành viên</td></tr>
@@ -398,8 +462,8 @@
   <tr><td>GET</td><td><code>/api/avatars/:file</code></td><td>Xem ảnh đại diện</td><td>Public</td></tr>
 </table>
 
-<!-- ================= 7. BẢO MẬT ================= -->
-<h2>7. Bảo mật và phân quyền</h2>
+<!-- ================= 8. BẢO MẬT ================= -->
+<h2>8. Bảo mật và phân quyền</h2>
 <ul>
   <li><b>Một nguồn phân quyền:</b> mọi thao tác ghi đi qua REST API với cùng middleware <code>protect</code> và <code>authorize</code> như báo cáo chính. Kết nối Socket.IO cũng phải có JWT hợp lệ, và việc vào room của lớp được kiểm tra quyền.</li>
   <li><b>Phạm vi liên hệ:</b> chỉ nhắn tin được với người học hoặc dạy chung lớp (và quản trị viên). Danh sách người được nhắc tên bị lọc theo thành viên lớp hoặc cuộc trò chuyện.</li>
@@ -407,12 +471,13 @@
   <li><b>File:</b> file tải lên không được phục vụ tĩnh; mọi lượt tải đi qua API kiểm tra quyền. Ngoại lệ duy nhất là ảnh đại diện. Route <code>/api/avatars/:file</code> chỉ trả về file có tên dạng <code>avatar-*.png|jpg|webp|gif</code>, nên không thể dùng route này để đọc file đính kèm khác hay đi ra ngoài thư mục (path traversal).</li>
   <li><b>Phòng họp và cuộc gọi:</b> tên phòng Jitsi ngẫu nhiên, không trả về trong danh sách (<code>select: false</code>), chỉ cấp cho thành viên.</li>
   <li><b>Tìm kiếm:</b> từ khóa được thoát ký tự đặc biệt trước khi ghép thành biểu thức chính quy (tránh chèn biểu thức), giới hạn độ dài, và luôn lọc theo phạm vi người dùng được xem.</li>
-  <li><b>Mã lớp:</b> chỉ giảng viên phụ trách và quản trị viên thấy; tạo mã mới thì mã cũ hết hiệu lực.</li>
+  <li><b>Mã lớp:</b> chỉ giảng viên phụ trách và quản trị viên thấy; tạo mã mới thì mã cũ (và link mời cũ) hết hiệu lực. Trang xem trước của link mời không trả về mã lớp.</li>
+  <li><b>Thành viên lớp:</b> chỉ giảng viên phụ trách và quản trị viên được thêm, xóa và tìm sinh viên để thêm. Chỉ thêm được tài khoản sinh viên đang hoạt động, tối đa 100 người mỗi lần. Người bị xóa khỏi lớp mất quyền xem nội dung lớp và bị đưa khỏi room realtime của lớp ngay lập tức.</li>
 </ul>
 
-<!-- ================= 8. KIỂM THỬ ================= -->
-<h2>8. Kiểm thử</h2>
-<p>Bộ test API viết bằng <code>node:test</code> và Supertest (<code>server/test/api.test.js</code>), chạy bằng <code>npm test</code> trên một CSDL riêng (<code>online-classroom-test</code>) để không ảnh hưởng dữ liệu demo. Kết quả: <b>19/19 test đạt</b>.</p>
+<!-- ================= 9. KIỂM THỬ ================= -->
+<h2>9. Kiểm thử</h2>
+<p>Bộ test API viết bằng <code>node:test</code> và Supertest (<code>server/test/api.test.js</code>), chạy bằng <code>npm test</code> trên một CSDL riêng (<code>online-classroom-test</code>) để không ảnh hưởng dữ liệu demo. Kết quả: <b>22/22 test đạt</b>.</p>
 <p class="table-caption">Bảng 5. Các nhóm test API</p>
 <table>
   <tr><th style="width:24%">Nhóm</th><th>Trường hợp kiểm tra</th></tr>
@@ -422,23 +487,25 @@
   <tr><td>Tìm kiếm</td><td>Gõ không dấu vẫn ra nội dung có dấu; tin đã thu hồi không xuất hiện; người ngoài không thấy tin nhắn; từ khóa quá ngắn bị từ chối</td></tr>
   <tr><td>Hồ sơ cá nhân</td><td>Đổi trạng thái và lời nhắn; đổi mật khẩu cần đúng mật khẩu cũ; tải lên, xem công khai và xóa ảnh đại diện</td></tr>
   <tr><td>Tệp và bảng điểm</td><td>Tab Tệp gom file đính kèm bài đăng; xuất bảng điểm Excel (chỉ giảng viên)</td></tr>
+  <tr><td>Thành viên lớp (giai đoạn 3)</td><td>Link mời: xem trước lớp không lộ mã, tham gia xong thì thành viên, link sai bị từ chối. Thêm sinh viên: bỏ qua người đã ở trong lớp, tài khoản giảng viên, email chưa có tài khoản. Sinh viên không thêm / xóa được thành viên; bị xóa thì mất quyền xem lớp</td></tr>
 </table>
-<p>Ngoài test API, phần realtime được kiểm tra bằng một script giả lập hai người dùng kết nối Socket.IO cùng lúc. Script xác nhận các sự kiện trả lời, sửa, thả cảm xúc, thu hồi, cuộc gọi đến, đổi trạng thái và đổi hồ sơ đều đến đúng người nhận. Giao diện được kiểm tra bằng Chrome ở chế độ không giao diện (headless), điều khiển qua giao thức DevTools, ở hai kích thước màn hình (máy tính 1280×800 và điện thoại 390×844). Đó cũng là cách chụp các hình trong báo cáo; trong quá trình chạy không phát sinh lỗi JavaScript. Việc kiểm tra này phát hiện và sửa được hai lỗi hiển thị: thanh cuộn thừa ở hàng tab của lớp (cả máy tính và điện thoại), và chữ gợi ý trong ô nhập chat bị xuống dòng trên điện thoại.</p>
+<p>Ngoài test API, phần realtime được kiểm tra bằng một script giả lập hai người dùng kết nối Socket.IO cùng lúc. Script xác nhận các sự kiện trả lời, sửa, thả cảm xúc, thu hồi, cuộc gọi đến, đổi trạng thái và đổi hồ sơ đều đến đúng người nhận. Giao diện được kiểm tra bằng Chrome ở chế độ không giao diện (headless), điều khiển qua giao thức DevTools, ở hai kích thước màn hình (máy tính 1280×800 và điện thoại 390×844). Đó cũng là cách chụp các hình trong báo cáo; trong quá trình chạy không phát sinh lỗi JavaScript. Việc kiểm tra này phát hiện và sửa được hai lỗi hiển thị: thanh cuộn thừa ở hàng tab của lớp (cả máy tính và điện thoại), và chữ gợi ý trong ô nhập chat bị xuống dòng trên điện thoại. Sau khi làm mới giao diện ở giai đoạn 3, khoảng 20 trang được chụp lại ở ba kích thước (1280, 820 và 390 px) để kiểm tra, kể cả trang link mời và hộp thoại thêm sinh viên.</p>
 
-<!-- ================= 9. HẠN CHẾ ================= -->
-<h2>9. Hạn chế và hướng phát triển</h2>
+<!-- ================= 10. HẠN CHẾ ================= -->
+<h2>10. Hạn chế và hướng phát triển</h2>
 <ul>
   <li><b>Máy chủ Jitsi công khai:</b> <code>meet.jit.si</code> chỉ phù hợp để demo; cuộc họp nhúng có thể bị giới hạn thời lượng, và người vào đầu tiên có thể phải đăng nhập để làm chủ phòng. Khi dùng thật cần tự cài Jitsi hoặc dùng dịch vụ như 8x8 JaaS, rồi đặt biến môi trường <code>JITSI_DOMAIN</code>.</li>
   <li><b>Một tiến trình server:</b> danh sách online được giữ trong bộ nhớ của một tiến trình. Muốn chạy nhiều tiến trình hoặc nhiều máy cần thêm Redis adapter cho Socket.IO.</li>
   <li><b>Thông báo đẩy:</b> hiện dùng Notification API nên chỉ hoạt động khi còn ít nhất một tab đang mở. Muốn nhận thông báo khi đã đóng trình duyệt cần Service Worker và Web Push.</li>
   <li><b>Tìm kiếm:</b> dùng biểu thức chính quy, phù hợp với dữ liệu của một trường; dữ liệu lớn nên chuyển sang text index hoặc một công cụ tìm kiếm riêng (ví dụ Atlas Search).</li>
   <li><b>Lưu trữ file:</b> file nằm trên ổ đĩa của server, sẽ mất trên các host không có ổ đĩa lưu trữ lâu dài; nên chuyển sang dịch vụ lưu trữ như S3.</li>
+  <li><b>Quản lý thành viên:</b> chưa có vai trò đồng giảng viên (như chủ sở hữu phụ trong Teams). Link mời không có hạn dùng; muốn thu hồi thì phải đổi mã lớp.</li>
   <li><b>Chưa có:</b> ghi hình cuộc họp, cùng soạn tài liệu trực tiếp trong lớp (như Office trong Teams), ứng dụng điện thoại riêng.</li>
 </ul>
 
-<!-- ================= 10. KẾT LUẬN ================= -->
-<h2>10. Kết luận</h2>
-<p>Phần mở rộng đã đưa hệ thống từ một ứng dụng quản lý lớp học thành một nền tảng cộng tác có các tính năng cốt lõi của Microsoft Teams: kênh, bảng tin, chat có trả lời / sửa / thu hồi / cảm xúc, gọi video, họp trực tuyến, lịch, thông báo realtime và thông báo đẩy, tìm kiếm tiếng Việt không dấu, trạng thái hiện diện và hồ sơ cá nhân. Hệ thống vẫn giữ kiến trúc MERN và cách phân quyền của báo cáo chính. Realtime được thêm vào như một lớp đẩy cập nhật phía sau REST API, nên toàn bộ kiểm tra quyền vẫn nằm ở một chỗ. Các chức năng mới được kiểm chứng bằng 19 test API tự động, script kiểm tra realtime và kiểm tra giao diện trên trình duyệt ở cả kích thước máy tính lẫn điện thoại.</p>
+<!-- ================= 11. KẾT LUẬN ================= -->
+<h2>11. Kết luận</h2>
+<p>Phần mở rộng đã đưa hệ thống từ một ứng dụng quản lý lớp học thành một nền tảng cộng tác có các tính năng cốt lõi của Microsoft Teams: kênh, bảng tin, chat có trả lời / sửa / thu hồi / cảm xúc, gọi video, họp trực tuyến, lịch, thông báo realtime và thông báo đẩy, tìm kiếm tiếng Việt không dấu, trạng thái hiện diện và hồ sơ cá nhân. Hệ thống vẫn giữ kiến trúc MERN và cách phân quyền của báo cáo chính. Realtime được thêm vào như một lớp đẩy cập nhật phía sau REST API, nên toàn bộ kiểm tra quyền vẫn nằm ở một chỗ. Giai đoạn 3 làm mới giao diện theo bố cục của Teams và hoàn thiện luồng đưa sinh viên vào lớp: thêm trực tiếp, link mời và xóa thành viên. Các chức năng mới được kiểm chứng bằng 22 test API tự động, script kiểm tra realtime và kiểm tra giao diện trên trình duyệt ở cả kích thước máy tính lẫn điện thoại.</p>
 
 </body>
 </html>
