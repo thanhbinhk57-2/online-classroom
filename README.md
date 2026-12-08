@@ -2,16 +2,19 @@
 
 Tiểu luận cuối kỳ môn Lập trình Web. Giảng viên tạo khóa học, đăng tài liệu và giao bài tập; sinh viên ghi danh, học, nộp bài và theo dõi tiến độ; quản trị viên quản lý người dùng và danh mục khóa học.
 
+📄 **Báo cáo tiểu luận (PDF):** [docs/Bao_cao_Online_Classroom.pdf](docs/Bao_cao_Online_Classroom.pdf) — thiết kế CSDL (ERD), tài liệu API, hướng dẫn cài đặt và hình minh họa.
+
 | Tầng | Công nghệ |
 |---|---|
 | Frontend | React 18 (Functional Components + Hooks), Redux Toolkit, React Router, Axios, Tailwind CSS, Vite |
 | Backend | Node.js, Express.js (Routes / Controllers / Models, middleware xử lý lỗi tập trung), JWT, bcryptjs, Multer |
-| Cơ sở dữ liệu | MongoDB (Atlas) + Mongoose |
+| Cơ sở dữ liệu | MongoDB (Atlas hoặc cục bộ) + Mongoose |
 
 ## Cấu trúc thư mục
 
 ```
 online-classroom/
+├── docs/                      # báo cáo tiểu luận (PDF)
 ├── server/
 │   ├── server.js              # điểm khởi chạy
 │   ├── uploads/               # file tải lên (không commit)
