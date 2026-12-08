@@ -23,3 +23,22 @@ export const toLocalInput = (value) => {
 };
 
 export const isPast = (value) => value && new Date(value) < new Date();
+
+// "vừa xong", "5 phút trước", ... dùng cho bảng tin, chat, thông báo
+export const timeAgo = (value) => {
+  if (!value) return '';
+  const diff = (Date.now() - new Date(value).getTime()) / 1000;
+  if (diff < 45) return 'vừa xong';
+  if (diff < 3600) return `${Math.round(diff / 60)} phút trước`;
+  if (diff < 86400) return `${Math.round(diff / 3600)} giờ trước`;
+  if (diff < 7 * 86400) return `${Math.round(diff / 86400)} ngày trước`;
+  return formatDate(value);
+};
+
+export const formatTime = (value) =>
+  new Date(value).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', hour12: false });
+
+export const initials = (name = '') =>
+  name.trim().split(/\s+/).slice(-2).map((w) => w[0]?.toUpperCase() || '').join('') || '?';
+
+export const sameDay = (a, b) => new Date(a).toDateString() === new Date(b).toDateString();

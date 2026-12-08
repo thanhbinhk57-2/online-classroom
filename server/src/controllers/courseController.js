@@ -3,12 +3,18 @@ const Category = require('../models/Category');
 const Enrollment = require('../models/Enrollment');
 const Assignment = require('../models/Assignment');
 const Submission = require('../models/Submission');
+const Post = require('../models/Post');
+const Meeting = require('../models/Meeting');
 const asyncHandler = require('../utils/asyncHandler');
 const { httpError } = require('../utils/httpError');
 const { removeFile } = require('../utils/files');
 const { computeProgress } = require('../utils/progress');
 const { serializeMaterial } = require('../utils/serialize');
-const { getCourseOr404, canManage, assertManage, findEnrollment } = require('../utils/access');
+const {
+  getCourseOr404, canManage, assertManage, findEnrollment, assertCanView,
+} = require('../utils/access');
+const User = require('../models/User');
+const { isOnline } = require('../realtime/io');
 
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -138,13 +144,18 @@ exports.deleteCourse = asyncHandler(async (req, res) => {
   const assignmentIds = await Assignment.find({ course: course._id }).distinct('_id');
   const submissions = await Submission.find({ assignment: { $in: assignmentIds } }).select('file');
 
+  const posts = await Post.find({ course: course._id }).select('file');
+
   submissions.forEach((s) => removeFile(s.file));
   course.materials.forEach((m) => removeFile(m.file));
+  posts.forEach((p) => removeFile(p.file));
 
   await Promise.all([
     Submission.deleteMany({ assignment: { $in: assignmentIds } }),
     Assignment.deleteMany({ course: course._id }),
     Enrollment.deleteMany({ course: course._id }),
+    Post.deleteMany({ course: course._id }),
+    Meeting.deleteMany({ course: course._id }),
   ]);
   await course.deleteOne();
   res.json({ message: 'Đã xóa khóa học' });
@@ -171,6 +182,20 @@ exports.listStudents = asyncHandler(async (req, res) => {
       }))
   );
   res.json(result);
+});
+
+// GET /api/courses/:id/members — giảng viên + sinh viên (cho @nhắc tên, mọi thành viên lớp đều xem được)
+exports.listMembers = asyncHandler(async (req, res) => {
+  const course = await getCourseOr404(req.params.id);
+  await assertCanView(course, req.user);
+  const [teacher, enrollments] = await Promise.all([
+    User.findById(course.teacher).select('name role'),
+    Enrollment.find({ course: course._id }).populate('student', 'name role isActive'),
+  ]);
+  const students = enrollments.map((e) => e.student).filter((s) => s && s.isActive);
+  res.json([teacher, ...students].filter(Boolean).map((u) => ({
+    _id: u._id, name: u.name, role: u.role, online: isOnline(u._id),
+  })));
 });
 
 // POST /api/courses/:id/enroll

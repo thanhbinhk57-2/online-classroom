@@ -26,13 +26,17 @@ online-classroom/
 │       ├── controllers/       # xử lý nghiệp vụ
 │       ├── routes/            # định nghĩa endpoint
 │       ├── middleware/        # protect, authorize, upload (multer), error handler
+│       ├── realtime/io.js     # Socket.IO: xác thực JWT, room theo người dùng / khóa học, online
+│       ├── services/          # gửi thông báo (lưu DB + đẩy realtime), job nhắc hạn nộp
 │       └── utils/             # phân quyền khóa học, tính tiến độ, ...
 └── client/
     └── src/
         ├── api/client.js      # axios + interceptor JWT
-        ├── store/             # Redux Toolkit: auth, categories, courses
+        ├── realtime/          # SocketProvider (kết nối, online), RealtimeBridge (thông báo, toast)
+        ├── store/             # Redux Toolkit: auth, categories, courses, notifications
         ├── components/        # Navbar, ProtectedRoute, CourseCard, tab của trang khóa học
-        └── pages/             # Login, Register, CourseList, MyCourses, CourseDetail, GradeSubmissions, MyGrades, admin/*
+        └── pages/             # Login, Register, CourseList, MyCourses, CourseDetail, GradeSubmissions, MyGrades,
+                               # Chat, Calendar, MeetingRoom, admin/*
 ```
 
 ## Cài đặt và chạy cục bộ
@@ -97,6 +101,18 @@ Frontend có thêm `client/.env` với `VITE_API_URL` — chỉ cần khi fronte
 
 **Quản trị viên**: xem toàn bộ người dùng, khóa / mở khóa tài khoản; CRUD danh mục (không xóa được danh mục đang có khóa học).
 
+### Cộng tác realtime (kiểu Microsoft Teams)
+
+Chạy qua **Socket.IO** dùng chung JWT với REST API. Mỗi người dùng ở room `user:<id>`; khi mở một khóa học, client xin vào room `course:<id>` (server kiểm tra quyền).
+
+- **Bảng tin lớp**: mỗi khóa học có kênh bài đăng. Đăng bài kèm file, `@nhắc tên` thành viên lớp (gợi ý khi gõ `@`), bình luận, thả cảm xúc (👍 ❤️ 😂 😮 👏), giảng viên đăng *thông báo* và ghim bài. Bài mới / sửa / xóa hiện ngay trên máy mọi người không cần tải lại.
+- **Chat**: chat 1-1 và nhóm với người học / dạy chung lớp (và quản trị viên). Trạng thái online, "đang nhập...", "đã xem", gửi ảnh / file, số tin chưa đọc trên thanh điều hướng, tải tin cũ theo trang.
+- **Thông báo (Hoạt động)**: chuông thông báo + toast khi có bài tập mới, được chấm điểm, bị nhắc tên, có bình luận, giảng viên đăng bài, có buổi họp mới, **sắp hết hạn nộp** (job chạy 15 phút/lần, báo trước 24 giờ cho SV chưa nộp, không gửi trùng).
+- **Lịch**: lịch tháng gộp hạn nộp và buổi họp của mọi lớp mình tham gia (đánh dấu đã nộp / quá hạn).
+- **Họp trực tuyến**: giảng viên lên lịch buổi họp; thành viên lớp vào phòng video **Jitsi Meet** nhúng trong trang (từ 15 phút trước giờ bắt đầu tới khi kết thúc; giảng viên vào lúc nào cũng được). Tên phòng ngẫu nhiên, chỉ API mới trả về cho người có quyền.
+
+> **Lưu ý Jitsi:** máy chủ công khai `meet.jit.si` chỉ dành cho demo — cuộc họp nhúng có thể bị giới hạn thời lượng và người vào đầu tiên có thể phải đăng nhập để làm chủ phòng. Khi dùng thật, tự cài Jitsi hoặc dùng dịch vụ như 8x8 JaaS rồi đặt `JITSI_DOMAIN`. Trang họp có nút "Mở trong tab mới" làm phương án dự phòng.
+
 ## Cơ sở dữ liệu
 
 | Collection | Trường chính |
@@ -107,6 +123,12 @@ Frontend có thêm `client/.env` với `VITE_API_URL` — chỉ cần khi fronte
 | Enrollment | student → User, course → Course, completedMaterials[]; unique(student, course) |
 | Assignment | course → Course, title, description, dueDate, maxScore |
 | Submission | assignment → Assignment, student → User, text, file, fileName, score, feedback, submittedAt, gradedAt; unique(assignment, student) |
+
+| Post | course → Course, author → User, content, isAnnouncement, pinned, mentions[] → User, file, fileName, reactions[] {user, type}, comments[] {author, content} |
+| Conversation | type ∈ {direct, group}, name, directKey (unique — mỗi cặp chỉ 1 chat 1-1), members[] {user, lastReadAt}, lastMessage |
+| Message | conversation → Conversation, sender → User, text, file, fileName |
+| Notification | user → User, type, actor → User, title, body, link, read, dedupeKey (unique — chống gửi trùng) |
+| Meeting | course → Course, title, description, startAt, durationMin, createdBy → User, roomName (`select:false`) |
 
 Tài liệu được nhúng trong Course vì luôn truy xuất cùng khóa học. Tài liệu loại `pdf` là "tệp tải lên" nói chung (PDF, Office, ZIP...).
 
@@ -143,6 +165,33 @@ Base URL `http://localhost:5000`. Các API (trừ Public) cần header `Authoriz
 | GET | `/api/submissions/mine` | Điểm số của tôi | Student |
 | GET | `/api/submissions/:id/file` | Tải file bài nộp | SV nộp bài, Chủ khóa, Admin |
 
+**Cộng tác realtime**
+
+| Method | Endpoint | Mô tả | Quyền |
+|---|---|---|---|
+| GET | `/api/courses/:id/members` | Thành viên lớp (cho @nhắc tên) | Chủ khóa, Admin, SV đã ghi danh |
+| GET | `/api/courses/:courseId/posts?before=` | Bài ghim + bài mới nhất (phân trang) | Thành viên lớp |
+| POST | `/api/courses/:courseId/posts` | Đăng bài (multipart: `content`, `mentions`, `isAnnouncement`, `file`) | Thành viên lớp |
+| PUT / DELETE | `/api/posts/:id` | Sửa (tác giả) / xóa (tác giả, chủ khóa, admin) | |
+| PATCH | `/api/posts/:id/pin` | Ghim / bỏ ghim | Chủ khóa, Admin |
+| POST | `/api/posts/:id/reactions` | Thả / đổi / bỏ cảm xúc (`{ type }`) | Thành viên lớp |
+| POST / DELETE | `/api/posts/:id/comments[/:cid]` | Bình luận / xóa bình luận | Thành viên lớp |
+| GET | `/api/posts/:id/file` | Tải file đính kèm | Thành viên lớp |
+| GET | `/api/chat/contacts` | Danh bạ (người học / dạy chung lớp) | Đăng nhập |
+| GET / POST | `/api/chat/conversations` | Danh sách (kèm số chưa đọc) / tạo chat (`{ userIds, name? }`) | Đăng nhập |
+| GET / POST | `/api/chat/conversations/:id/messages` | Tin nhắn (`?before=`) / gửi (multipart: `text`, `file`) | Thành viên cuộc trò chuyện |
+| POST | `/api/chat/conversations/:id/read` | Đánh dấu đã xem | Thành viên cuộc trò chuyện |
+| GET | `/api/chat/unread` | Tổng tin chưa đọc | Đăng nhập |
+| GET | `/api/chat/messages/:id/file` | Tải file trong chat | Thành viên cuộc trò chuyện |
+| GET | `/api/notifications?before=` | Thông báo + số chưa đọc | Đăng nhập |
+| PATCH / POST | `/api/notifications/:id/read`, `/api/notifications/read-all` | Đánh dấu đã đọc | Chủ thông báo |
+| GET / POST | `/api/courses/:courseId/meetings` | Danh sách / tạo buổi họp | Thành viên lớp / Chủ khóa, Admin |
+| DELETE | `/api/meetings/:id` | Xóa buổi họp | Chủ khóa, Admin |
+| GET | `/api/meetings/:id/join` | Lấy phòng Jitsi để vào họp | Thành viên lớp (đúng giờ) |
+| GET | `/api/calendar?from=&to=` | Hạn nộp + buổi họp trong khoảng (≤ 100 ngày) | Đăng nhập |
+
+Sự kiện Socket.IO (server → client): `presence:list`, `presence:update`, `post:created`, `post:updated`, `post:deleted`, `meeting:created`, `meeting:deleted`, `chat:conversation`, `chat:message`, `chat:read`, `chat:typing`, `notification:new`. Client → server: `course:join`, `course:leave`, `chat:typing`.
+
 File upload **không** được phục vụ tĩnh: mọi lượt tải đều đi qua API để kiểm tra quyền. Giới hạn 20MB/file.
 
 ## Triển khai (gợi ý)
@@ -153,4 +202,4 @@ Cách đơn giản nhất là 1 dịch vụ Node (Render, Railway...) phục v�
 - Start command: `cd server && npm start`
 - Biến môi trường: `NODE_ENV=production`, `MONGO_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN`
 
-Khi `NODE_ENV=production`, server tự phục vụ `client/dist`. Lưu ý: file trong `server/uploads` sẽ mất khi dịch vụ khởi động lại nếu host không có ổ đĩa lưu trữ lâu dài (persistent disk).
+Khi `NODE_ENV=production`, server tự phục vụ `client/dist`. Host cần hỗ trợ WebSocket cho Socket.IO (Render, Railway đều hỗ trợ). Server chạy 1 tiến trình; muốn chạy nhiều tiến trình cần thêm Redis adapter cho Socket.IO. Lưu ý: file trong `server/uploads` sẽ mất khi dịch vụ khởi động lại nếu host không có ổ đĩa lưu trữ lâu dài (persistent disk).

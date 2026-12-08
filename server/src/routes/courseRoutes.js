@@ -2,6 +2,8 @@ const router = require('express').Router();
 const course = require('../controllers/courseController');
 const material = require('../controllers/materialController');
 const assignment = require('../controllers/assignmentController');
+const post = require('../controllers/postController');
+const meeting = require('../controllers/meetingController');
 const { protect, authorize } = require('../middleware/auth');
 const upload = require('../middleware/upload');
 
@@ -23,11 +25,20 @@ router.post('/:id/materials/:mid/complete', authorize('student'), material.toggl
 
 // Enrollment
 router.get('/:id/students', authorize('teacher', 'admin'), course.listStudents);
+router.get('/:id/members', course.listMembers);
 router.post('/:id/enroll', authorize('student'), course.enroll);
 router.delete('/:id/enroll', authorize('student'), course.unenroll);
 
 // Assignments của khóa học
 router.get('/:courseId/assignments', assignment.listAssignments);
 router.post('/:courseId/assignments', authorize('teacher', 'admin'), assignment.createAssignment);
+
+// Bảng tin của khóa học
+router.get('/:courseId/posts', post.listPosts);
+router.post('/:courseId/posts', upload.single('file'), post.createPost);
+
+// Buổi họp trực tuyến
+router.get('/:courseId/meetings', meeting.listMeetings);
+router.post('/:courseId/meetings', authorize('teacher', 'admin'), meeting.createMeeting);
 
 module.exports = router;

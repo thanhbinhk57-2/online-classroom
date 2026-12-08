@@ -13,6 +13,11 @@ const Course = require('./models/Course');
 const Enrollment = require('./models/Enrollment');
 const Assignment = require('./models/Assignment');
 const Submission = require('./models/Submission');
+const Post = require('./models/Post');
+const Conversation = require('./models/Conversation');
+const Message = require('./models/Message');
+const Notification = require('./models/Notification');
+const Meeting = require('./models/Meeting');
 
 // Tạo một file PDF 1 trang tối giản (chỉ ký tự ASCII) làm tài liệu mẫu
 function makeSamplePdf(lines) {
@@ -52,6 +57,8 @@ async function seed() {
   await Promise.all([
     User.deleteMany({}), Category.deleteMany({}), Course.deleteMany({}),
     Enrollment.deleteMany({}), Assignment.deleteMany({}), Submission.deleteMany({}),
+    Post.deleteMany({}), Conversation.deleteMany({}), Message.deleteMany({}),
+    Notification.deleteMany({}), Meeting.deleteMany({}),
   ]);
   fs.mkdirSync(UPLOAD_DIR, { recursive: true });
   fs.readdirSync(UPLOAD_DIR)
