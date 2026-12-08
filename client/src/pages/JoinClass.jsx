@@ -1,8 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { CircleAlert, LogIn, UserRound, UsersRound } from 'lucide-react';
+import {
+  CircleAlert, Hourglass, LogIn, Send, UserRound, UsersRound,
+} from 'lucide-react';
 import api, { errorMessage } from '../api/client';
+import { useSocketEvent } from '../realtime/SocketProvider';
 import { CourseTile } from '../components/CourseCard';
 import { Alert, Loading } from '../components/ui';
 
@@ -16,20 +19,43 @@ export default function JoinClass() {
   const [joinError, setJoinError] = useState('');
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
-    api.get(`/courses/join/${encodeURIComponent(code)}`)
-      .then(({ data }) => setInfo(data))
-      .catch((err) => setError(errorMessage(err)));
-  }, [code]);
+  const load = useCallback(() => api.get(`/courses/join/${encodeURIComponent(code)}`)
+    .then(({ data }) => setInfo(data))
+    .catch((err) => setError(errorMessage(err))), [code]);
+
+  useEffect(() => { load(); }, [load]);
+
+  // Giảng viên duyệt / từ chối khi đang mở trang: cập nhật ngay
+  useSocketEvent('course:membership', ({ courseId }) => {
+    if (info && String(courseId) === String(info.courseId)) load();
+  });
 
   const join = async () => {
     setBusy(true);
     setJoinError('');
     try {
       const { data } = await api.post('/courses/join', { code });
-      navigate(`/courses/${data.courseId}`, { replace: true });
+      if (data.status === 'pending') {
+        setInfo((i) => ({ ...i, pending: true }));
+        setBusy(false);
+      } else {
+        navigate(`/courses/${data.courseId}`, { replace: true });
+      }
     } catch (err) {
       setJoinError(errorMessage(err));
+      setBusy(false);
+    }
+  };
+
+  const cancelRequest = async () => {
+    setBusy(true);
+    setJoinError('');
+    try {
+      await api.delete(`/courses/${info.courseId}/request`);
+      setInfo((i) => ({ ...i, pending: false }));
+    } catch (err) {
+      setJoinError(errorMessage(err));
+    } finally {
       setBusy(false);
     }
   };
@@ -72,6 +98,21 @@ export default function JoinClass() {
                 {info.canManage ? 'Bạn đang quản lý lớp này.' : 'Bạn đã ở trong lớp này.'}
               </p>
               <Link to={`/courses/${info.courseId}`} className="btn-primary w-full py-2.5">Vào lớp</Link>
+            </>
+          ) : role === 'student' && info.pending ? (
+            <>
+              <div className="flex gap-3 rounded-lg bg-chalk-soft p-3 text-sm text-slate-700">
+                <Hourglass className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                <p>Đã gửi yêu cầu. Khi {info.teacher?.name || 'giảng viên'} duyệt, bạn sẽ nhận thông báo và vào được lớp.</p>
+              </div>
+              <button type="button" className="btn-outline w-full" onClick={cancelRequest} disabled={busy}>Hủy yêu cầu</button>
+            </>
+          ) : role === 'student' && info.needsApproval ? (
+            <>
+              <p className="text-center text-sm text-slate-500">Bạn đang dùng tài khoản khách nên giảng viên cần duyệt trước khi bạn vào lớp.</p>
+              <button type="button" className="btn-primary w-full py-2.5" onClick={join} disabled={busy}>
+                <Send className="h-4 w-4" /> {busy ? 'Đang gửi...' : 'Gửi yêu cầu tham gia'}
+              </button>
             </>
           ) : role === 'student' ? (
             <button type="button" className="btn-primary w-full py-2.5" onClick={join} disabled={busy}>

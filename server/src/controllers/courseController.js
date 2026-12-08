@@ -15,7 +15,9 @@ const {
 } = require('../utils/access');
 const User = require('../models/User');
 const Channel = require('../models/Channel');
+const JoinRequest = require('../models/JoinRequest');
 const mongoose = require('mongoose');
+const { isOrgEmail } = require('../utils/orgDomain');
 const { emitToUsers, isOnline, leaveCourseRoom } = require('../realtime/io');
 const { notify } = require('../services/notify');
 const { escapeRegex, vnRegex } = require('../utils/text');
@@ -107,6 +109,10 @@ exports.getCourse = asyncHandler(async (req, res) => {
 
   const assignmentCount = await Assignment.countDocuments({ course: course._id });
   const studentCount = manage ? await Enrollment.countDocuments({ course: course._id }) : undefined;
+  const requestCount = manage ? await JoinRequest.countDocuments({ course: course._id }) : undefined;
+  const pendingRequest = !manage && !enrollment
+    ? Boolean(await JoinRequest.exists({ course: course._id, student: req.user._id }))
+    : false;
 
   res.json({
     course: data,
@@ -116,6 +122,9 @@ exports.getCourse = asyncHandler(async (req, res) => {
     progress: enrollment ? await computeProgress(course, req.user._id, enrollment.completedMaterials) : null,
     assignmentCount,
     studentCount,
+    requestCount,
+    pendingRequest,
+    needsApproval: req.user.role === 'student' && !isOrgEmail(req.user.email),
   });
 });
 
@@ -167,6 +176,7 @@ exports.deleteCourse = asyncHandler(async (req, res) => {
     Submission.deleteMany({ assignment: { $in: assignmentIds } }),
     Assignment.deleteMany({ course: course._id }),
     Enrollment.deleteMany({ course: course._id }),
+    JoinRequest.deleteMany({ course: course._id }),
     Post.deleteMany({ course: course._id }),
     Meeting.deleteMany({ course: course._id }),
     Channel.deleteMany({ course: course._id }),
@@ -212,6 +222,48 @@ exports.listMembers = asyncHandler(async (req, res) => {
   })));
 });
 
+/* Sinh viên xin vào lớp (mã lớp, link mời hoặc nút Ghi danh), giống Teams:
+ * - email của trường (thành viên tổ chức): vào lớp ngay
+ * - khách (email ngoài trường): tạo yêu cầu, chờ giảng viên duyệt
+ * Trả về 'enrolled' (đã ở trong lớp), 'joined' (vừa vào) hoặc 'pending' (đang chờ duyệt). */
+async function requestToJoin(course, user, how) {
+  const pair = { course: course._id, student: user._id };
+  if (await Enrollment.exists(pair)) return 'enrolled';
+
+  if (isOrgEmail(user.email)) {
+    try {
+      await Enrollment.create(pair);
+    } catch (err) {
+      if (err.code !== 11000) throw err; // bấm 2 lần liên tiếp
+      return 'enrolled';
+    }
+    await JoinRequest.deleteOne(pair);
+    await notify([course.teacher], {
+      type: 'join', actor: user, link: `/courses/${course._id}?tab=students`,
+      title: `${user.name} đã tham gia ${course.title} ${how}`,
+    });
+    return 'joined';
+  }
+
+  let created = false;
+  try {
+    const r = await JoinRequest.updateOne(pair, { $setOnInsert: pair }, { upsert: true });
+    created = r.upsertedCount > 0;
+  } catch (err) {
+    if (err.code !== 11000) throw err;
+  }
+  if (created) {
+    emitToUsers([course.teacher], 'course:requests', { courseId: course._id });
+    await notify([course.teacher], {
+      type: 'join', actor: user, link: `/courses/${course._id}?tab=students`,
+      title: `${user.name} (khách) xin tham gia lớp ${course.title}`,
+    });
+  }
+  return 'pending';
+}
+
+const JOIN_STATUS_CODE = { joined: 201, pending: 202, enrolled: 200 };
+
 // POST /api/courses/join { code } — sinh viên tham gia lớp bằng mã (kể cả lớp không hiện công khai)
 exports.joinByCode = asyncHandler(async (req, res) => {
   const code = typeof req.body.code === 'string' ? req.body.code.trim().toUpperCase().replace(/\s+/g, '') : '';
@@ -219,19 +271,9 @@ exports.joinByCode = asyncHandler(async (req, res) => {
   const course = await Course.findOne({ code });
   if (!course) throw httpError(404, 'Mã lớp không đúng hoặc đã được đổi');
 
-  if (await Enrollment.exists({ course: course._id, student: req.user._id })) {
-    return res.json({ courseId: course._id, title: course.title, alreadyEnrolled: true });
-  }
-  try {
-    await Enrollment.create({ course: course._id, student: req.user._id });
-  } catch (err) {
-    if (err.code !== 11000) throw err; // bấm 2 lần liên tiếp
-  }
-  res.status(201).json({ courseId: course._id, title: course.title, alreadyEnrolled: false });
-
-  await notify([course.teacher], {
-    type: 'join', actor: req.user, link: `/courses/${course._id}?tab=students`,
-    title: `${req.user.name} đã tham gia ${course.title} bằng mã lớp`,
+  const status = await requestToJoin(course, req.user, 'bằng mã lớp');
+  res.status(JOIN_STATUS_CODE[status]).json({
+    courseId: course._id, title: course.title, status, alreadyEnrolled: status === 'enrolled',
   });
 });
 
@@ -299,15 +341,13 @@ exports.exportGrades = asyncHandler(async (req, res) => {
   res.send(Buffer.from(buffer));
 });
 
-// POST /api/courses/:id/enroll
+// POST /api/courses/:id/enroll — ghi danh từ danh sách khóa học (khách thì thành yêu cầu chờ duyệt)
 exports.enroll = asyncHandler(async (req, res) => {
   const course = await getCourseOr404(req.params.id);
   if (!course.isOpen) throw httpError(400, 'Khóa học đã đóng ghi danh');
-  if (await Enrollment.exists({ course: course._id, student: req.user._id })) {
-    throw httpError(409, 'Bạn đã ghi danh khóa học này');
-  }
-  const enrollment = await Enrollment.create({ course: course._id, student: req.user._id });
-  res.status(201).json(enrollment);
+  const status = await requestToJoin(course, req.user, 'qua danh sách khóa học');
+  if (status === 'enrolled') throw httpError(409, 'Bạn đã ghi danh khóa học này');
+  res.status(JOIN_STATUS_CODE[status]).json({ courseId: course._id, status });
 });
 
 // DELETE /api/courses/:id/enroll
@@ -328,9 +368,10 @@ exports.previewByCode = asyncHandler(async (req, res) => {
   const code = normalizeCode(req.params.code);
   const course = code && await populateCourse(Course.findOne({ code }).select('-materials'));
   if (!course) throw httpError(404, 'Link mời không đúng hoặc mã lớp đã được đổi');
-  const [memberCount, enrolled] = await Promise.all([
+  const [memberCount, enrolled, pending] = await Promise.all([
     Enrollment.countDocuments({ course: course._id }),
     Enrollment.exists({ course: course._id, student: req.user._id }),
+    JoinRequest.exists({ course: course._id, student: req.user._id }),
   ]);
   res.json({
     courseId: course._id,
@@ -340,6 +381,8 @@ exports.previewByCode = asyncHandler(async (req, res) => {
     teacher: course.teacher ? { _id: course.teacher._id, name: course.teacher.name } : null,
     memberCount,
     enrolled: Boolean(enrolled),
+    pending: Boolean(pending),
+    needsApproval: req.user.role === 'student' && !isOrgEmail(req.user.email),
     canManage: canManage(course, req.user),
   });
 });
@@ -398,6 +441,8 @@ exports.addMembers = asyncHandler(async (req, res) => {
     } catch (err) {
       if (err.code !== 11000 && !err.writeErrors) throw err; // thêm trùng cùng lúc: bỏ qua bản trùng
     }
+    // Giảng viên tự thêm ai thì yêu cầu tham gia đang chờ của người đó coi như đã duyệt
+    await JoinRequest.deleteMany({ course: course._id, student: { $in: toAdd.map((u) => u._id) } });
   }
   res.status(201).json({
     added: toAdd.map((u) => ({ _id: u._id, name: u.name, email: u.email, avatar: u.avatar })),
@@ -423,4 +468,82 @@ exports.removeMember = asyncHandler(async (req, res) => {
   res.json({ message: 'Đã xóa khỏi lớp' });
   leaveCourseRoom(req.params.userId, course._id);
   emitToUsers([req.params.userId], 'course:membership', { courseId: course._id, joined: false });
+});
+
+/* ---------- Yêu cầu tham gia của khách: giảng viên duyệt / từ chối ---------- */
+
+const assertUserId = (id) => {
+  if (!mongoose.isValidObjectId(id)) throw httpError(400, 'Mã người dùng không hợp lệ');
+};
+
+// GET /api/courses/:id/requests — danh sách khách đang xin vào lớp
+exports.listRequests = asyncHandler(async (req, res) => {
+  const course = await getCourseOr404(req.params.id);
+  assertManage(course, req.user);
+  const list = await JoinRequest.find({ course: course._id })
+    .sort({ createdAt: 1 })
+    .populate('student', 'name email avatar isActive');
+  res.json(list.filter((r) => r.student).map((r) => ({ _id: r._id, student: r.student, requestedAt: r.createdAt })));
+});
+
+// POST /api/courses/:id/requests/:userId — duyệt: khách thành sinh viên của lớp
+exports.approveRequest = asyncHandler(async (req, res) => {
+  const course = await getCourseOr404(req.params.id);
+  assertManage(course, req.user);
+  assertUserId(req.params.userId);
+  const request = await JoinRequest.findOneAndDelete({ course: course._id, student: req.params.userId });
+  if (!request) throw httpError(404, 'Yêu cầu không còn nữa (sinh viên đã hủy hoặc đã được xử lý)');
+  const student = await User.findById(req.params.userId).select('name email avatar isActive role');
+  if (!student || student.role !== 'student') throw httpError(404, 'Không tìm thấy sinh viên');
+  if (!student.isActive) throw httpError(400, 'Tài khoản này đã bị khóa nên không thể vào lớp');
+  try {
+    await Enrollment.create({ course: course._id, student: student._id });
+  } catch (err) {
+    if (err.code !== 11000) throw err;
+  }
+  res.json({ message: 'Đã duyệt', student });
+
+  emitToUsers([student._id], 'course:membership', { courseId: course._id, joined: true });
+  await notify([student._id], {
+    type: 'join', actor: req.user, link: `/courses/${course._id}`,
+    title: `${req.user.name} đã duyệt yêu cầu tham gia lớp ${course.title} của bạn`,
+  });
+});
+
+// DELETE /api/courses/:id/requests/:userId — từ chối yêu cầu
+exports.rejectRequest = asyncHandler(async (req, res) => {
+  const course = await getCourseOr404(req.params.id);
+  assertManage(course, req.user);
+  assertUserId(req.params.userId);
+  const request = await JoinRequest.findOneAndDelete({ course: course._id, student: req.params.userId });
+  if (!request) throw httpError(404, 'Yêu cầu không còn nữa (sinh viên đã hủy hoặc đã được xử lý)');
+  res.json({ message: 'Đã từ chối' });
+
+  emitToUsers([req.params.userId], 'course:membership', { courseId: course._id, joined: false });
+  await notify([req.params.userId], {
+    type: 'join', actor: req.user, link: '/my-courses',
+    title: `Yêu cầu tham gia lớp ${course.title} của bạn không được duyệt`,
+  });
+});
+
+// DELETE /api/courses/:id/request — sinh viên tự hủy yêu cầu của mình
+exports.cancelRequest = asyncHandler(async (req, res) => {
+  const course = await getCourseOr404(req.params.id);
+  const request = await JoinRequest.findOneAndDelete({ course: course._id, student: req.user._id });
+  if (!request) throw httpError(404, 'Bạn không có yêu cầu nào đang chờ ở lớp này');
+  res.json({ message: 'Đã hủy yêu cầu' });
+  emitToUsers([course.teacher], 'course:requests', { courseId: course._id });
+});
+
+// GET /api/courses/mine/requests — các lớp sinh viên đang chờ duyệt
+exports.myRequests = asyncHandler(async (req, res) => {
+  const list = await JoinRequest.find({ student: req.user._id })
+    .sort({ createdAt: -1 })
+    .populate({ path: 'course', select: 'title teacher', populate: { path: 'teacher', select: 'name' } });
+  res.json(list.filter((r) => r.course).map((r) => ({
+    courseId: r.course._id,
+    title: r.course.title,
+    teacher: r.course.teacher ? r.course.teacher.name : null,
+    requestedAt: r.createdAt,
+  })));
 });

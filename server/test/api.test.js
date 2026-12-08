@@ -10,6 +10,7 @@ const mongoose = require('mongoose');
 
 process.env.NODE_ENV = 'test';
 process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-secret';
+process.env.ORG_EMAIL_DOMAINS = 'test.vn'; // tài khoản @test.vn là thành viên trường, còn lại là khách
 const MONGO_URI = process.env.MONGO_URI_TEST || 'mongodb://127.0.0.1:27017/online-classroom-test';
 
 const app = require('../src/app');
@@ -291,5 +292,87 @@ describe('Thành viên lớp: link mời, thêm / xóa', () => {
     await api.delete(`/api/courses/${c2._id}/members/${binhId}`).set(auth(teacher.token)).expect(200);
     await api.get(`/api/courses/${c2._id}/members`).set(auth(student2.token)).expect(403);
     await api.delete(`/api/courses/${c2._id}/members/${binhId}`).set(auth(teacher.token)).expect(404);
+  });
+});
+
+describe('Tài khoản do admin cấp, khách phải chờ duyệt', () => {
+  let admin; let guest; let guest2; let c3;
+  before(async () => {
+    await User.create({ name: 'Admin Test', email: 'admin@test.vn', password: 'secret1', role: 'admin' });
+    admin = { token: await login('admin@test.vn', 'secret1') };
+    const res = await api.post('/api/courses').set(auth(teacher.token)).send({ title: 'Mạng máy tính' }).expect(201);
+    c3 = res.body;
+  });
+
+  test('tự đăng ký chỉ tạo được tài khoản khách; email trường và giảng viên do admin cấp', async () => {
+    const cfg = await api.get('/api/auth/config').expect(200);
+    assert.deepEqual(cfg.body.orgDomains, ['test.vn']);
+    await api.post('/api/auth/register').send({ name: 'X', email: 'gv2@gmail.com', password: 'secret1', role: 'teacher' }).expect(403);
+    await api.post('/api/auth/register').send({ name: 'X', email: 'moi@TEST.vn', password: 'secret1' }).expect(403);
+    const res = await api.post('/api/auth/register').send({ name: 'Khách Một', email: 'khach1@gmail.com', password: 'secret1' }).expect(201);
+    assert.equal(res.body.user.role, 'student');
+    assert.equal(res.body.user.isGuest, true);
+    guest = { token: res.body.token, id: res.body.user._id };
+    const g2 = await api.post('/api/auth/register').send({ name: 'Khách Hai', email: 'khach2@gmail.com', password: 'secret1' }).expect(201);
+    guest2 = { token: g2.body.token, id: g2.body.user._id };
+
+    const made = await api.post('/api/users').set(auth(admin.token))
+      .send({ name: 'GV Mới', email: 'gvmoi@test.vn', password: 'secret1', role: 'teacher' }).expect(201);
+    assert.equal(made.body.isGuest, false);
+    await login('gvmoi@test.vn', 'secret1');
+    await api.post('/api/users').set(auth(admin.token)).send({ name: 'Trùng', email: 'gvmoi@test.vn', password: 'secret1' }).expect(409);
+    await api.post('/api/users').set(auth(admin.token)).send({ name: 'A', email: 'a2@test.vn', password: 'secret1', role: 'admin' }).expect(400);
+    await api.post('/api/users').set(auth(teacher.token)).send({ name: 'B', email: 'b@test.vn', password: 'secret1' }).expect(403);
+  });
+
+  test('khách vào bằng mã thì thành yêu cầu chờ duyệt, chưa xem được lớp', async () => {
+    const res = await api.post('/api/courses/join').set(auth(guest.token)).send({ code: c3.code }).expect(202);
+    assert.equal(res.body.status, 'pending');
+    await api.post('/api/courses/join').set(auth(guest.token)).send({ code: c3.code }).expect(202); // gửi lại không tạo trùng
+    const pre = await api.get(`/api/courses/join/${c3.code}`).set(auth(guest.token)).expect(200);
+    assert.equal(pre.body.pending, true);
+    assert.equal(pre.body.needsApproval, true);
+    const detail = await api.get(`/api/courses/${c3._id}`).set(auth(guest.token)).expect(200);
+    assert.equal(detail.body.enrolled, false);
+    assert.equal(detail.body.pendingRequest, true);
+    await api.get(`/api/courses/${c3._id}/members`).set(auth(guest.token)).expect(403);
+    const mine = await api.get('/api/courses/mine/requests').set(auth(guest.token)).expect(200);
+    assert.deepEqual(mine.body.map((r) => r.title), ['Mạng máy tính']);
+
+    // ghi danh từ danh sách khóa học cũng thành yêu cầu
+    await api.post(`/api/courses/${c3._id}/enroll`).set(auth(guest2.token)).expect(202);
+    const t = await api.get(`/api/courses/${c3._id}`).set(auth(teacher.token)).expect(200);
+    assert.equal(t.body.requestCount, 2);
+  });
+
+  test('giảng viên duyệt / từ chối; sinh viên tự hủy được yêu cầu của mình', async () => {
+    await api.get(`/api/courses/${c3._id}/requests`).set(auth(guest.token)).expect(403);
+    const list = await api.get(`/api/courses/${c3._id}/requests`).set(auth(teacher.token)).expect(200);
+    assert.deepEqual(list.body.map((r) => r.student.email), ['khach1@gmail.com', 'khach2@gmail.com']);
+
+    await api.post(`/api/courses/${c3._id}/requests/${guest.id}`).set(auth(teacher.token)).expect(200);
+    await api.get(`/api/courses/${c3._id}/members`).set(auth(guest.token)).expect(200);
+    const again = await api.post('/api/courses/join').set(auth(guest.token)).send({ code: c3.code }).expect(200);
+    assert.equal(again.body.alreadyEnrolled, true);
+
+    await api.delete(`/api/courses/${c3._id}/requests/${guest2.id}`).set(auth(teacher.token)).expect(200);
+    await api.delete(`/api/courses/${c3._id}/requests/${guest2.id}`).set(auth(teacher.token)).expect(404);
+    await api.get(`/api/courses/${c3._id}/members`).set(auth(guest2.token)).expect(403);
+
+    await api.post('/api/courses/join').set(auth(guest2.token)).send({ code: c3.code }).expect(202);
+    await api.delete(`/api/courses/${c3._id}/request`).set(auth(guest2.token)).expect(200);
+    await api.delete(`/api/courses/${c3._id}/request`).set(auth(guest2.token)).expect(404);
+    const left = await api.get(`/api/courses/${c3._id}/requests`).set(auth(teacher.token)).expect(200);
+    assert.equal(left.body.length, 0);
+  });
+
+  test('email trường vào thẳng; giảng viên thêm khách thì không cần duyệt', async () => {
+    await api.post('/api/courses/join').set(auth(student2.token)).send({ code: c3.code }).expect(201);
+    await api.post('/api/courses/join').set(auth(guest2.token)).send({ code: c3.code }).expect(202);
+    const res = await api.post(`/api/courses/${c3._id}/members`).set(auth(teacher.token))
+      .send({ emails: ['khach2@gmail.com'] }).expect(201);
+    assert.equal(res.body.added.length, 1);
+    const left = await api.get(`/api/courses/${c3._id}/requests`).set(auth(teacher.token)).expect(200);
+    assert.equal(left.body.length, 0);
   });
 });

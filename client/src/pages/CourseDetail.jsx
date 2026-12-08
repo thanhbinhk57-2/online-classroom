@@ -14,7 +14,7 @@ import MeetingsTab from '../components/course/MeetingsTab';
 import { useCourseRoom, useSocketEvent } from '../realtime/SocketProvider';
 import { CourseTile } from '../components/CourseCard';
 import {
-  Lock, LockOpen, Pencil, Trash2, UserRound,
+  Hourglass, Lock, LockOpen, Pencil, Trash2, UserRound,
 } from 'lucide-react';
 
 const BOARD_BTN = 'btn bg-white/10 text-white ring-1 ring-inset ring-white/15 hover:bg-white/20';
@@ -65,7 +65,16 @@ export default function CourseDetail() {
     if (String(courseId) === String(id)) load();
   });
 
+  // Có khách xin vào / hủy yêu cầu: cập nhật số yêu cầu trên tab Sinh viên
+  useSocketEvent('course:requests', ({ courseId }) => {
+    if (String(courseId) !== String(id) || !data?.canManage) return;
+    api.get(`/courses/${id}/requests`)
+      .then(({ data: list }) => setData((d) => (d ? { ...d, requestCount: list.length } : d)))
+      .catch(() => {});
+  });
+
   const setStudentCount = useCallback((n) => setData((d) => (d && d.studentCount !== n ? { ...d, studentCount: n } : d)), []);
+  const setRequestCount = useCallback((n) => setData((d) => (d && d.requestCount !== n ? { ...d, requestCount: n } : d)), []);
 
   const run = async (fn) => {
     setBusy(true);
@@ -86,8 +95,13 @@ export default function CourseDetail() {
   const canView = canManage || enrolled;
   const isStudent = user.role === 'student';
 
+  // Email trường thì vào ngay; tài khoản khách thì gửi yêu cầu chờ giảng viên duyệt
   const enroll = () => run(async () => {
     await api.post(`/courses/${id}/enroll`);
+    await load();
+  });
+  const cancelRequest = () => run(async () => {
+    await api.delete(`/courses/${id}/request`);
     await load();
   });
   const unenroll = () => {
@@ -119,7 +133,21 @@ export default function CourseDetail() {
     { key: 'assignments', label: `Bài tập (${assignments.length})` },
     { key: 'meetings', label: 'Lịch họp' },
   ];
-  if (canManage) tabs.push({ key: 'students', label: `Sinh viên (${data.studentCount ?? 0})` });
+  if (canManage) {
+    tabs.push({
+      key: 'students',
+      label: (
+        <>
+          Sinh viên ({data.studentCount ?? 0})
+          {data.requestCount > 0 && (
+            <span className="ml-1.5 rounded-full bg-chalk px-1.5 py-px text-xs font-semibold text-board" title={`${data.requestCount} yêu cầu tham gia đang chờ duyệt`}>
+              {data.requestCount}
+            </span>
+          )}
+        </>
+      ),
+    });
+  }
 
   return (
     <div>
@@ -172,8 +200,18 @@ export default function CourseDetail() {
                   {isStudent && enrolled && (
                     <button type="button" className={BOARD_BTN} onClick={unenroll} disabled={busy}>Hủy ghi danh</button>
                   )}
-                  {isStudent && !enrolled && course.isOpen && (
-                    <button type="button" className="btn bg-chalk font-semibold text-board hover:bg-[#F6CF6E]" onClick={enroll} disabled={busy}>Ghi danh</button>
+                  {isStudent && !enrolled && data.pendingRequest && (
+                    <>
+                      <span className="inline-flex items-center gap-1.5 rounded-lg bg-chalk/15 px-3 py-2 text-sm font-medium text-chalk">
+                        <Hourglass className="h-4 w-4" /> Đang chờ duyệt
+                      </span>
+                      <button type="button" className={BOARD_BTN} onClick={cancelRequest} disabled={busy}>Hủy yêu cầu</button>
+                    </>
+                  )}
+                  {isStudent && !enrolled && !data.pendingRequest && course.isOpen && (
+                    <button type="button" className="btn bg-chalk font-semibold text-board hover:bg-[#F6CF6E]" onClick={enroll} disabled={busy}>
+                      {data.needsApproval ? 'Xin tham gia' : 'Ghi danh'}
+                    </button>
                   )}
                 </div>
               </div>
@@ -230,12 +268,23 @@ export default function CourseDetail() {
             />
           )}
           {tab === 'students' && canManage && (
-            <StudentsTab courseId={id} courseTitle={course.title} code={course.code} autoInvite={autoInvite} onCountChange={setStudentCount} />
+            <StudentsTab
+              courseId={id}
+              courseTitle={course.title}
+              code={course.code}
+              autoInvite={autoInvite}
+              onCountChange={setStudentCount}
+              onRequestCountChange={setRequestCount}
+            />
           )}
         </>
       ) : (
         <div className="rounded-xl border border-dashed border-slate-300 bg-white/60 p-8 text-center text-sm text-slate-600">
-          {isStudent
+          {isStudent && data.pendingRequest
+            ? 'Đã gửi yêu cầu tham gia. Khi giảng viên duyệt, bạn sẽ nhận thông báo và xem được bài đăng, tài liệu, bài tập của lớp.'
+            : isStudent && data.needsApproval
+            ? 'Bạn đang dùng tài khoản khách. Bấm "Xin tham gia" để gửi yêu cầu, giảng viên duyệt xong bạn sẽ xem được bài đăng, tài liệu, bài tập của lớp.'
+            : isStudent
             ? `Ghi danh để xem ${course.materialCount} tài liệu và ${data.assignmentCount} bài tập của khóa học.`
             : `Khóa học có ${course.materialCount} tài liệu và ${data.assignmentCount} bài tập. Chỉ giảng viên phụ trách và sinh viên đã ghi danh mới xem được nội dung.`}
         </div>

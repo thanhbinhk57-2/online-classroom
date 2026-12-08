@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
+const { isOrgEmail } = require('../utils/orgDomain');
 
 const ROLES = ['admin', 'teacher', 'student'];
 const STATUSES = ['available', 'busy', 'dnd', 'away'];
@@ -44,6 +45,8 @@ userSchema.set('toJSON', {
   transform: (doc, ret) => {
     delete ret.password;
     delete ret.__v;
+    // Khách = email ngoài đuôi của trường (Teams ghi "(Khách)" cạnh tên)
+    if (ret.email) ret.isGuest = !isOrgEmail(ret.email);
     return ret;
   },
 });
