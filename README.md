@@ -84,18 +84,21 @@ Dữ liệu tạo trước giai đoạn 2 vẫn dùng được: kênh **Chung** 
 
 ```bash
 cd server
-npm test                    # 22 test API; dùng CSDL riêng online-classroom-test (đổi bằng MONGO_URI_TEST)
+npm test                    # 26 test API; dùng CSDL riêng online-classroom-test (đổi bằng MONGO_URI_TEST)
 ```
 
 ### Tài khoản demo
 
 | Vai trò | Email | Mật khẩu |
 |---|---|---|
-| Admin | admin@example.com | admin123 |
-| Teacher | teacher@example.com | teacher123 |
-| Student | student@example.com | student123 |
+| Admin | admin@classroom.edu.vn | admin123 |
+| Teacher | teacher@classroom.edu.vn | teacher123 |
+| Student | student@classroom.edu.vn | student123 |
+| Student (khách) | khang.do@gmail.com | student123 |
 
-Ngoài ra có `ha@example.com` / `student123` (sinh viên) và `bao@example.com` (sinh viên đã bị khóa).
+Ngoài ra có `ha@classroom.edu.vn` / `student123` (sinh viên) và `bao@classroom.edu.vn` (sinh viên đã bị khóa). Tài khoản khách `khang.do@gmail.com` đang có một yêu cầu chờ duyệt vào lớp MERN.
+
+> `npm run seed` xóa toàn bộ dữ liệu cũ, kể cả file trong `server/uploads`.
 
 ### Biến môi trường `server/.env`
 
@@ -107,6 +110,7 @@ Ngoài ra có `ha@example.com` / `student123` (sinh viên) và `bao@example.com`
 | `JWT_EXPIRES_IN` | Thời hạn token, ví dụ `7d` |
 | `CLIENT_URL` | Origin frontend cho CORS (nhiều origin cách nhau dấu phẩy) |
 | `JITSI_DOMAIN` | Máy chủ Jitsi cho họp và gọi video (mặc định `meet.jit.si`) |
+| `ORG_EMAIL_DOMAINS` | Đuôi email của trường, nhiều đuôi cách nhau dấu phẩy (mặc định `classroom.edu.vn`). Email có đuôi này vào lớp ngay; email khác là khách, phải chờ giảng viên duyệt |
 | `TZ` | Múi giờ hiển thị trong nội dung thông báo, ví dụ `Asia/Ho_Chi_Minh` |
 
 Frontend có thêm `client/.env` với `VITE_API_URL` — chỉ cần khi frontend và backend chạy ở 2 domain khác nhau.
@@ -117,7 +121,8 @@ Frontend có thêm `client/.env` với `VITE_API_URL` — chỉ cần khi fronte
 - Đăng ký / đăng nhập bằng JWT, mật khẩu băm bcrypt.
 - 3 vai trò Admin, Teacher, Student; phân quyền ở backend (`protect`, `authorize`) và frontend (`ProtectedRoute`).
 - Tài khoản bị khóa không đăng nhập hay gọi API được (frontend tự đăng xuất).
-- Đăng ký công khai chỉ tạo Student/Teacher; Admin được tạo bằng script seed.
+- **Tài khoản do quản trị viên cấp** (giống tài khoản tổ chức của Teams): admin tạo tài khoản sinh viên / giảng viên ở trang *Người dùng*, đặt mật khẩu ban đầu và sao chép thông tin để gửi cho người dùng.
+- Trang *Đăng ký* chỉ tạo **tài khoản khách** (sinh viên, email ngoài trường). Không tự đăng ký được tài khoản giảng viên hay email có đuôi của trường. Admin được tạo bằng script seed.
 
 **Giảng viên**: CRUD khóa học của mình, mở/đóng ghi danh; **thêm sinh viên vào lớp** bằng tên hoặc email, gửi **link mời**, xóa sinh viên khỏi lớp; đăng tài liệu (file PDF/Office/ZIP…, link video, bài đọc); tạo/sửa/xóa bài tập; xem sinh viên ghi danh kèm tiến độ; xem bài nộp và chấm điểm kèm nhận xét.
 
@@ -125,7 +130,7 @@ Frontend có thêm `client/.env` với `VITE_API_URL` — chỉ cần khi fronte
 
 > Tiến độ = (số tài liệu đã học + số bài tập đã nộp) / (tổng tài liệu + tổng bài tập)
 
-**Quản trị viên**: xem toàn bộ người dùng, khóa / mở khóa tài khoản; CRUD danh mục (không xóa được danh mục đang có khóa học).
+**Quản trị viên**: cấp tài khoản sinh viên / giảng viên, xem toàn bộ người dùng (tài khoản khách có nhãn *Khách*), khóa / mở khóa tài khoản; CRUD danh mục (không xóa được danh mục đang có khóa học).
 
 ### Cộng tác realtime (kiểu Microsoft Teams)
 
@@ -139,6 +144,10 @@ Chạy qua **Socket.IO** dùng chung JWT với REST API. Mỗi người dùng �
   - Gõ tên (không cần dấu) hoặc email để tìm sinh viên chưa ở trong lớp, hoặc dán nhiều email một lúc. Thêm xong, hộp thoại báo kết quả từng người. Người được thêm nhận thông báo, và lớp tự hiện trong trang *Đang học* của họ.
   - **Link mời** `/join/<mã lớp>` mở trang xem trước lớp kèm nút *Tham gia lớp*. Chưa đăng nhập thì đăng nhập hoặc đăng ký xong được đưa lại đúng link. Đổi mã lớp thì link cũ hết hiệu lực.
   - Giảng viên xóa được sinh viên khỏi lớp. Người bị xóa mất quyền xem lớp ngay và bị đưa ra khỏi room realtime của lớp.
+- **Khách phải chờ duyệt** (như khách trong Teams):
+  - Tài khoản có email của trường (`ORG_EMAIL_DOMAINS`) vào lớp ngay bằng mã, link mời hoặc nút *Ghi danh*.
+  - Tài khoản khách làm các bước đó thì chỉ gửi được **yêu cầu tham gia**. Trang lớp và trang *Đang học* hiện *Đang chờ duyệt*, khách tự hủy được yêu cầu.
+  - Giảng viên thấy số yêu cầu trên tab *Sinh viên* và nhận thông báo. Bấm *Duyệt* thì khách vào lớp ngay, bấm *Từ chối* thì khách nhận thông báo không được duyệt. Giảng viên tự thêm khách bằng *Thêm sinh viên* thì không cần duyệt.
 - **Tab Tệp**: gom file tài liệu và file đính kèm bài đăng của mọi kênh vào một danh sách, lọc theo nguồn và tìm theo tên file / người tải lên, bấm để mở kênh chứa bài đăng.
 - **Chat**: chat 1-1 và nhóm với người học / dạy chung lớp (và quản trị viên). Trạng thái online, "đang nhập...", "đã xem", gửi ảnh / file, số tin chưa đọc, tải tin cũ theo trang. **Trả lời trích dẫn** (bấm vào trích dẫn để nhảy tới tin gốc), **sửa** và **thu hồi** tin của mình, **thả cảm xúc** (👍 ❤️ 😂 😮 😢), `@nhắc tên` trong nhóm. Phím tắt: Enter gửi, ↑ sửa tin cuối, Esc hủy.
 - **Gọi video trong chat**: nút *Gọi video* trong cuộc trò chuyện 1-1 hoặc nhóm. Người nhận thấy hộp thoại cuộc gọi đến có chuông (30 giây) với nút Trả lời / Từ chối; trong khung chat có tin "đã bắt đầu cuộc gọi" kèm nút Tham gia.
@@ -164,6 +173,7 @@ Chạy qua **Socket.IO** dùng chung JWT với REST API. Mỗi người dùng �
 | Category | name (unique), description |
 | Course | title, description, category → Category, teacher → User, isOpen, code (mã lớp, unique), materials[] {title, type ∈ {pdf, video, text}, url, content, file, fileName, fileSize} |
 | Enrollment | student → User, course → Course, completedMaterials[]; unique(student, course) |
+| JoinRequest | course → Course, student → User (khách xin vào lớp, chờ duyệt); unique(course, student) |
 | Assignment | course → Course, title, description, dueDate, maxScore |
 | Submission | assignment → Assignment, student → User, text, file, fileName, score, feedback, submittedAt, gradedAt; unique(assignment, student) |
 | Channel | course → Course, name, description, isGeneral (kênh Chung, mỗi lớp 1 kênh), createdBy → User |
@@ -181,10 +191,12 @@ Base URL `http://localhost:5000`. Các API (trừ Public) cần header `Authoriz
 
 | Method | Endpoint | Mô tả | Quyền |
 |---|---|---|---|
-| POST | `/api/auth/register` | Đăng ký (student/teacher) | Public |
+| GET | `/api/auth/config` | Đuôi email của trường (`orgDomains`) | Public |
+| POST | `/api/auth/register` | Đăng ký tài khoản khách (student, email ngoài trường) | Public |
 | POST | `/api/auth/login` | Đăng nhập, trả JWT | Public |
 | GET | `/api/auth/me` | Người dùng hiện tại | Đăng nhập |
 | GET | `/api/users?role=` | Danh sách người dùng | Admin |
+| POST | `/api/users` | Cấp tài khoản (`{ name, email, role: student \| teacher, password }`) | Admin |
 | PATCH | `/api/users/:id/status` | Khóa / mở khóa (`{ isActive }`) | Admin |
 | GET | `/api/categories` | Danh sách danh mục | Public |
 | POST / PUT / DELETE | `/api/categories[/:id]` | CRUD danh mục | Admin |
@@ -198,7 +210,7 @@ Base URL `http://localhost:5000`. Các API (trừ Public) cần header `Authoriz
 | GET | `/api/courses/:id/materials/:mid/download` | Tải file tài liệu | Chủ khóa, Admin, SV đã ghi danh |
 | POST | `/api/courses/:id/materials/:mid/complete` | Đánh dấu / bỏ đánh dấu đã học | Student |
 | GET | `/api/courses/:id/students` | Sinh viên ghi danh (kèm tiến độ) | Chủ khóa, Admin |
-| POST / DELETE | `/api/courses/:id/enroll` | Ghi danh / hủy ghi danh | Student |
+| POST / DELETE | `/api/courses/:id/enroll` | Ghi danh (khách: gửi yêu cầu, trả 202) / hủy ghi danh | Student |
 | GET | `/api/courses/:courseId/assignments` | Bài tập (student kèm bài nộp của mình) | Chủ khóa, SV đã ghi danh |
 | POST | `/api/courses/:courseId/assignments` | Tạo bài tập | Chủ khóa, Admin |
 | PUT / DELETE | `/api/assignments/:id` | Sửa / xóa bài tập (kèm bài nộp) | Chủ khóa, Admin |
@@ -215,12 +227,16 @@ Base URL `http://localhost:5000`. Các API (trừ Public) cần header `Authoriz
 | GET | `/api/courses/:id/members` | Thành viên lớp (cho @nhắc tên) | Chủ khóa, Admin, SV đã ghi danh |
 | GET / POST | `/api/courses/:courseId/channels` | Danh sách kênh / tạo kênh (`{ name, description }`) | Thành viên lớp / Chủ khóa, Admin |
 | PUT / DELETE | `/api/channels/:id` | Sửa / xóa kênh (kèm bài đăng; không xóa được kênh Chung) | Chủ khóa, Admin |
-| POST | `/api/courses/join` | Vào lớp bằng mã (`{ code }`) | Student |
+| POST | `/api/courses/join` | Vào lớp bằng mã (`{ code }`); trả `status`: `joined` (201), `pending` (202, khách chờ duyệt), `enrolled` (200) | Student |
 | POST | `/api/courses/:id/code` | Tạo mã lớp mới | Chủ khóa, Admin |
 | GET | `/api/courses/join/:code` | Xem trước lớp từ link mời (không trả về mã lớp) | Đăng nhập |
 | GET | `/api/courses/:id/candidates?q=` | Tìm sinh viên chưa ở trong lớp để thêm (≥ 2 ký tự, không phân biệt dấu) | Chủ khóa, Admin |
 | POST | `/api/courses/:id/members` | Thêm sinh viên (`{ userIds, emails }`, tối đa 100); trả về `added` và `skipped` kèm lý do | Chủ khóa, Admin |
 | DELETE | `/api/courses/:id/members/:userId` | Xóa sinh viên khỏi lớp | Chủ khóa, Admin |
+| GET | `/api/courses/:id/requests` | Yêu cầu tham gia đang chờ duyệt | Chủ khóa, Admin |
+| POST / DELETE | `/api/courses/:id/requests/:userId` | Duyệt / từ chối yêu cầu | Chủ khóa, Admin |
+| DELETE | `/api/courses/:id/request` | Sinh viên tự hủy yêu cầu của mình | Student |
+| GET | `/api/courses/mine/requests` | Các lớp đang chờ duyệt | Student |
 | GET | `/api/courses/:id/files` | Tab Tệp: file tài liệu + file đính kèm bài đăng | Thành viên lớp |
 | GET | `/api/courses/:id/grades/export` | Tải bảng điểm Excel (.xlsx) | Chủ khóa, Admin |
 | GET | `/api/courses/:courseId/posts?channel=&before=` | Bài ghim + bài mới nhất của một kênh (phân trang) | Thành viên lớp |
@@ -252,7 +268,7 @@ Base URL `http://localhost:5000`. Các API (trừ Public) cần header `Authoriz
 | GET | `/api/meetings/:id/join` | Lấy phòng Jitsi để vào họp | Thành viên lớp (đúng giờ) |
 | GET | `/api/calendar?from=&to=` | Hạn nộp + buổi họp trong khoảng (≤ 100 ngày) | Đăng nhập |
 
-Sự kiện Socket.IO (server → client): `presence:list`, `presence:statuses`, `presence:update`, `user:updated`, `channel:created`, `channel:updated`, `channel:deleted`, `post:created`, `post:updated`, `post:deleted`, `meeting:created`, `meeting:deleted`, `chat:conversation`, `chat:message`, `chat:message:updated`, `chat:read`, `chat:typing`, `chat:call`, `notification:new`, `course:membership` (được thêm vào / bị xóa khỏi lớp). Client → server: `course:join`, `course:leave`, `chat:typing`.
+Sự kiện Socket.IO (server → client): `presence:list`, `presence:statuses`, `presence:update`, `user:updated`, `channel:created`, `channel:updated`, `channel:deleted`, `post:created`, `post:updated`, `post:deleted`, `meeting:created`, `meeting:deleted`, `chat:conversation`, `chat:message`, `chat:message:updated`, `chat:read`, `chat:typing`, `chat:call`, `notification:new`, `course:membership` (được thêm vào / bị xóa khỏi lớp, được duyệt / từ chối), `course:requests` (có khách xin vào hoặc hủy yêu cầu). Client → server: `course:join`, `course:leave`, `chat:typing`.
 
 File upload **không** được phục vụ tĩnh: mọi lượt tải đều đi qua API để kiểm tra quyền. Giới hạn 20MB/file. Ngoại lệ duy nhất là ảnh đại diện: `/api/avatars/:file` chỉ phục vụ file có tên `avatar-*`, nên các file khác trong `uploads` không bị lộ.
 

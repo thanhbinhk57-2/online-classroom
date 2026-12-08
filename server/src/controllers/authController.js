@@ -6,21 +6,33 @@ const fs = require('fs');
 const path = require('path');
 const { removeFile, uploadPath } = require('../utils/files');
 const { setPresenceStatus, broadcastProfile } = require('../realtime/io');
+const { orgDomains, isOrgEmail } = require('../utils/orgDomain');
 
 const authResponse = (user) => ({ token: signToken(user), user });
 
-// POST /api/auth/register — chỉ tạo được student/teacher
+// GET /api/auth/config — thông tin công khai cho trang đăng nhập / đăng ký
+exports.config = (req, res) => {
+  res.json({ orgDomains: orgDomains() });
+};
+
+/* POST /api/auth/register — tự đăng ký tài khoản KHÁCH (sinh viên, email ngoài trường).
+ * Tài khoản email của trường và tài khoản giảng viên do quản trị viên cấp. */
 exports.register = asyncHandler(async (req, res) => {
   const { name, email, password, role = 'student' } = req.body;
-  if (!['student', 'teacher'].includes(role)) {
-    throw httpError(400, 'Chỉ được đăng ký vai trò Sinh viên hoặc Giảng viên');
+  if (role !== 'student') {
+    throw httpError(403, 'Tài khoản giảng viên do quản trị viên cấp. Vui lòng liên hệ quản trị viên.');
   }
   if (!name || !email || !password) throw httpError(400, 'Vui lòng nhập đầy đủ họ tên, email và mật khẩu');
+  if (isOrgEmail(email)) {
+    throw httpError(403, 'Email của trường do quản trị viên cấp sẵn, bạn chỉ cần đăng nhập. Chưa có thì liên hệ quản trị viên.');
+  }
 
   const exists = await User.exists({ email: String(email).toLowerCase().trim() });
   if (exists) throw httpError(409, 'Email đã được sử dụng');
 
-  const user = await User.create({ name, email, password, role });
+  const user = await User.create({
+    name, email, password, role: 'student',
+  });
   res.status(201).json(authResponse(user));
 });
 

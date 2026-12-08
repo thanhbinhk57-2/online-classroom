@@ -3,6 +3,7 @@ const a = require('../controllers/authController');
 const { protect } = require('../middleware/auth');
 const { avatarUpload } = require('../middleware/upload');
 
+router.get('/config', a.config);
 router.post('/register', a.register);
 router.post('/login', a.login);
 router.get('/me', protect, a.me);

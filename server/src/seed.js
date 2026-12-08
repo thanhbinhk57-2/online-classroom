@@ -19,6 +19,7 @@ const Message = require('./models/Message');
 const Notification = require('./models/Notification');
 const Meeting = require('./models/Meeting');
 const Channel = require('./models/Channel');
+const JoinRequest = require('./models/JoinRequest');
 
 // Tạo một file PDF 1 trang tối giản (chỉ ký tự ASCII) làm tài liệu mẫu
 function makeSamplePdf(lines) {
@@ -60,6 +61,7 @@ async function seed() {
     Enrollment.deleteMany({}), Assignment.deleteMany({}), Submission.deleteMany({}),
     Post.deleteMany({}), Conversation.deleteMany({}), Message.deleteMany({}),
     Notification.deleteMany({}), Meeting.deleteMany({}), Channel.deleteMany({}),
+    JoinRequest.deleteMany({}),
   ]);
   fs.mkdirSync(UPLOAD_DIR, { recursive: true });
   fs.readdirSync(UPLOAD_DIR)
@@ -67,12 +69,14 @@ async function seed() {
     .forEach((f) => fs.rmSync(path.join(UPLOAD_DIR, f), { force: true }));
 
   // User.create chạy hook pre('save') để băm mật khẩu
-  const [, teacher, student, ha] = await User.create([
-    { name: 'Quản trị viên', email: 'admin@example.com', password: 'admin123', role: 'admin' },
-    { name: 'Giảng viên Demo', email: 'teacher@example.com', password: 'teacher123', role: 'teacher' },
-    { name: 'Sinh viên Demo', email: 'student@example.com', password: 'student123', role: 'student' },
-    { name: 'Lê Thu Hà', email: 'ha@example.com', password: 'student123', role: 'student' },
-    { name: 'Phạm Quốc Bảo', email: 'bao@example.com', password: 'student123', role: 'student', isActive: false },
+  // Tài khoản @classroom.edu.vn là thành viên trường (do admin cấp); khang.do@gmail.com là khách tự đăng ký
+  const [, teacher, student, ha, , guest] = await User.create([
+    { name: 'Quản trị viên', email: 'admin@classroom.edu.vn', password: 'admin123', role: 'admin' },
+    { name: 'Giảng viên Demo', email: 'teacher@classroom.edu.vn', password: 'teacher123', role: 'teacher' },
+    { name: 'Sinh viên Demo', email: 'student@classroom.edu.vn', password: 'student123', role: 'student' },
+    { name: 'Lê Thu Hà', email: 'ha@classroom.edu.vn', password: 'student123', role: 'student' },
+    { name: 'Phạm Quốc Bảo', email: 'bao@classroom.edu.vn', password: 'student123', role: 'student', isActive: false },
+    { name: 'Đỗ Minh Khang', email: 'khang.do@gmail.com', password: 'student123', role: 'student' },
   ]);
 
   const [lapTrinh, csdl, mang] = await Category.create([
@@ -140,6 +144,8 @@ async function seed() {
     { student: student._id, course: csdlCourse._id },
     { student: ha._id, course: mern._id },
   ]);
+  // Khách xin vào lớp MERN, giảng viên thấy ở tab Sinh viên > Yêu cầu tham gia
+  await JoinRequest.create({ student: guest._id, course: mern._id });
 
   await Submission.create([
     {
@@ -197,9 +203,10 @@ async function seed() {
 
   const codes = await Course.find().select('title code');
   console.log('Đã tạo dữ liệu demo:');
-  console.log('  admin@example.com   / admin123');
-  console.log('  teacher@example.com / teacher123');
-  console.log('  student@example.com / student123');
+  console.log('  admin@classroom.edu.vn   / admin123');
+  console.log('  teacher@classroom.edu.vn / teacher123');
+  console.log('  student@classroom.edu.vn / student123');
+  console.log('  khang.do@gmail.com       / student123  (khách, đang chờ duyệt vào lớp MERN)');
   console.log('Mã lớp:');
   codes.forEach((c) => console.log(`  ${c.code}  ${c.title}`));
 }
