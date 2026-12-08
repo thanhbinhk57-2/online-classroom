@@ -40,7 +40,7 @@ export function ProgressBar({ value = 0 }) {
 
 export function Tabs({ tabs, active, onChange }) {
   return (
-    <div className="-mx-4 mb-4 flex gap-1 overflow-x-auto border-b border-slate-200 px-4 sm:mx-0 sm:px-0">
+    <div className="-mx-4 mb-4 no-scrollbar flex gap-1 overflow-x-auto overflow-y-hidden border-b border-slate-200 px-4 sm:mx-0 sm:px-0">
       {tabs.map((t) => (
         <button
           key={t.key}

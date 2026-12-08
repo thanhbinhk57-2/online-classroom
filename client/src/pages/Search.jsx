@@ -119,7 +119,7 @@ export default function Search() {
 
       {data && !loading && (
         <>
-          <div className="mb-4 flex gap-1 overflow-x-auto border-b border-slate-200">
+          <div className="no-scrollbar mb-4 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-slate-200">
             {TABS.map(([k, label]) => (
               <button
                 key={k}

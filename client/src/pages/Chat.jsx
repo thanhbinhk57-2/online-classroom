@@ -576,7 +576,7 @@ function ConversationPane({ conv, me, onError, onBack }) {
             ref={inputRef}
             className="input max-h-32 min-h-[38px] resize-none"
             rows={1}
-            placeholder={conv.type === 'group' ? 'Nhập tin nhắn, gõ @ để nhắc tên...' : 'Nhập tin nhắn...'}
+            placeholder={conv.type === 'group' ? 'Nhắn tin, gõ @ để nhắc tên' : 'Nhập tin nhắn...'}
             title="Enter để gửi, Shift+Enter để xuống dòng"
             value={text}
             onChange={onInput}
