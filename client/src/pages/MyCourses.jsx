@@ -49,11 +49,54 @@ function CreateCourseForm({ onCancel }) {
   );
 }
 
+// Sinh viên nhập mã lớp giảng viên gửi để tham gia ngay (kể cả lớp không hiện trong danh sách công khai)
+function JoinByCode({ onCancel }) {
+  const [code, setCode] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const navigate = useNavigate();
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    setError('');
+    try {
+      const { data } = await api.post('/courses/join', { code });
+      navigate(`/courses/${data.courseId}`);
+    } catch (err) {
+      setError(errorMessage(err));
+      setBusy(false);
+    }
+  };
+
+  return (
+    <form onSubmit={submit} className="card mb-5 space-y-3 p-5">
+      <h2 className="font-semibold">Tham gia lớp bằng mã</h2>
+      <p className="text-sm text-slate-500">Nhập mã 6 ký tự giảng viên đã gửi cho bạn.</p>
+      <Alert>{error}</Alert>
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <input
+          className="input font-mono text-lg uppercase tracking-[0.3em] sm:max-w-[14rem]"
+          placeholder="VD: AB12CD"
+          value={code}
+          maxLength={12}
+          onChange={(e) => setCode(e.target.value.toUpperCase())}
+          autoFocus
+          required
+        />
+        <button type="submit" className="btn-primary" disabled={busy || code.trim().length < 4}>{busy ? 'Đang tham gia...' : 'Tham gia'}</button>
+        <button type="button" className="btn-outline" onClick={onCancel}>Hủy</button>
+      </div>
+    </form>
+  );
+}
+
 export default function MyCourses() {
   const dispatch = useDispatch();
   const role = useSelector((s) => s.auth.user.role);
   const { items, loading, error } = useSelector((s) => s.courses.mine);
   const [creating, setCreating] = useState(false);
+  const [joining, setJoining] = useState(false);
   const isTeacher = role === 'teacher';
 
   useEffect(() => {
@@ -68,8 +111,12 @@ export default function MyCourses() {
         {isTeacher && !creating && (
           <button type="button" className="btn-primary" onClick={() => setCreating(true)}>+ Tạo khóa học</button>
         )}
+        {!isTeacher && !joining && (
+          <button type="button" className="btn-primary" onClick={() => setJoining(true)}>🔑 Tham gia bằng mã</button>
+        )}
       </div>
       {creating && <CreateCourseForm onCancel={() => setCreating(false)} />}
+      {joining && <JoinByCode onCancel={() => setJoining(false)} />}
       <Alert>{error}</Alert>
       {loading && !items.length ? (
         <Loading />
@@ -80,7 +127,7 @@ export default function MyCourses() {
           ))}
         </div>
       ) : (
-        <Empty>{isTeacher ? 'Bạn chưa tạo khóa học nào.' : 'Bạn chưa ghi danh khóa học nào. Vào mục "Khóa học" để ghi danh.'}</Empty>
+        <Empty>{isTeacher ? 'Bạn chưa tạo khóa học nào.' : 'Bạn chưa ghi danh khóa học nào. Vào mục "Khóa học" để ghi danh hoặc bấm "Tham gia bằng mã".'}</Empty>
       )}
     </div>
   );

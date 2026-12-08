@@ -38,6 +38,13 @@ const requireEnrollment = async (course, user) => {
   return enrollment;
 };
 
+// Thành viên lớp = giảng viên phụ trách + sinh viên đã ghi danh (dạng chuỗi id)
+const courseMemberIds = async (course) => {
+  const students = await Enrollment.find({ course: course._id }).distinct('student');
+  return [...new Set([idOf(course.teacher), ...students.map(String)])];
+};
+
 module.exports = {
   idOf, getCourseOr404, isOwner, canManage, assertManage, findEnrollment, assertCanView, requireEnrollment,
+  courseMemberIds,
 };

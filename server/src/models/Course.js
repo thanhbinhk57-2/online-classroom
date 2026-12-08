@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const mongoose = require('mongoose');
 
 // Tài liệu học được nhúng trong Course vì luôn được truy xuất cùng khóa học.
@@ -24,11 +25,23 @@ const courseSchema = new mongoose.Schema(
     category: { type: mongoose.Schema.Types.ObjectId, ref: 'Category', default: null },
     teacher: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     isOpen: { type: Boolean, default: true },
+    // Mã lớp để sinh viên tham gia nhanh (giống mã nhóm của Teams). Chỉ giảng viên / admin thấy.
+    code: { type: String, uppercase: true, trim: true },
     materials: [materialSchema],
   },
   { timestamps: true }
 );
 
+// Bỏ các ký tự dễ nhầm (0/O, 1/I/L)
+const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+courseSchema.statics.generateCode = () =>
+  Array.from(crypto.randomBytes(6), (b) => CODE_CHARS[b % CODE_CHARS.length]).join('');
+
+courseSchema.pre('validate', function ensureCode() {
+  if (!this.code) this.code = this.constructor.generateCode();
+});
+
+courseSchema.index({ code: 1 }, { unique: true, partialFilterExpression: { code: { $type: 'string' } } });
 courseSchema.index({ teacher: 1 });
 courseSchema.index({ isOpen: 1, category: 1 });
 

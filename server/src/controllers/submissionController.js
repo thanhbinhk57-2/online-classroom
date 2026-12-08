@@ -1,6 +1,7 @@
 const Assignment = require('../models/Assignment');
 const Submission = require('../models/Submission');
 const asyncHandler = require('../utils/asyncHandler');
+const { notify } = require('../services/notify');
 const { httpError } = require('../utils/httpError');
 const { sendStoredFile } = require('../utils/files');
 const { serializeSubmission } = require('../utils/serialize');
@@ -34,6 +35,14 @@ exports.grade = asyncHandler(async (req, res) => {
   await submission.save();
   await submission.populate('student', 'name email');
   res.json(serializeSubmission(submission));
+
+  await notify([submission.student._id], {
+    type: 'graded',
+    actor: req.user,
+    title: `Bài "${assignment.title}" đã được chấm: ${score}/${assignment.maxScore}`,
+    body: submission.feedback ? `Nhận xét: ${submission.feedback.slice(0, 200)}` : course.title,
+    link: `/courses/${course._id}?tab=assignments`,
+  });
 });
 
 // GET /api/submissions/mine — bảng điểm của sinh viên

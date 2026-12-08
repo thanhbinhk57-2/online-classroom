@@ -14,6 +14,14 @@ import MyGrades from './pages/MyGrades';
 import AdminUsers from './pages/admin/AdminUsers';
 import AdminCategories from './pages/admin/AdminCategories';
 import NotFound from './pages/NotFound';
+import Chat from './pages/Chat';
+import Calendar from './pages/Calendar';
+import MeetingRoom from './pages/MeetingRoom';
+import CallRoom from './pages/CallRoom';
+import Search from './pages/Search';
+import Profile from './pages/Profile';
+import RealtimeBridge from './realtime/RealtimeBridge';
+import Toaster from './components/Toaster';
 
 export default function App() {
   const dispatch = useDispatch();
@@ -27,6 +35,8 @@ export default function App() {
   return (
     <div className="min-h-screen">
       <Navbar />
+      {token && <RealtimeBridge />}
+      <Toaster />
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
         <Routes>
           <Route path="/" element={<Navigate to={token ? '/courses' : '/login'} replace />} />
@@ -36,6 +46,12 @@ export default function App() {
           <Route element={<ProtectedRoute />}>
             <Route path="/courses" element={<CourseList />} />
             <Route path="/courses/:id" element={<CourseDetail />} />
+            <Route path="/chat" element={<Chat />} />
+            <Route path="/calendar" element={<Calendar />} />
+            <Route path="/meetings/:id" element={<MeetingRoom />} />
+            <Route path="/calls/:id" element={<CallRoom />} />
+            <Route path="/search" element={<Search />} />
+            <Route path="/profile" element={<Profile />} />
           </Route>
           <Route element={<ProtectedRoute roles={['teacher', 'student']} />}>
             <Route path="/my-courses" element={<MyCourses />} />

@@ -1,5 +1,7 @@
 const Assignment = require('../models/Assignment');
 const Submission = require('../models/Submission');
+const Enrollment = require('../models/Enrollment');
+const { notify } = require('../services/notify');
 const asyncHandler = require('../utils/asyncHandler');
 const { httpError } = require('../utils/httpError');
 const { removeFile } = require('../utils/files');
@@ -70,6 +72,15 @@ exports.createAssignment = asyncHandler(async (req, res) => {
     maxScore: req.body.maxScore === undefined || req.body.maxScore === '' ? 10 : parseMaxScore(req.body.maxScore),
   });
   res.status(201).json(assignment);
+
+  const students = await Enrollment.find({ course: course._id }).distinct('student');
+  await notify(students, {
+    type: 'assignment',
+    actor: req.user,
+    title: `Bài tập mới trong ${course.title}: ${assignment.title}`,
+    body: `Hạn nộp ${assignment.dueDate.toLocaleString('vi-VN', { timeZone: process.env.TZ || 'Asia/Ho_Chi_Minh', hour12: false })}`,
+    link: `/courses/${course._id}?tab=assignments`,
+  });
 });
 
 // PUT /api/assignments/:id

@@ -34,3 +34,20 @@
     @apply text-2xl font-bold text-slate-800;
   }
 }
+
+/* Nhấp nháy tin nhắn khi bấm vào trích dẫn để nhảy tới */
+@keyframes flash-bg {
+  from { background-color: rgb(224 231 255); }
+  to { background-color: transparent; }
+}
+.flash {
+  animation: flash-bg 1.2s ease-out;
+}
+
+/* Hàng tab / kênh cuộn ngang trên điện thoại: vẫn vuốt được nhưng không hiện thanh cuộn */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
