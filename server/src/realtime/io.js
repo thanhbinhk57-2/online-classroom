@@ -26,6 +26,11 @@ function emitToUsers(userIds, event, payload) {
   if (rooms.length) io.to(rooms).emit(event, payload);
 }
 
+// Người rời lớp / bị xóa khỏi lớp thì không còn nhận sự kiện realtime của lớp đó
+function leaveCourseRoom(userId, courseId) {
+  if (io) io.in(userRoom(userId)).socketsLeave(courseRoom(courseId));
+}
+
 function emitToCourse(courseId, event, payload) {
   if (io) io.to(courseRoom(courseId)).emit(event, payload);
 }
@@ -118,5 +123,5 @@ function broadcastProfile(user) {
 }
 
 module.exports = {
-  init, emitToUsers, emitToCourse, isOnline, onlineIds, setPresenceStatus, broadcastProfile,
+  init, emitToUsers, emitToCourse, leaveCourseRoom, isOnline, onlineIds, setPresenceStatus, broadcastProfile,
 };

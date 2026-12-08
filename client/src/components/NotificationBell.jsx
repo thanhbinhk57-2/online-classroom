@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { fetchNotifications, markAllNotificationsRead, markNotificationRead } from '../store/notificationSlice';
 import {
-  AtSign, Bell, BellOff, CircleCheck, ClipboardList, Clock, Megaphone, MessageCircle, Video,
+  AtSign, Bell, BellOff, CircleCheck, ClipboardList, Clock, Megaphone, MessageCircle, UserPlus, Video,
 } from 'lucide-react';
 import { timeAgo } from '../utils/format';
 
@@ -15,6 +15,7 @@ const ICONS = {
   comment: [MessageCircle, 'bg-slate-100 text-slate-600'],
   meeting: [Video, 'bg-brand-50 text-brand-700'],
   deadline: [Clock, 'bg-red-50 text-red-600'],
+  join: [UserPlus, 'bg-brand-50 text-brand-700'],
 };
 
 function TypeIcon({ type }) {
