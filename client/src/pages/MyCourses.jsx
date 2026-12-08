@@ -81,8 +81,8 @@ function JoinByCode({ onCancel }) {
       <Alert>{error}</Alert>
       <div className="flex flex-col gap-2 sm:flex-row">
         <input
-          className={`input sm:max-w-xs ${code.length <= 12 ? 'font-mono text-lg uppercase tracking-[0.3em]' : ''}`}
-          placeholder="VD: AB12CD"
+          className={`input sm:max-w-xs ${code.length <= 12 ? 'font-mono text-lg uppercase tracking-[0.3em] placeholder:font-sans placeholder:text-sm placeholder:normal-case placeholder:tracking-normal' : ''}`}
+          placeholder="Ví dụ: AB12CD"
           value={code}
           maxLength={120}
           onChange={(e) => setCode(e.target.value.length <= 12 ? e.target.value.toUpperCase() : e.target.value)}
