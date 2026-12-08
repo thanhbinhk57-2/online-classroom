@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Link, useNavigate } from 'react-router-dom';
 import { clearAuthError, register } from '../store/authSlice';
 import { Alert } from '../components/ui';
+import AuthLayout from '../components/AuthLayout';
 
 export default function Register() {
   const [form, setForm] = useState({ name: '', email: '', password: '', confirm: '', role: 'student' });
@@ -28,10 +29,13 @@ export default function Register() {
   };
 
   return (
-    <div className="card mx-auto mt-6 max-w-sm p-6">
-      <h1 className="mb-4 text-xl font-bold">Đăng ký tài khoản</h1>
+    <AuthLayout
+      title="Tạo tài khoản"
+      subtitle="Mất chưa tới một phút. Giảng viên và sinh viên đều đăng ký ở đây."
+      footer={<>Đã có tài khoản? <Link to="/login" className="link">Đăng nhập</Link></>}
+    >
       <Alert>{localError || error}</Alert>
-      <form onSubmit={onSubmit} className="space-y-3">
+      <form onSubmit={onSubmit} className="space-y-4">
         <div>
           <label className="label" htmlFor="name">Họ tên</label>
           <input id="name" name="name" className="input" value={form.name} onChange={onChange} required />
@@ -50,22 +54,24 @@ export default function Register() {
         </div>
         <div>
           <span className="label">Bạn là</span>
-          <div className="flex gap-4 text-sm">
+          <div className="grid grid-cols-2 gap-2 text-sm">
             {[['student', 'Sinh viên'], ['teacher', 'Giảng viên']].map(([value, label]) => (
-              <label key={value} className="flex items-center gap-2">
-                <input type="radio" name="role" value={value} checked={form.role === value} onChange={onChange} />
+              <label
+                key={value}
+                className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2.5 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-500 ${
+                  form.role === value ? 'border-brand-500 bg-brand-50 font-medium text-brand-800' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                }`}
+              >
+                <input type="radio" name="role" value={value} checked={form.role === value} onChange={onChange} className="accent-brand-600" />
                 {label}
               </label>
             ))}
           </div>
         </div>
-        <button type="submit" className="btn-primary w-full py-2" disabled={loading}>
+        <button type="submit" className="btn-primary w-full py-2.5" disabled={loading}>
           {loading ? 'Đang xử lý...' : 'Đăng ký'}
         </button>
       </form>
-      <p className="mt-4 text-center text-sm text-slate-500">
-        Đã có tài khoản? <Link to="/login" className="link">Đăng nhập</Link>
-      </p>
-    </div>
+    </AuthLayout>
   );
 }

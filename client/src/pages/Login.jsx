@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { clearAuthError, login } from '../store/authSlice';
 import { Alert } from '../components/ui';
+import AuthLayout from '../components/AuthLayout';
 
 export default function Login() {
   const [form, setForm] = useState({ email: '', password: '' });
@@ -24,10 +25,13 @@ export default function Login() {
   };
 
   return (
-    <div className="card mx-auto mt-6 max-w-sm p-6">
-      <h1 className="mb-4 text-xl font-bold">Đăng nhập</h1>
+    <AuthLayout
+      title="Đăng nhập"
+      subtitle="Chào mừng trở lại. Đăng nhập để vào lớp của bạn."
+      footer={<>Chưa có tài khoản? <Link to="/register" className="link">Đăng ký</Link></>}
+    >
       <Alert>{error}</Alert>
-      <form onSubmit={onSubmit} className="space-y-3">
+      <form onSubmit={onSubmit} className="space-y-4">
         <div>
           <label className="label" htmlFor="email">Email</label>
           <input id="email" name="email" type="email" className="input" value={form.email} onChange={onChange} required autoFocus />
@@ -36,13 +40,10 @@ export default function Login() {
           <label className="label" htmlFor="password">Mật khẩu</label>
           <input id="password" name="password" type="password" className="input" value={form.password} onChange={onChange} required />
         </div>
-        <button type="submit" className="btn-primary w-full py-2" disabled={loading}>
+        <button type="submit" className="btn-primary w-full py-2.5" disabled={loading}>
           {loading ? 'Đang đăng nhập...' : 'Đăng nhập'}
         </button>
       </form>
-      <p className="mt-4 text-center text-sm text-slate-500">
-        Chưa có tài khoản? <Link to="/register" className="link">Đăng ký</Link>
-      </p>
-    </div>
+    </AuthLayout>
   );
 }

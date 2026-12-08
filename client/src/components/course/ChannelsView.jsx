@@ -105,7 +105,7 @@ export default function ChannelsView({ courseId, canManage, activeId, onSelect }
     <div className="grid gap-4 md:grid-cols-[15rem_minmax(0,1fr)]">
       <aside className="min-w-0">
         <div className="mb-2 flex items-center justify-between">
-          <p className="text-xs font-semibold uppercase text-slate-500">Kênh</p>
+          <p className="text-sm font-semibold text-slate-700">Kênh</p>
           {canManage && !creating && (
             <button type="button" className="text-xs link" onClick={() => setCreating(true)}>+ Kênh mới</button>
           )}
@@ -119,7 +119,7 @@ export default function ChannelsView({ courseId, canManage, activeId, onSelect }
               type="button"
               onClick={() => { setEditing(false); onSelect(c._id); }}
               className={`flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-left text-sm md:w-full ${
-                c._id === active._id ? 'bg-indigo-50 font-semibold text-indigo-700' : 'text-slate-700 hover:bg-slate-100'}`}
+                c._id === active._id ? 'bg-brand-50 font-semibold text-brand-700' : 'text-slate-700 hover:bg-slate-100'}`}
             >
               <span className="text-slate-400">#</span>
               <span className="min-w-0 flex-1 truncate">{c.name}</span>

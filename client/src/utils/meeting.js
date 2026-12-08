@@ -11,6 +11,6 @@ export const meetingStatus = (m, now = Date.now()) => {
 
 export const STATUS_LABEL = {
   live: { text: 'Đang diễn ra', cls: 'bg-green-100 text-green-700' },
-  upcoming: { text: 'Sắp diễn ra', cls: 'bg-indigo-50 text-indigo-700' },
+  upcoming: { text: 'Sắp diễn ra', cls: 'bg-brand-50 text-brand-700' },
   ended: { text: 'Đã kết thúc', cls: 'bg-slate-100 text-slate-500' },
 };

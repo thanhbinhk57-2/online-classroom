@@ -2,46 +2,89 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    font-feature-settings: 'ss01', 'cv11';
+  }
+  /* Viền focus rõ ràng cho bàn phím, không hiện khi bấm chuột */
+  :focus-visible {
+    outline: 2px solid theme('colors.brand.500');
+    outline-offset: 2px;
+  }
+  input[type='file'] {
+    @apply max-w-full text-sm text-slate-500 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-sm file:font-medium file:text-slate-700 hover:file:bg-slate-200;
+  }
+  ::selection {
+    background: theme('colors.chalk.soft');
+  }
+}
+
 @layer components {
   .btn {
-    @apply inline-flex items-center justify-center gap-1 rounded-md px-3 py-1.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium leading-5 transition-colors disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primary {
-    @apply btn bg-indigo-600 text-white hover:bg-indigo-700;
+    @apply btn bg-brand-600 text-white shadow-sm shadow-brand-900/10 hover:bg-brand-700 active:bg-brand-800;
   }
   .btn-danger {
     @apply btn bg-red-600 text-white hover:bg-red-700;
   }
   .btn-outline {
-    @apply btn border border-slate-300 bg-white text-slate-700 hover:bg-slate-50;
+    @apply btn border border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50;
+  }
+  .btn-ghost {
+    @apply btn text-slate-600 hover:bg-slate-100 hover:text-slate-900;
+  }
+  .icon-btn {
+    @apply inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900;
   }
   .input {
-    @apply w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100;
+    @apply w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 outline-none transition-colors placeholder:text-slate-400 hover:border-slate-300 focus:border-brand-500 focus:ring-4 focus:ring-brand-100;
   }
   .label {
-    @apply mb-1 block text-sm font-medium text-slate-700;
+    @apply mb-1.5 block text-sm font-medium text-slate-700;
   }
   .card {
-    @apply rounded-xl border border-slate-200 bg-white shadow-sm;
+    @apply rounded-xl border border-slate-200/80 bg-white;
   }
   .badge {
-    @apply inline-block rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700;
+    @apply inline-flex items-center gap-1 rounded-md bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700;
   }
   .link {
-    @apply text-indigo-600 underline-offset-2 hover:underline;
+    @apply font-medium text-brand-600 underline-offset-2 hover:underline;
   }
   .page-title {
-    @apply text-2xl font-bold text-slate-800;
+    @apply text-2xl font-bold tracking-tight text-slate-900 sm:text-[1.65rem];
+  }
+  .popover {
+    @apply rounded-xl border border-slate-200 bg-white shadow-pop;
   }
 }
 
 /* Nhấp nháy tin nhắn khi bấm vào trích dẫn để nhảy tới */
 @keyframes flash-bg {
-  from { background-color: rgb(224 231 255); }
+  from { background-color: theme('colors.chalk.soft'); }
   to { background-color: transparent; }
 }
 .flash {
   animation: flash-bg 1.2s ease-out;
+}
+
+/* Menu thả xuống mở ra nhẹ nhàng */
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.animate-pop {
+  animation: pop-in 0.14s ease-out;
+  transform-origin: top right;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flash, .animate-pop { animation: none; }
 }
 
 /* Hàng tab / kênh cuộn ngang trên điện thoại: vẫn vuốt được nhưng không hiện thanh cuộn */
@@ -50,4 +93,10 @@
 }
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/* Thanh cuộn mảnh cho các danh sách dài */
+.thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: theme('colors.slate.300') transparent;
 }

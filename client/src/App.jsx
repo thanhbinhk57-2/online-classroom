@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Navigate, Route, Routes } from 'react-router-dom';
-import Navbar from './components/Navbar';
+import AppShell from './components/Navbar';
 import ProtectedRoute from './components/ProtectedRoute';
 import { fetchMe } from './store/authSlice';
 import Login from './pages/Login';
@@ -26,18 +26,14 @@ import Toaster from './components/Toaster';
 export default function App() {
   const dispatch = useDispatch();
   const token = useSelector((s) => s.auth.token);
+  const user = useSelector((s) => s.auth.user);
 
   // Đồng bộ lại thông tin người dùng (vai trò, trạng thái khóa) khi mở app
   useEffect(() => {
     if (token) dispatch(fetchMe());
   }, [token, dispatch]);
 
-  return (
-    <div className="min-h-screen">
-      <Navbar />
-      {token && <RealtimeBridge />}
-      <Toaster />
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+  const routes = (
         <Routes>
           <Route path="/" element={<Navigate to={token ? '/courses' : '/login'} replace />} />
           <Route path="/login" element={token ? <Navigate to="/courses" replace /> : <Login />} />
@@ -69,7 +65,13 @@ export default function App() {
 
           <Route path="*" element={<NotFound />} />
         </Routes>
-      </main>
-    </div>
+  );
+
+  return (
+    <>
+      {token && <RealtimeBridge />}
+      <Toaster />
+      {token && user ? <AppShell user={user}>{routes}</AppShell> : <main className="min-h-screen">{routes}</main>}
+    </>
   );
 }

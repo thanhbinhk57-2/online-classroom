@@ -4,7 +4,7 @@ import { initials } from '../utils/format';
 import { useSocket } from '../realtime/SocketProvider';
 import { OFFLINE, statusInfo } from '../utils/presence';
 
-const COLORS = ['bg-indigo-500', 'bg-emerald-500', 'bg-amber-500', 'bg-rose-500', 'bg-sky-500', 'bg-violet-500', 'bg-teal-500'];
+const COLORS = ['bg-brand-500', 'bg-emerald-500', 'bg-amber-500', 'bg-rose-500', 'bg-sky-500', 'bg-violet-500', 'bg-teal-500'];
 
 const colorOf = (key = '') => COLORS[[...String(key)].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
 

@@ -1,13 +1,23 @@
 import { useEffect, useMemo, useState } from 'react';
 import api, { downloadFile, errorMessage } from '../../api/client';
 import { formatDateTime, formatSize, timeAgo } from '../../utils/format';
+import {
+  FileArchive, FileImage, FileSpreadsheet, FileText, FolderOpen, Paperclip, Presentation,
+} from 'lucide-react';
 import { Alert, Empty, Loading } from '../ui';
 
 const ICONS = [
-  [/\.pdf$/i, '📕'], [/\.(docx?|txt|md)$/i, '📄'], [/\.(xlsx?|csv)$/i, '📊'], [/\.(pptx?)$/i, '📽️'],
-  [/\.(png|jpe?g|gif|webp)$/i, '🖼️'], [/\.(zip|rar|7z)$/i, '🗜️'],
+  [/\.pdf$/i, FileText, 'bg-red-50 text-red-600'],
+  [/\.(docx?|txt|md)$/i, FileText, 'bg-blue-50 text-blue-600'],
+  [/\.(xlsx?|csv)$/i, FileSpreadsheet, 'bg-green-50 text-green-700'],
+  [/\.(pptx?)$/i, Presentation, 'bg-orange-50 text-orange-600'],
+  [/\.(png|jpe?g|gif|webp)$/i, FileImage, 'bg-violet-50 text-violet-600'],
+  [/\.(zip|rar|7z)$/i, FileArchive, 'bg-amber-50 text-amber-700'],
 ];
-const iconOf = (name = '') => (ICONS.find(([rx]) => rx.test(name)) || [null, '📎'])[1];
+function FileIcon({ name = '' }) {
+  const [, Icon, cls] = ICONS.find(([rx]) => rx.test(name)) || [null, Paperclip, 'bg-slate-100 text-slate-500'];
+  return <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${cls}`}><Icon className="h-[18px] w-[18px]" /></span>;
+}
 
 const SOURCES = [
   ['all', 'Tất cả'],
@@ -60,7 +70,7 @@ export default function FilesTab({ courseId, onOpenChannel }) {
       </div>
 
       {!files.length ? (
-        <Empty>Lớp chưa có file nào. File tài liệu và file đính kèm bài đăng sẽ hiện ở đây.</Empty>
+        <Empty icon={FolderOpen}>Lớp chưa có file nào. File tài liệu và file đính kèm bài đăng sẽ hiện ở đây.</Empty>
       ) : !visible.length ? (
         <Empty>Không có file phù hợp.</Empty>
       ) : (
@@ -80,9 +90,9 @@ export default function FilesTab({ courseId, onOpenChannel }) {
                 <tr key={`${f.source}-${f._id}`} className="border-t border-slate-100 hover:bg-slate-50">
                   <td className="max-w-xs px-4 py-2.5">
                     <button type="button" className="flex min-w-0 items-center gap-2 text-left" onClick={() => download(f)} title="Tải xuống">
-                      <span className="text-lg">{iconOf(f.name)}</span>
+                      <FileIcon name={f.name} />
                       <span className="min-w-0">
-                        <span className="block truncate font-medium text-indigo-700 hover:underline">{f.name}</span>
+                        <span className="block truncate font-medium text-brand-700 hover:underline">{f.name}</span>
                         {f.title && f.title !== f.name && <span className="block truncate text-xs text-slate-400">{f.title}</span>}
                       </span>
                     </button>

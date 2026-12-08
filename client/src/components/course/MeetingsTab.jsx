@@ -4,6 +4,7 @@ import api, { errorMessage } from '../../api/client';
 import { useSocketEvent } from '../../realtime/SocketProvider';
 import { formatDateTime, toLocalInput } from '../../utils/format';
 import { meetingStatus, STATUS_LABEL } from '../../utils/meeting';
+import { Video } from 'lucide-react';
 import { Alert, Empty, Loading } from '../ui';
 
 const defaultStart = () => {
@@ -95,14 +96,14 @@ export default function MeetingsTab({ courseId, canManage }) {
     <div>
       <Alert onClose={() => setError('')}>{error}</Alert>
       {canManage && <CreateMeetingForm courseId={courseId} onError={setError} />}
-      {!sorted.length && <Empty>Chưa có buổi họp nào.</Empty>}
+      {!sorted.length && <Empty icon={Video}>Chưa có buổi họp nào.</Empty>}
       <div className="space-y-3">
         {sorted.map((m) => {
           const st = STATUS_LABEL[m.status];
           const canJoin = m.status === 'live' || (canManage && m.status !== 'ended');
           return (
             <div key={m._id} className={`card flex flex-col gap-3 p-4 sm:flex-row sm:items-center ${m.status === 'ended' ? 'opacity-70' : ''}`}>
-              <div className="text-2xl">🎥</div>
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600"><Video className="h-5 w-5" /></span>
               <div className="min-w-0 flex-1">
                 <p className="font-semibold">
                   {m.title}
