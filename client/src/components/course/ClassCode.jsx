@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Copy, RefreshCw } from 'lucide-react';
 import api, { errorMessage } from '../../api/client';
 
 // Mã lớp (chỉ giảng viên / admin thấy): sao chép để gửi sinh viên, hoặc đổi mã khi bị lộ
@@ -35,12 +36,20 @@ export default function ClassCode({ courseId, code, onChange }) {
   };
 
   return (
-    <div className="mt-3 inline-flex flex-wrap items-center gap-2 rounded-lg border border-dashed border-indigo-200 bg-indigo-50/60 px-3 py-2">
-      <span className="text-sm text-slate-600">Mã lớp:</span>
-      <code className="rounded bg-white px-2 py-0.5 font-mono text-lg font-bold tracking-[0.2em] text-indigo-700 ring-1 ring-indigo-100">{code}</code>
-      <button type="button" className="text-xs link" onClick={copy}>Sao chép</button>
-      <button type="button" className="text-xs text-slate-500 hover:text-slate-800" onClick={reset} disabled={busy}>Đổi mã</button>
-      {msg && <span className="text-xs text-green-700">{msg}</span>}
+    <div className="rounded-xl border border-dashed border-brand-200 bg-brand-50/50 p-3">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs font-medium text-slate-600">Mã lớp để sinh viên tham gia</span>
+        {msg && <span className="text-xs font-medium text-brand-700" role="status">{msg}</span>}
+      </div>
+      <div className="mt-1.5 flex items-center gap-2">
+        <code className="flex-1 font-mono text-2xl font-bold tracking-[0.18em] text-brand-800">{code}</code>
+        <button type="button" className="icon-btn h-8 w-8 hover:bg-white" onClick={copy} title="Sao chép mã" aria-label="Sao chép mã">
+          <Copy className="h-4 w-4" />
+        </button>
+        <button type="button" className="icon-btn h-8 w-8 hover:bg-white" onClick={reset} disabled={busy} title="Đổi mã" aria-label="Đổi mã">
+          <RefreshCw className={`h-4 w-4 ${busy ? 'animate-spin' : ''}`} />
+        </button>
+      </div>
     </div>
   );
 }

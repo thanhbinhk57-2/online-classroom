@@ -12,6 +12,12 @@ import ChannelsView from '../components/course/ChannelsView';
 import FilesTab from '../components/course/FilesTab';
 import MeetingsTab from '../components/course/MeetingsTab';
 import { useCourseRoom } from '../realtime/SocketProvider';
+import { CourseTile } from '../components/CourseCard';
+import {
+  Lock, LockOpen, Pencil, Trash2, UserRound,
+} from 'lucide-react';
+
+const BOARD_BTN = 'btn bg-white/10 text-white ring-1 ring-inset ring-white/15 hover:bg-white/20';
 
 export default function CourseDetail() {
   const { id } = useParams();
@@ -109,54 +115,80 @@ export default function CourseDetail() {
 
   return (
     <div>
-      <section className="card mb-5 p-5">
+      <section className="card mb-5 overflow-hidden">
         {editing ? (
-          <CourseEditForm
-            course={course}
-            onCancel={() => setEditing(false)}
-            onSaved={async () => {
-              setEditing(false);
-              await load();
-            }}
-          />
-        ) : (
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <div className="min-w-0 flex-1">
-              <span className="badge">{course.category?.name || 'Chưa phân loại'}</span>
-              <h1 className="mt-2 text-2xl font-bold">{course.title}</h1>
-              <p className="text-sm text-slate-500">
-                Giảng viên: {course.teacher?.name} · {course.isOpen ? 'Đang mở ghi danh' : 'Đã đóng ghi danh'}
-              </p>
-              <p className="mt-3 whitespace-pre-line text-slate-700">{course.description}</p>
-              {canManage && <ClassCode courseId={id} code={course.code} onChange={(code) => setData((d) => ({ ...d, course: { ...d.course, code } }))} />}
-              {enrolled && (
-                <div className="mt-4 max-w-sm">
-                  <ProgressBar value={progress} />
-                </div>
-              )}
-            </div>
-            <div className="flex shrink-0 flex-wrap gap-2">
-              {canManage && (
-                <>
-                  <button type="button" className="btn-outline" onClick={() => setEditing(true)} disabled={busy}>Sửa</button>
-                  <button type="button" className="btn-outline" onClick={toggleOpen} disabled={busy}>
-                    {course.isOpen ? 'Đóng ghi danh' : 'Mở ghi danh'}
-                  </button>
-                  <button type="button" className="btn-danger" onClick={remove} disabled={busy}>Xóa</button>
-                </>
-              )}
-              {isStudent && enrolled && (
-                <button type="button" className="btn-outline" onClick={unenroll} disabled={busy}>Hủy ghi danh</button>
-              )}
-              {isStudent && !enrolled && course.isOpen && (
-                <button type="button" className="btn-primary" onClick={enroll} disabled={busy}>Ghi danh</button>
-              )}
-            </div>
+          <div className="p-5">
+            <CourseEditForm
+              course={course}
+              onCancel={() => setEditing(false)}
+              onSaved={async () => {
+                setEditing(false);
+                await load();
+              }}
+            />
           </div>
+        ) : (
+          <>
+            {/* Đầu trang lớp như mặt bảng đen, có gờ để phấn ở dưới */}
+            <div className="bg-board px-5 pb-6 pt-5 text-white sm:px-6">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                <div className="flex min-w-0 flex-1 items-start gap-4">
+                  <CourseTile course={course} size="lg" />
+                  <div className="min-w-0">
+                    <p className="text-sm text-chalk">{course.category?.name || 'Chưa phân loại'}</p>
+                    <h1 className="mt-0.5 text-2xl font-bold leading-tight tracking-tight sm:text-[1.75rem]">{course.title}</h1>
+                    <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-white/70">
+                      <span className="inline-flex items-center gap-1.5"><UserRound className="h-3.5 w-3.5" />{course.teacher?.name}</span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className={`h-1.5 w-1.5 rounded-full ${course.isOpen ? 'bg-green-400' : 'bg-white/40'}`} />
+                        {course.isOpen ? 'Đang mở ghi danh' : 'Đã đóng ghi danh'}
+                      </span>
+                    </p>
+                  </div>
+                </div>
+                <div className="flex shrink-0 flex-wrap gap-2">
+                  {canManage && (
+                    <>
+                      <button type="button" className={BOARD_BTN} onClick={() => setEditing(true)} disabled={busy}>
+                        <Pencil className="h-4 w-4" /> Sửa
+                      </button>
+                      <button type="button" className={BOARD_BTN} onClick={toggleOpen} disabled={busy}>
+                        {course.isOpen ? <Lock className="h-4 w-4" /> : <LockOpen className="h-4 w-4" />}
+                        {course.isOpen ? 'Đóng ghi danh' : 'Mở ghi danh'}
+                      </button>
+                      <button type="button" className="btn bg-red-500/90 text-white hover:bg-red-500" onClick={remove} disabled={busy}>
+                        <Trash2 className="h-4 w-4" /> Xóa
+                      </button>
+                    </>
+                  )}
+                  {isStudent && enrolled && (
+                    <button type="button" className={BOARD_BTN} onClick={unenroll} disabled={busy}>Hủy ghi danh</button>
+                  )}
+                  {isStudent && !enrolled && course.isOpen && (
+                    <button type="button" className="btn bg-chalk font-semibold text-board hover:bg-[#F6CF6E]" onClick={enroll} disabled={busy}>Ghi danh</button>
+                  )}
+                </div>
+              </div>
+            </div>
+            <div className="h-2 bg-board-light" />
+            {(course.description || canManage || enrolled || actionError) && (
+              <div className="grid gap-4 px-5 py-4 sm:px-6 md:grid-cols-[1fr_auto] md:items-start">
+                <p className="whitespace-pre-line text-slate-700">{course.description || <span className="text-slate-400">Chưa có mô tả.</span>}</p>
+                {(canManage || enrolled) && (
+                  <div className="flex flex-col gap-3 md:w-72">
+                    {canManage && <ClassCode courseId={id} code={course.code} onChange={(code) => setData((d) => ({ ...d, course: { ...d.course, code } }))} />}
+                    {enrolled && <ProgressBar value={progress} />}
+                  </div>
+                )}
+                {actionError && (
+                  <div className="md:col-span-2">
+                    <Alert onClose={() => setActionError('')}>{actionError}</Alert>
+                  </div>
+                )}
+              </div>
+            )}
+          </>
         )}
-        <div className="mt-3">
-          <Alert onClose={() => setActionError('')}>{actionError}</Alert>
-        </div>
       </section>
 
       {canView ? (
@@ -192,7 +224,7 @@ export default function CourseDetail() {
           {tab === 'students' && canManage && <StudentsTab courseId={id} courseTitle={course.title} />}
         </>
       ) : (
-        <div className="card p-6 text-center text-sm text-slate-600">
+        <div className="rounded-xl border border-dashed border-slate-300 bg-white/60 p-8 text-center text-sm text-slate-600">
           {isStudent
             ? `Ghi danh để xem ${course.materialCount} tài liệu và ${data.assignmentCount} bài tập của khóa học.`
             : `Khóa học có ${course.materialCount} tài liệu và ${data.assignmentCount} bài tập. Chỉ giảng viên phụ trách và sinh viên đã ghi danh mới xem được nội dung.`}

@@ -11,6 +11,9 @@ import {
   formatDate, formatSize, formatTime, ROLE_LABEL, sameDay, timeAgo,
 } from '../utils/format';
 import { presenceOf } from '../utils/presence';
+import {
+  ArrowLeft, MessagesSquare, Paperclip, Pencil, Reply, Search, SendHorizontal, SmilePlus, SquarePen, Trash2, Users, Video, X,
+} from 'lucide-react';
 
 // Phải khớp Message.REACTIONS phía server
 const REACTIONS = [['like', '👍'], ['love', '❤️'], ['haha', '😂'], ['wow', '😮'], ['sad', '😢']];
@@ -61,7 +64,7 @@ function NewConversation({ onClose, onCreated }) {
       <div className="card flex max-h-[85vh] w-full max-w-md flex-col p-4">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="font-semibold">Cuộc trò chuyện mới</h2>
-          <button type="button" className="text-slate-400 hover:text-slate-600" onClick={onClose} aria-label="Đóng">✕</button>
+          <button type="button" className="text-slate-400 hover:text-slate-600" onClick={onClose} aria-label="Đóng"><X className="h-5 w-5" /></button>
         </div>
         <Alert>{error}</Alert>
         <input className="input mb-2" placeholder="Tìm theo tên hoặc email..." value={q} onChange={(e) => setQ(e.target.value)} autoFocus />
@@ -107,11 +110,13 @@ function CallNotice({ m, convId }) {
   const navigate = useNavigate();
   return (
     <div className="my-2 flex justify-center">
-      <div className="flex flex-wrap items-center gap-3 rounded-xl bg-white px-4 py-2 text-sm shadow-sm ring-1 ring-slate-200">
-        <span className="text-lg">📹</span>
-        <span className="text-slate-700">{m.text}</span>
-        <span className="text-xs text-slate-400">{formatTime(m.createdAt)}</span>
-        <button type="button" className="btn-primary py-1" onClick={() => navigate(`/calls/${convId}`)}>Tham gia</button>
+      <div className="flex w-full max-w-sm items-center gap-3 rounded-xl bg-white px-3 py-2.5 text-sm ring-1 ring-slate-200">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-600"><Video className="h-4 w-4" /></span>
+        <span className="min-w-0 flex-1 leading-snug">
+          <span className="block text-slate-700">{m.text}</span>
+          <span className="text-xs text-slate-400">{formatTime(m.createdAt)}</span>
+        </span>
+        <button type="button" className="btn-primary shrink-0 px-3 py-1.5" onClick={() => navigate(`/calls/${convId}`)}>Tham gia</button>
       </div>
     </div>
   );
@@ -132,7 +137,7 @@ function Reactions({ m, meId, mine, onReact }) {
             type="button"
             onClick={() => onReact(g.type)}
             title={g.users.map((r) => r.user?.name).join(', ')}
-            className={`relative z-[1] rounded-full px-1.5 py-0.5 text-xs shadow-sm ring-1 ${reacted ? 'bg-indigo-50 ring-indigo-300' : 'bg-white ring-slate-200 hover:bg-slate-50'}`}
+            className={`relative z-[1] rounded-full px-1.5 py-0.5 text-xs shadow-sm ring-1 ${reacted ? 'bg-brand-50 ring-brand-300' : 'bg-white ring-slate-200 hover:bg-slate-50'}`}
           >
             {g.emoji} {g.users.length > 1 && <span className="text-slate-600">{g.users.length}</span>}
           </button>
@@ -160,7 +165,7 @@ function MessageBubble({
           <div
             className={`rounded-2xl px-3 py-2 text-sm ${deleted
               ? 'bg-transparent italic text-slate-400 ring-1 ring-slate-200'
-              : mine ? 'rounded-br-sm bg-indigo-600 text-white' : 'rounded-bl-sm bg-white text-slate-800 shadow-sm ring-1 ring-slate-200'}`}
+              : mine ? 'rounded-br-sm bg-brand-600 text-white' : 'rounded-bl-sm bg-white text-slate-800 shadow-sm ring-1 ring-slate-200'}`}
           >
             {deleted ? (
               <span>Tin nhắn đã được thu hồi</span>
@@ -170,7 +175,7 @@ function MessageBubble({
                   <button
                     type="button"
                     onClick={() => scrollToMessage(m.replyTo._id)}
-                    className={`mb-1.5 block w-full rounded-md border-l-4 px-2 py-1 text-left text-xs ${mine ? 'border-indigo-200 bg-indigo-500/60 text-indigo-50' : 'border-indigo-400 bg-slate-100 text-slate-600'}`}
+                    className={`mb-1.5 block w-full rounded-md border-l-4 px-2 py-1 text-left text-xs ${mine ? 'border-brand-200 bg-brand-500/60 text-brand-50' : 'border-brand-400 bg-slate-100 text-slate-600'}`}
                   >
                     <span className="block font-semibold">{m.replyTo.sender?.name || 'Tin nhắn'}</span>
                     <span className={`line-clamp-2 ${m.replyTo.deleted ? 'italic' : ''}`}>{m.replyTo.text}</span>
@@ -180,9 +185,9 @@ function MessageBubble({
                   <button type="button" onClick={download} className="mb-1 block" title="Tải ảnh"><ChatImage message={m} /></button>
                 )}
                 {m.fileUrl && !m.isImage && (
-                  <button type="button" onClick={download} className={`mb-1 flex items-center gap-2 rounded-lg px-2 py-1.5 text-left ${mine ? 'bg-indigo-500 hover:bg-indigo-400' : 'bg-slate-100 hover:bg-slate-200'}`}>
-                    📎 <span className="max-w-[14rem] truncate">{m.fileName}</span>
-                    <span className={`text-xs ${mine ? 'text-indigo-100' : 'text-slate-400'}`}>{formatSize(m.fileSize)}</span>
+                  <button type="button" onClick={download} className={`mb-1 flex items-center gap-2 rounded-lg px-2 py-1.5 text-left ${mine ? 'bg-brand-500 hover:bg-brand-400' : 'bg-slate-100 hover:bg-slate-200'}`}>
+                    <Paperclip className="h-4 w-4 shrink-0" /> <span className="max-w-[14rem] truncate">{m.fileName}</span>
+                    <span className={`text-xs ${mine ? 'text-brand-100' : 'text-slate-400'}`}>{formatSize(m.fileSize)}</span>
                   </button>
                 )}
                 {m.text && <RichText text={m.text} mentions={m.mentions} className={mine ? 'text-white' : 'text-slate-800'} />}
@@ -206,14 +211,14 @@ function MessageBubble({
                       {emoji}
                     </button>
                   ))}
-                  <button type="button" className={actionBtn} onClick={() => setPicker(false)} aria-label="Đóng">✕</button>
+                  <button type="button" className={actionBtn} onClick={() => setPicker(false)} aria-label="Đóng"><X className="h-3.5 w-3.5" /></button>
                 </>
               ) : (
                 <>
-                  <button type="button" className={actionBtn} onClick={() => setPicker(true)} title="Bày tỏ cảm xúc">🙂</button>
-                  <button type="button" className={actionBtn} onClick={() => onReply(m)} title="Trả lời">↩</button>
-                  {mine && m.kind === 'text' && <button type="button" className={actionBtn} onClick={() => onEdit(m)} title="Sửa">✎</button>}
-                  {mine && <button type="button" className={`${actionBtn} hover:text-red-600`} onClick={() => setConfirmRecall(true)} title="Thu hồi">🗑</button>}
+                  <button type="button" className={actionBtn} onClick={() => setPicker(true)} title="Bày tỏ cảm xúc" aria-label="Bày tỏ cảm xúc"><SmilePlus className="h-4 w-4" /></button>
+                  <button type="button" className={actionBtn} onClick={() => onReply(m)} title="Trả lời" aria-label="Trả lời"><Reply className="h-4 w-4" /></button>
+                  {mine && m.kind === 'text' && <button type="button" className={actionBtn} onClick={() => onEdit(m)} title="Sửa" aria-label="Sửa"><Pencil className="h-4 w-4" /></button>}
+                  {mine && <button type="button" className={`${actionBtn} hover:text-red-600`} onClick={() => setConfirmRecall(true)} title="Thu hồi" aria-label="Thu hồi"><Trash2 className="h-4 w-4" /></button>}
                 </>
               )}
             </div>
@@ -471,9 +476,9 @@ function ConversationPane({ conv, me, onError, onBack }) {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex items-center gap-3 border-b border-slate-200 px-3 py-2.5 sm:px-4">
-        <button type="button" className="-ml-1 rounded p-1 text-slate-500 hover:bg-slate-100 md:hidden" onClick={onBack} aria-label="Về danh sách">←</button>
+        <button type="button" className="-ml-1 rounded p-1 text-slate-500 hover:bg-slate-100 md:hidden" onClick={onBack} aria-label="Về danh sách"><ArrowLeft className="h-5 w-5" /></button>
         {conv.type === 'group'
-          ? <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-200 text-lg">👥</span>
+          ? <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500"><Users className="h-[18px] w-[18px]" /></span>
           : <Avatar user={other} presence />}
         <div className="min-w-0 flex-1">
           <p className="truncate font-semibold">{title}</p>
@@ -484,13 +489,13 @@ function ConversationPane({ conv, me, onError, onBack }) {
           </p>
         </div>
         <button type="button" className="btn-outline shrink-0" onClick={startCall} disabled={calling} title="Gọi video">
-          📹 <span className="hidden sm:inline">{calling ? 'Đang gọi...' : 'Gọi video'}</span>
+          <Video className="h-4 w-4" /> <span className="hidden sm:inline">{calling ? 'Đang gọi...' : 'Gọi video'}</span>
         </button>
       </div>
 
       <div
         ref={listRef}
-        className="min-h-0 flex-1 space-y-2 overflow-y-auto bg-slate-50 px-3 py-3 sm:px-4"
+        className="thin-scroll min-h-0 flex-1 space-y-2 overflow-y-auto bg-canvas px-3 py-3 sm:px-5"
         onScroll={(e) => {
           const el = e.currentTarget;
           stickBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
@@ -503,7 +508,7 @@ function ConversationPane({ conv, me, onError, onBack }) {
           </div>
         )}
         {messages && !messages.length && (
-          <p className="py-10 text-center text-sm text-slate-500">Chưa có tin nhắn. Gửi lời chào nhé 👋</p>
+          <p className="py-10 text-center text-sm text-slate-500">Chưa có tin nhắn nào. Gửi lời chào để bắt đầu.</p>
         )}
         {messages && messages.map((m, i) => {
           const prev = messages[i - 1];
@@ -547,28 +552,28 @@ function ConversationPane({ conv, me, onError, onBack }) {
 
       <div className="border-t border-slate-200 p-2 sm:p-3">
         {(replyTo || editing) && (
-          <div className="mb-2 flex items-start gap-2 rounded-md border-l-4 border-indigo-400 bg-indigo-50 px-3 py-1.5 text-sm">
+          <div className="mb-2 flex items-start gap-2 rounded-md border-l-4 border-brand-400 bg-brand-50 px-3 py-1.5 text-sm">
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-semibold text-indigo-700">
+              <p className="text-xs font-semibold text-brand-700">
                 {editing ? 'Đang sửa tin nhắn' : `Trả lời ${replyTo.sender?._id === me._id ? 'chính bạn' : replyTo.sender?.name}`}
               </p>
               {replyTo && <p className="truncate text-xs text-slate-600">{replyTo.text || `📎 ${replyTo.fileName}`}</p>}
               {editing && <p className="text-[11px] text-slate-500">Enter để lưu · Esc để hủy</p>}
             </div>
-            <button type="button" className="text-slate-400 hover:text-slate-600" onClick={cancelCompose} aria-label="Hủy">✕</button>
+            <button type="button" className="text-slate-400 hover:text-slate-600" onClick={cancelCompose} aria-label="Hủy"><X className="h-4 w-4" /></button>
           </div>
         )}
         {file && !editing && (
           <div className="mb-2 flex items-center gap-2 text-sm text-slate-600">
-            📎 <span className="max-w-xs truncate">{file.name}</span>
+            <Paperclip className="h-4 w-4 shrink-0" /> <span className="max-w-xs truncate">{file.name}</span>
             <span className="text-xs text-slate-400">{formatSize(file.size)}</span>
-            <button type="button" className="text-slate-400 hover:text-red-600" onClick={() => { setFile(null); fileRef.current.value = ''; }} aria-label="Bỏ file">✕</button>
+            <button type="button" className="text-slate-400 hover:text-red-600" onClick={() => { setFile(null); fileRef.current.value = ''; }} aria-label="Bỏ file"><X className="h-4 w-4" /></button>
           </div>
         )}
         <div className="flex items-end gap-2">
           {!editing && (
-            <label className="btn-outline cursor-pointer px-2.5" title="Đính kèm file / ảnh">
-              📎
+            <label className="icon-btn h-[38px] w-[38px] shrink-0 cursor-pointer" title="Đính kèm file / ảnh" aria-label="Đính kèm file / ảnh">
+              <Paperclip className="h-5 w-5" />
               <input ref={fileRef} type="file" className="hidden" onChange={(e) => setFile(e.target.files[0] || null)} />
             </label>
           )}
@@ -587,8 +592,8 @@ function ConversationPane({ conv, me, onError, onBack }) {
             dropUp
             onKeyDown={onComposerKey}
           />
-          <button type="button" className="btn-primary" onClick={send} disabled={sending || !canSend}>
-            {editing ? 'Lưu' : 'Gửi'}
+          <button type="button" className="btn-primary h-[38px] shrink-0" onClick={send} disabled={sending || !canSend} aria-label={editing ? 'Lưu' : 'Gửi'}>
+            {editing ? 'Lưu' : <><SendHorizontal className="h-4 w-4" /><span className="hidden sm:inline">Gửi</span></>}
           </button>
         </div>
       </div>
@@ -667,18 +672,26 @@ export default function Chat() {
   return (
     <div>
       <Alert onClose={() => setError('')}>{error}</Alert>
-      <div className="card flex h-[calc(100dvh-8.5rem)] min-h-[24rem] overflow-hidden md:h-[calc(100vh-9rem)] md:min-h-[28rem]">
+      <div className="card flex h-[calc(100dvh-10.75rem)] min-h-[24rem] overflow-hidden md:h-[calc(100dvh-7.5rem)] md:min-h-[28rem]">
         {/* Danh sách cuộc trò chuyện */}
         <aside className={`w-full shrink-0 flex-col border-r border-slate-200 md:flex md:w-80 ${active ? 'hidden' : 'flex'}`}>
-          <div className="flex items-center gap-2 border-b border-slate-200 p-3">
-            <input className="input" placeholder="Lọc cuộc trò chuyện..." value={q} onChange={(e) => setQ(e.target.value)} />
-            <button type="button" className="btn-primary shrink-0" onClick={() => setShowNew(true)} title="Cuộc trò chuyện mới">＋</button>
+          <div className="space-y-3 border-b border-slate-200 p-3">
+            <div className="flex items-center justify-between">
+              <h1 className="pl-1 text-lg font-bold tracking-tight text-slate-900">Chat</h1>
+              <button type="button" className="icon-btn text-brand-700" onClick={() => setShowNew(true)} title="Cuộc trò chuyện mới" aria-label="Cuộc trò chuyện mới">
+                <SquarePen className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input className="input h-9 bg-slate-50 py-1.5 pl-9" placeholder="Lọc cuộc trò chuyện" value={q} onChange={(e) => setQ(e.target.value)} />
+            </div>
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto">
             {!convs && <Loading />}
             {convs && !visible.length && (
               <p className="p-6 text-center text-sm text-slate-500">
-                {convs.length ? 'Không tìm thấy.' : 'Chưa có cuộc trò chuyện. Bấm ＋ để bắt đầu.'}
+                {convs.length ? 'Không tìm thấy.' : 'Chưa có cuộc trò chuyện. Bấm nút bút ở trên để bắt đầu.'}
               </p>
             )}
             {visible.map((c) => {
@@ -688,10 +701,10 @@ export default function Chat() {
                   key={c._id}
                   type="button"
                   onClick={() => select(c._id)}
-                  className={`flex w-full items-center gap-3 px-3 py-2.5 text-left hover:bg-slate-50 ${c._id === activeId ? 'bg-indigo-50' : ''}`}
+                  className={`relative flex w-full items-center gap-3 px-3 py-2.5 text-left transition-colors ${c._id === activeId ? 'bg-brand-50 before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-r-full before:bg-brand-600' : 'hover:bg-slate-50'}`}
                 >
                   {c.type === 'group'
-                    ? <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-200">👥</span>
+                    ? <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500"><Users className="h-[18px] w-[18px]" /></span>
                     : <Avatar user={other} presence />}
                   <span className="min-w-0 flex-1">
                     <span className="flex items-baseline justify-between gap-2">
@@ -699,13 +712,13 @@ export default function Chat() {
                       <span className="shrink-0 text-[10px] text-slate-400">{c.lastMessage ? timeAgo(c.lastMessage.at) : ''}</span>
                     </span>
                     <span className="flex items-center justify-between gap-2">
-                      <span className={`truncate text-xs ${typingIn[c._id] ? 'italic text-indigo-600' : c.unread ? 'font-medium text-slate-700' : 'text-slate-500'}`}>
+                      <span className={`truncate text-xs ${typingIn[c._id] ? 'italic text-brand-600' : c.unread ? 'font-medium text-slate-700' : 'text-slate-500'}`}>
                         {typingIn[c._id] ? 'đang nhập...' : c.lastMessage
                           ? `${String(c.lastMessage.sender) === me._id ? 'Bạn: ' : ''}${c.lastMessage.text}`
                           : 'Chưa có tin nhắn'}
                       </span>
                       {c.unread > 0 && (
-                        <span className="shrink-0 rounded-full bg-indigo-600 px-1.5 text-[10px] font-bold text-white">{c.unread}</span>
+                        <span className="shrink-0 rounded-full bg-brand-600 px-1.5 text-[10px] font-bold text-white">{c.unread}</span>
                       )}
                     </span>
                   </span>
@@ -721,7 +734,7 @@ export default function Chat() {
             <ConversationPane key={active._id} conv={active} me={me} onError={onError} onBack={() => select(null)} />
           ) : (
             <div className="flex flex-1 flex-col items-center justify-center gap-3 text-slate-500">
-              <span className="text-4xl">💬</span>
+              <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-600"><MessagesSquare className="h-7 w-7" /></span>
               <p className="text-sm">Chọn một cuộc trò chuyện hoặc bắt đầu cuộc trò chuyện mới.</p>
               <button type="button" className="btn-primary" onClick={() => setShowNew(true)}>Cuộc trò chuyện mới</button>
             </div>

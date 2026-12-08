@@ -6,6 +6,9 @@ import useAuthBlobUrl from '../../hooks/useAuthBlobUrl';
 import { formatDateTime, formatSize, timeAgo } from '../../utils/format';
 import Avatar from '../Avatar';
 import MentionTextarea, { keptMentions, RichText } from '../MentionTextarea';
+import {
+  Megaphone, MessageSquareText, Paperclip, Pin, X,
+} from 'lucide-react';
 import { Alert, Empty, Loading } from '../ui';
 
 const REACTIONS = [
@@ -32,7 +35,7 @@ function Attachment({ post }) {
         </button>
       )}
       <button type="button" onClick={download} className="mt-2 inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm hover:bg-slate-100">
-        📎 <span className="max-w-xs truncate">{post.fileName}</span>
+        <Paperclip className="h-4 w-4 shrink-0 text-slate-400" /> <span className="max-w-xs truncate">{post.fileName}</span>
         <span className="text-xs text-slate-400">{formatSize(post.fileSize)}</span>
       </button>
       {err && <p className="mt-1 text-xs text-red-600">{err}</p>}
@@ -82,8 +85,8 @@ function PostCard({ post, me, canManage, onError }) {
           <p className="text-sm">
             <span className="font-semibold">{post.author?.name || 'Người dùng đã xóa'}</span>
             {post.author?.role === 'teacher' && <span className="badge ml-2">Giảng viên</span>}
-            {post.isAnnouncement && <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">📢 Thông báo</span>}
-            {post.pinned && <span className="ml-2 text-xs text-slate-500">📌 Đã ghim</span>}
+            {post.isAnnouncement && <span className="ml-2 inline-flex items-center gap-1 rounded-md bg-chalk-soft px-2 py-0.5 text-xs font-medium text-amber-900"><Megaphone className="h-3 w-3" /> Thông báo</span>}
+            {post.pinned && <span className="ml-2 inline-flex items-center gap-1 text-xs text-slate-500"><Pin className="h-3 w-3" /> Đã ghim</span>}
           </p>
           <p className="text-xs text-slate-400" title={formatDateTime(post.createdAt)}>
             {timeAgo(post.createdAt)}
@@ -136,7 +139,7 @@ function PostCard({ post, me, canManage, onError }) {
               disabled={busy}
               title={c ? c.users.join(', ') : ''}
               onClick={() => act(() => api.post(`/posts/${post._id}/reactions`, { type }))}
-              className={`rounded-full border px-2 py-0.5 text-sm transition ${mine === type ? 'border-indigo-300 bg-indigo-50' : 'border-slate-200 hover:bg-slate-50'} ${c ? '' : 'opacity-60 hover:opacity-100'}`}
+              className={`rounded-full border px-2 py-0.5 text-sm transition ${mine === type ? 'border-brand-300 bg-brand-50' : 'border-slate-200 hover:bg-slate-50'} ${c ? '' : 'opacity-60 hover:opacity-100'}`}
             >
               {emoji}{c && <span className="ml-1 text-xs text-slate-600">{c.users.length}</span>}
             </button>
@@ -227,13 +230,13 @@ function Composer({ courseId, channel, canManage, members, onError }) {
       />
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <label className="btn-outline cursor-pointer">
-          📎 Đính kèm
+          <Paperclip className="h-4 w-4" /> Đính kèm
           <input ref={fileRef} type="file" className="hidden" onChange={(e) => setFile(e.target.files[0] || null)} />
         </label>
         {file && (
           <span className="flex items-center gap-1 text-sm text-slate-600">
             <span className="max-w-[12rem] truncate">{file.name}</span>
-            <button type="button" className="text-slate-400 hover:text-red-600" onClick={() => { setFile(null); fileRef.current.value = ''; }} aria-label="Bỏ file">✕</button>
+            <button type="button" className="text-slate-400 hover:text-red-600" onClick={() => { setFile(null); fileRef.current.value = ''; }} aria-label="Bỏ file"><X className="h-4 w-4" /></button>
           </span>
         )}
         {canManage && (
@@ -324,7 +327,7 @@ export default function PostsTab({ courseId, channel, canManage }) {
       <div className="space-y-4">
         {pinned.map((p) => <PostCard key={p._id} post={p} me={me} canManage={canManage} onError={setError} />)}
         {posts.map((p) => <PostCard key={p._id} post={p} me={me} canManage={canManage} onError={setError} />)}
-        {!pinned.length && !posts.length && <Empty>Kênh {channel.name} chưa có bài đăng nào. Hãy là người đầu tiên chia sẻ!</Empty>}
+        {!pinned.length && !posts.length && <Empty icon={MessageSquareText}>Kênh {channel.name} chưa có bài đăng nào. Hãy là người đầu tiên chia sẻ!</Empty>}
         {hasMore && (
           <button type="button" className="btn-outline w-full" onClick={loadMore} disabled={loadingMore}>
             {loadingMore ? 'Đang tải...' : 'Xem bài cũ hơn'}

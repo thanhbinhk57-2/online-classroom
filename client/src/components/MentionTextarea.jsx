@@ -78,7 +78,7 @@ const MentionTextarea = forwardRef(function MentionTextarea({
               <button
                 type="button"
                 onMouseDown={(e) => { e.preventDefault(); pick(m); }}
-                className={`flex w-full items-center gap-2 px-3 py-2 text-left text-sm ${i === active ? 'bg-indigo-50' : 'hover:bg-slate-50'}`}
+                className={`flex w-full items-center gap-2 px-3 py-2 text-left text-sm ${i === active ? 'bg-brand-50' : 'hover:bg-slate-50'}`}
               >
                 <Avatar user={m} size="sm" />
                 <span className="flex-1 truncate">{m.name}</span>
@@ -109,7 +109,7 @@ export function RichText({ text, mentions = [], className = 'text-slate-800' }) 
     <p className={`whitespace-pre-line break-words ${className}`}>
       {parts.map((part, i) => (part.startsWith('@') && names.includes(part.slice(1))
         // eslint-disable-next-line react/no-array-index-key
-        ? <span key={i} className="rounded bg-indigo-50 px-0.5 font-medium text-indigo-700">{part}</span>
+        ? <span key={i} className="rounded bg-brand-50 px-0.5 font-medium text-brand-700">{part}</span>
         : part))}
     </p>
   );

@@ -5,7 +5,8 @@ import api, { errorMessage } from '../api/client';
 import { fetchMyCourses } from '../store/courseSlice';
 import { fetchCategories } from '../store/categorySlice';
 import CourseCard from '../components/CourseCard';
-import { Alert, Empty, Loading } from '../components/ui';
+import { KeyRound, Plus } from 'lucide-react';
+import { Alert, Empty, Loading, PageHeader } from '../components/ui';
 
 function CreateCourseForm({ onCancel }) {
   const categories = useSelector((s) => s.categories.items);
@@ -106,15 +107,17 @@ export default function MyCourses() {
 
   return (
     <div>
-      <div className="mb-4 flex items-center justify-between">
-        <h1 className="page-title">{isTeacher ? 'Lớp học của tôi' : 'Khóa học đang theo học'}</h1>
+      <PageHeader
+        title={isTeacher ? 'Lớp học của tôi' : 'Khóa học đang theo học'}
+        subtitle={isTeacher ? 'Các lớp bạn phụ trách giảng dạy.' : 'Các lớp bạn đã ghi danh và tiến độ học.'}
+      >
         {isTeacher && !creating && (
-          <button type="button" className="btn-primary" onClick={() => setCreating(true)}>+ Tạo khóa học</button>
+          <button type="button" className="btn-primary" onClick={() => setCreating(true)}><Plus className="h-4 w-4" /> Tạo khóa học</button>
         )}
         {!isTeacher && !joining && (
-          <button type="button" className="btn-primary" onClick={() => setJoining(true)}>🔑 Tham gia bằng mã</button>
+          <button type="button" className="btn-primary" onClick={() => setJoining(true)}><KeyRound className="h-4 w-4" /> Tham gia bằng mã</button>
         )}
-      </div>
+      </PageHeader>
       {creating && <CreateCourseForm onCancel={() => setCreating(false)} />}
       {joining && <JoinByCode onCancel={() => setJoining(false)} />}
       <Alert>{error}</Alert>

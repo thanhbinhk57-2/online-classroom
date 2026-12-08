@@ -118,7 +118,7 @@ function StatusSection({ user, onSaved, onError }) {
             key={s.key}
             type="button"
             onClick={() => setStatus(s.key)}
-            className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-sm transition ${user.status === s.key ? 'border-indigo-500 bg-indigo-50 font-medium' : 'border-slate-200 hover:bg-slate-50'}`}
+            className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-sm transition ${user.status === s.key ? 'border-brand-500 bg-brand-50 font-medium' : 'border-slate-200 hover:bg-slate-50'}`}
           >
             <span className={`h-3 w-3 shrink-0 rounded-full ${s.dot}`} />
             {s.label}
