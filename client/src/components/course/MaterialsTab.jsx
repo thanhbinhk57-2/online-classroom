@@ -1,9 +1,14 @@
 import { useRef, useState } from 'react';
 import api, { downloadFile, errorMessage } from '../../api/client';
 import { formatSize } from '../../utils/format';
+import { BookOpen, CirclePlay, FileText } from 'lucide-react';
 import { Alert, Empty } from '../ui';
 
-const ICON = { pdf: '📄', video: '🎬', text: '📖' };
+const ICON = { pdf: FileText, video: CirclePlay, text: BookOpen };
+const MaterialIcon = ({ type }) => {
+  const Icon = ICON[type] || FileText;
+  return <Icon className="h-4 w-4 shrink-0 text-brand-600" />;
+};
 
 function AddMaterialForm({ courseId, onAdded }) {
   const [form, setForm] = useState({ title: '', type: 'pdf', url: '', content: '' });
@@ -116,14 +121,14 @@ export default function MaterialsTab({ course, canManage, enrolled, completed, o
                   {enrolled && (
                     <input
                       type="checkbox"
-                      className="h-4 w-4 accent-indigo-600"
+                      className="h-4 w-4 accent-brand-600"
                       title="Đánh dấu đã học"
                       checked={done.has(String(m._id))}
                       disabled={pending === m._id}
                       onChange={() => toggleComplete(m._id)}
                     />
                   )}
-                  <span>{ICON[m.type]}</span>
+                  <MaterialIcon type={m.type} />
                   <span className="truncate font-medium">{m.title}</span>
                   {m.type === 'pdf' && m.fileSize ? <span className="text-xs text-slate-400">{formatSize(m.fileSize)}</span> : null}
                 </div>

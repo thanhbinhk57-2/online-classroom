@@ -1,7 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api, { errorMessage } from '../api/client';
+import { Check, ClipboardList, Video } from 'lucide-react';
 import { Alert, Loading } from '../components/ui';
+
+const KindIcon = ({ kind }) => (kind === 'meeting'
+  ? <Video className="inline h-3.5 w-3.5 shrink-0 align-[-2px]" />
+  : <ClipboardList className="inline h-3.5 w-3.5 shrink-0 align-[-2px]" />);
 import { formatTime, sameDay } from '../utils/format';
 import { meetingStatus, STATUS_LABEL } from '../utils/meeting';
 
@@ -85,15 +90,15 @@ export default function Calendar() {
                     key={d.toISOString()}
                     type="button"
                     onClick={() => setSelected(d)}
-                    className={`flex min-h-[5.5rem] flex-col items-start justify-start border-b border-r border-slate-100 p-1 text-left transition hover:bg-slate-50 ${inMonth ? '' : 'bg-slate-50/60 text-slate-400'} ${isSel ? 'ring-2 ring-inset ring-indigo-400' : ''}`}
+                    className={`flex min-h-[5.5rem] flex-col items-start justify-start border-b border-r border-slate-100 p-1 text-left transition hover:bg-slate-50 ${inMonth ? '' : 'bg-slate-50/60 text-slate-400'} ${isSel ? 'ring-2 ring-inset ring-brand-400' : ''}`}
                   >
-                    <span className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-xs ${isToday ? 'bg-indigo-600 font-bold text-white' : ''}`}>
+                    <span className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-xs ${isToday ? 'bg-brand-600 font-bold text-white' : ''}`}>
                       {d.getDate()}
                     </span>
                     <div className="mt-0.5 w-full min-w-0 space-y-0.5">
                       {list.slice(0, 3).map((e) => (
                         <div key={`${e.kind}-${e._id}`} className={`truncate rounded px-1 text-[11px] ring-1 ${eventStyle(e)}`}>
-                          {e.kind === 'meeting' ? '🎥' : '📝'} {e.title}
+                          <KindIcon kind={e.kind} /> {e.title}
                         </div>
                       ))}
                       {list.length > 3 && <div className="px-1 text-[11px] text-slate-500">+{list.length - 3} nữa</div>}
@@ -116,14 +121,14 @@ export default function Calendar() {
               return (
                 <li key={`${e.kind}-${e._id}`}>
                   <button type="button" onClick={() => open(e)} className={`w-full rounded-lg p-2.5 text-left ring-1 hover:opacity-90 ${eventStyle(e)}`}>
-                    <p className="text-sm font-medium">{e.kind === 'meeting' ? '🎥' : '📝'} {e.title}</p>
+                    <p className="text-sm font-medium"><KindIcon kind={e.kind} /> {e.title}</p>
                     <p className="text-xs opacity-80">
                       {e.kind === 'meeting' ? `${formatTime(e.start)} · ${e.durationMin} phút` : `Hạn nộp ${formatTime(e.start)}`}
                       {' · '}{e.courseTitle}
                     </p>
                     {st && <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[10px] font-medium ${st.cls}`}>{st.text}</span>}
                     {e.kind === 'assignment' && e.submitted !== undefined && (
-                      <span className="mt-1 inline-block text-[11px]">{e.submitted ? '✓ Đã nộp' : 'Chưa nộp'}</span>
+                      <span className="mt-1 inline-block text-[11px]">{e.submitted ? <><Check className="inline h-3 w-3" /> Đã nộp</> : 'Chưa nộp'}</span>
                     )}
                   </button>
                 </li>

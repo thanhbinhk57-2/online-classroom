@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { Phone, PhoneOff } from 'lucide-react';
 import Avatar from './Avatar';
 
 const RING_MS = 30000; // Teams đổ chuông khoảng 30 giây rồi coi là cuộc gọi nhỡ
@@ -42,7 +43,7 @@ export default function IncomingCall({ call, onAccept, onDecline }) {
 
   return (
     <div className="fixed inset-x-0 top-4 z-50 flex justify-center px-4" role="alertdialog" aria-label="Cuộc gọi đến">
-      <div className="card flex w-full max-w-sm items-center gap-3 p-4 shadow-2xl ring-2 ring-indigo-200">
+      <div className="card flex w-full max-w-sm items-center gap-3 p-4 shadow-2xl ring-2 ring-brand-200">
         <span className="animate-pulse"><Avatar user={call.from} size="lg" /></span>
         <div className="min-w-0 flex-1">
           <p className="truncate font-semibold">{call.from.name}</p>
@@ -50,8 +51,8 @@ export default function IncomingCall({ call, onAccept, onDecline }) {
             {call.isGroup ? `đang gọi video trong nhóm ${call.title}` : 'đang gọi video cho bạn'}
           </p>
         </div>
-        <button type="button" onClick={onDecline} className="btn-danger h-10 w-10 rounded-full p-0" title="Từ chối" aria-label="Từ chối">✕</button>
-        <button type="button" onClick={onAccept} className="btn h-10 w-10 rounded-full bg-green-600 p-0 text-white hover:bg-green-700" title="Trả lời" aria-label="Trả lời">📹</button>
+        <button type="button" onClick={onDecline} className="btn-danger h-10 w-10 rounded-full p-0" title="Từ chối" aria-label="Từ chối"><PhoneOff className="h-5 w-5" /></button>
+        <button type="button" onClick={onAccept} className="btn h-10 w-10 rounded-full bg-green-600 p-0 text-white hover:bg-green-700" title="Trả lời" aria-label="Trả lời"><Phone className="h-5 w-5" /></button>
       </div>
     </div>
   );

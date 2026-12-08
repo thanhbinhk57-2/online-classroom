@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import api, { downloadFile, errorMessage } from '../../api/client';
 import { formatDate } from '../../utils/format';
 import Avatar from '../Avatar';
+import { FileSpreadsheet } from 'lucide-react';
 import { Alert, Empty, Loading } from '../ui';
 
 export default function StudentsTab({ courseId, courseTitle }) {
@@ -37,7 +38,7 @@ export default function StudentsTab({ courseId, courseTitle }) {
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-slate-500">{rows.length} sinh viên</p>
         <button type="button" className="btn-outline" onClick={exportGrades} disabled={exporting}>
-          {exporting ? 'Đang xuất...' : '📊 Xuất bảng điểm Excel'}
+          <FileSpreadsheet className="h-4 w-4" /> {exporting ? 'Đang xuất...' : 'Xuất bảng điểm Excel'}
         </button>
       </div>
       {!rows.length ? (
@@ -73,7 +74,7 @@ export default function StudentsTab({ courseId, courseTitle }) {
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2">
                       <div className="h-2 w-16 overflow-hidden rounded-full bg-slate-200 sm:w-24">
-                        <div className="h-full bg-indigo-600" style={{ width: `${r.progress}%` }} />
+                        <div className="h-full bg-brand-600" style={{ width: `${r.progress}%` }} />
                       </div>
                       <span>{r.progress}%</span>
                     </div>

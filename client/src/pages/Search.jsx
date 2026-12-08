@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import api, { downloadFile, errorMessage } from '../api/client';
 import Avatar from '../components/Avatar';
+import { FileText, LibraryBig, MessageSquare } from 'lucide-react';
 import { Alert, Loading } from '../components/ui';
 import { formatSize, ROLE_LABEL, timeAgo } from '../utils/format';
 
@@ -125,7 +126,7 @@ export default function Search() {
                 key={k}
                 type="button"
                 onClick={() => setTab(k)}
-                className={`shrink-0 border-b-2 px-3 py-2 text-sm ${tab === k ? 'border-indigo-600 font-semibold text-indigo-600' : 'border-transparent text-slate-500 hover:text-slate-800'}`}
+                className={`shrink-0 border-b-2 px-3 py-2 text-sm ${tab === k ? 'border-brand-600 font-semibold text-brand-600' : 'border-transparent text-slate-500 hover:text-slate-800'}`}
               >
                 {label}
                 <span className="ml-1 text-xs text-slate-400">{k === 'all' ? total : counts[k]}</span>
@@ -146,7 +147,7 @@ export default function Search() {
                       <p className="truncate text-sm font-medium"><Highlight text={u.name} query={q} /></p>
                       <p className="truncate text-xs text-slate-500"><Highlight text={u.email} query={q} /> · {ROLE_LABEL[u.role]}</p>
                     </div>
-                    <button type="button" className="btn-outline shrink-0" onClick={() => chatWith(u._id)}>💬 Nhắn tin</button>
+                    <button type="button" className="btn-outline shrink-0" onClick={() => chatWith(u._id)}><MessageSquare className="h-4 w-4" /> Nhắn tin</button>
                   </li>
                 ))}
               </Group>
@@ -157,7 +158,7 @@ export default function Search() {
                 {data.courses.map((c) => (
                   <li key={c._id}>
                     <Link to={`/courses/${c._id}`} className={rowClass}>
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-100 text-lg">📚</span>
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600"><LibraryBig className="h-[18px] w-[18px]" /></span>
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-medium"><Highlight text={c.title} query={q} /></p>
                         <p className="line-clamp-2 text-xs text-slate-500"><Highlight text={c.description} query={q} /></p>
@@ -212,7 +213,7 @@ export default function Search() {
               <Group title="Tệp" count={counts.files} onMore={more('files')}>
                 {data.files.map((f) => (
                   <li key={f._id} className="flex items-center gap-3 px-4 py-3">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100">📄</span>
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500"><FileText className="h-[18px] w-[18px]" /></span>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium"><Highlight text={f.name} query={q} /></p>
                       <p className="truncate text-xs text-slate-500">{f.where} · {formatSize(f.size)} · {timeAgo(f.createdAt)}</p>
