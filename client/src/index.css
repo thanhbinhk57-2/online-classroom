@@ -43,3 +43,11 @@
 .flash {
   animation: flash-bg 1.2s ease-out;
 }
+
+/* Hàng tab / kênh cuộn ngang trên điện thoại: vẫn vuốt được nhưng không hiện thanh cuộn */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

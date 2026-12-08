@@ -112,7 +112,7 @@ export default function ChannelsView({ courseId, canManage, activeId, onSelect }
         </div>
         {creating && <div className="mb-2"><ChannelForm onCancel={() => setCreating(false)} onSubmit={create} /></div>}
         {/* Màn hình nhỏ: cuộn ngang; màn hình lớn: cột dọc */}
-        <nav className="-mx-1 flex gap-1 overflow-x-auto pb-1 md:mx-0 md:flex-col md:overflow-visible">
+        <nav className="no-scrollbar -mx-1 flex gap-1 overflow-x-auto pb-1 md:mx-0 md:flex-col md:overflow-visible">
           {channels.map((c) => (
             <button
               key={c._id}
