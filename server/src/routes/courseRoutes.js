@@ -13,6 +13,7 @@ router.use(protect);
 // Courses
 router.get('/', course.listCourses);
 router.get('/mine', authorize('teacher', 'student'), course.myCourses);
+router.get('/mine/requests', authorize('student'), course.myRequests);
 router.post('/join', authorize('student'), course.joinByCode);
 router.get('/join/:code', course.previewByCode);
 router.post('/', authorize('teacher', 'admin'), course.createCourse);
@@ -37,6 +38,10 @@ router.delete('/:id/enroll', authorize('student'), course.unenroll);
 router.get('/:id/candidates', authorize('teacher', 'admin'), course.searchCandidates);
 router.post('/:id/members', authorize('teacher', 'admin'), course.addMembers);
 router.delete('/:id/members/:userId', authorize('teacher', 'admin'), course.removeMember);
+router.delete('/:id/request', authorize('student'), course.cancelRequest);
+router.get('/:id/requests', authorize('teacher', 'admin'), course.listRequests);
+router.post('/:id/requests/:userId', authorize('teacher', 'admin'), course.approveRequest);
+router.delete('/:id/requests/:userId', authorize('teacher', 'admin'), course.rejectRequest);
 
 // Assignments của khóa học
 router.get('/:courseId/assignments', assignment.listAssignments);

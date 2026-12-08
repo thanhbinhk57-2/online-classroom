@@ -28,7 +28,7 @@ export default function Login() {
     <AuthLayout
       title="Đăng nhập"
       subtitle="Chào mừng trở lại. Đăng nhập để vào lớp của bạn."
-      footer={<>Chưa có tài khoản? <Link to="/register" state={location.state} className="link">Đăng ký</Link></>}
+      footer={<>Người học ngoài trường? <Link to="/register" state={location.state} className="link">Tạo tài khoản khách</Link></>}
     >
       <Alert>{error}</Alert>
       <form onSubmit={onSubmit} className="space-y-4">

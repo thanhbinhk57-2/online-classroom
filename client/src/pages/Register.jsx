@@ -2,12 +2,15 @@ import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { clearAuthError, register } from '../store/authSlice';
+import { Info } from 'lucide-react';
+import api from '../api/client';
 import { Alert } from '../components/ui';
 import AuthLayout from '../components/AuthLayout';
 
 export default function Register() {
-  const [form, setForm] = useState({ name: '', email: '', password: '', confirm: '', role: 'student' });
+  const [form, setForm] = useState({ name: '', email: '', password: '', confirm: '' });
   const [localError, setLocalError] = useState('');
+  const [orgDomains, setOrgDomains] = useState([]);
   const { loading, error } = useSelector((s) => s.auth);
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -15,7 +18,11 @@ export default function Register() {
 
   useEffect(() => {
     dispatch(clearAuthError());
+    api.get('/auth/config').then(({ data }) => setOrgDomains(data.orgDomains || [])).catch(() => {});
   }, [dispatch]);
+
+  const domainList = orgDomains.map((d) => `@${d}`).join(', ');
+  const isOrgEmail = (email) => orgDomains.includes(email.trim().toLowerCase().split('@')[1]);
 
   const onChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -24,6 +31,9 @@ export default function Register() {
     setLocalError('');
     if (form.password.length < 6) return setLocalError('Mật khẩu tối thiểu 6 ký tự');
     if (form.password !== form.confirm) return setLocalError('Mật khẩu nhập lại không khớp');
+    if (isOrgEmail(form.email)) {
+      return setLocalError(`Email ${domainList} do nhà trường cấp sẵn, bạn chỉ cần đăng nhập. Chưa có tài khoản thì liên hệ quản trị viên.`);
+    }
     const { confirm, ...payload } = form;
     const result = await dispatch(register(payload));
     if (register.fulfilled.match(result)) navigate(location.state?.from || '/courses', { replace: true });
@@ -31,10 +41,19 @@ export default function Register() {
 
   return (
     <AuthLayout
-      title="Tạo tài khoản"
-      subtitle="Mất chưa tới một phút. Giảng viên và sinh viên đều đăng ký ở đây."
+      title="Tạo tài khoản khách"
+      subtitle="Dành cho người học ngoài trường, dùng email cá nhân."
       footer={<>Đã có tài khoản? <Link to="/login" state={location.state} className="link">Đăng nhập</Link></>}
     >
+      {domainList && (
+        <div className="mb-4 flex gap-2.5 rounded-lg bg-chalk-soft px-3 py-2.5 text-sm text-slate-700">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+          <p>
+            Sinh viên và giảng viên có email <span className="font-medium">{domainList}</span> đã được nhà trường cấp tài khoản, chỉ cần{' '}
+            <Link to="/login" state={location.state} className="link">đăng nhập</Link>. Tài khoản khách vào lớp sẽ cần giảng viên duyệt.
+          </p>
+        </div>
+      )}
       <Alert>{localError || error}</Alert>
       <form onSubmit={onSubmit} className="space-y-4">
         <div>
@@ -52,22 +71,6 @@ export default function Register() {
         <div>
           <label className="label" htmlFor="confirm">Nhập lại mật khẩu</label>
           <input id="confirm" name="confirm" type="password" className="input" value={form.confirm} onChange={onChange} required />
-        </div>
-        <div>
-          <span className="label">Bạn là</span>
-          <div className="grid grid-cols-2 gap-2 text-sm">
-            {[['student', 'Sinh viên'], ['teacher', 'Giảng viên']].map(([value, label]) => (
-              <label
-                key={value}
-                className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2.5 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-500 ${
-                  form.role === value ? 'border-brand-500 bg-brand-50 font-medium text-brand-800' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
-                }`}
-              >
-                <input type="radio" name="role" value={value} checked={form.role === value} onChange={onChange} className="accent-brand-600" />
-                {label}
-              </label>
-            ))}
-          </div>
         </div>
         <button type="submit" className="btn-primary w-full py-2.5" disabled={loading}>
           {loading ? 'Đang xử lý...' : 'Đăng ký'}

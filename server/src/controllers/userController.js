@@ -13,6 +13,18 @@ exports.listUsers = asyncHandler(async (req, res) => {
   res.json(users);
 });
 
+// POST /api/users { name, email, role, password } — quản trị viên cấp tài khoản (sinh viên / giảng viên)
+exports.createUser = asyncHandler(async (req, res) => {
+  const { name, email, password, role = 'student' } = req.body;
+  if (!['student', 'teacher'].includes(role)) throw httpError(400, 'Chỉ cấp được tài khoản Sinh viên hoặc Giảng viên');
+  if (!name || !email || !password) throw httpError(400, 'Vui lòng nhập đầy đủ họ tên, email và mật khẩu');
+  if (await User.exists({ email: String(email).toLowerCase().trim() })) throw httpError(409, 'Email đã được sử dụng');
+  const user = await User.create({
+    name, email, password, role,
+  });
+  res.status(201).json(user);
+});
+
 // PATCH /api/users/:id/status   body: { isActive?: boolean } (không gửi = đảo trạng thái)
 exports.setStatus = asyncHandler(async (req, res) => {
   const user = await User.findById(req.params.id);

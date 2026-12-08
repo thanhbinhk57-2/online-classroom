@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import api, { errorMessage } from '../api/client';
@@ -6,8 +6,9 @@ import { fetchMyCourses } from '../store/courseSlice';
 import { useSocketEvent } from '../realtime/SocketProvider';
 import { fetchCategories } from '../store/categorySlice';
 import CourseCard from '../components/CourseCard';
-import { KeyRound, Plus } from 'lucide-react';
+import { Hourglass, KeyRound, Plus } from 'lucide-react';
 import { Alert, Empty, Loading, PageHeader } from '../components/ui';
+import { formatDate } from '../utils/format';
 
 function CreateCourseForm({ onCancel }) {
   const categories = useSelector((s) => s.categories.items);
@@ -53,9 +54,10 @@ function CreateCourseForm({ onCancel }) {
 }
 
 // Sinh viên nhập mã lớp giảng viên gửi để tham gia ngay (kể cả lớp không hiện trong danh sách công khai)
-function JoinByCode({ onCancel }) {
+function JoinByCode({ onCancel, onPending }) {
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
+  const [sent, setSent] = useState('');
   const [busy, setBusy] = useState(false);
   const navigate = useNavigate();
 
@@ -63,11 +65,20 @@ function JoinByCode({ onCancel }) {
     e.preventDefault();
     setBusy(true);
     setError('');
+    setSent('');
     try {
       // Dán cả link mời cũng được: lấy phần mã sau /join/
       const fromLink = code.match(/\/join\/([A-Z0-9]+)/i);
       const { data } = await api.post('/courses/join', { code: fromLink ? fromLink[1] : code });
-      navigate(`/courses/${data.courseId}`);
+      if (data.status === 'pending') {
+        // Tài khoản khách: chờ giảng viên duyệt
+        setSent(`Đã gửi yêu cầu tham gia lớp ${data.title}. Bạn sẽ nhận thông báo khi giảng viên duyệt.`);
+        setCode('');
+        setBusy(false);
+        onPending?.();
+      } else {
+        navigate(`/courses/${data.courseId}`);
+      }
     } catch (err) {
       setError(errorMessage(err));
       setBusy(false);
@@ -79,10 +90,11 @@ function JoinByCode({ onCancel }) {
       <h2 className="font-semibold">Tham gia lớp bằng mã</h2>
       <p className="text-sm text-slate-500">Nhập mã 6 ký tự hoặc dán link mời giảng viên đã gửi cho bạn.</p>
       <Alert>{error}</Alert>
+      <Alert type="success">{sent}</Alert>
       <div className="flex flex-col gap-2 sm:flex-row">
         <input
-          className={`input sm:max-w-xs ${code.length <= 12 ? 'font-mono text-lg uppercase tracking-[0.3em]' : ''}`}
-          placeholder="VD: AB12CD"
+          className={`input sm:max-w-xs ${code.length <= 12 ? 'font-mono text-lg uppercase tracking-[0.3em] placeholder:font-sans placeholder:text-sm placeholder:normal-case placeholder:tracking-normal' : ''}`}
+          placeholder="Ví dụ: AB12CD"
           value={code}
           maxLength={120}
           onChange={(e) => setCode(e.target.value.length <= 12 ? e.target.value.toUpperCase() : e.target.value)}
@@ -96,6 +108,48 @@ function JoinByCode({ onCancel }) {
   );
 }
 
+// Các lớp tài khoản khách đã xin vào, đang chờ giảng viên duyệt
+function PendingRequests({ items, onCancelled }) {
+  const [busyId, setBusyId] = useState(null);
+  const [error, setError] = useState('');
+  if (!items.length) return null;
+
+  const cancel = async (r) => {
+    setBusyId(r.courseId);
+    setError('');
+    try {
+      await api.delete(`/courses/${r.courseId}/request`);
+      onCancelled();
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  return (
+    <section className="mb-5">
+      <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold text-slate-700">
+        <Hourglass className="h-4 w-4 text-amber-600" /> Đang chờ giảng viên duyệt
+      </h2>
+      <Alert onClose={() => setError('')}>{error}</Alert>
+      <ul className="card divide-y divide-slate-100">
+        {items.map((r) => (
+          <li key={r.courseId} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
+            <div className="min-w-0">
+              <p className="truncate font-medium text-slate-900">{r.title}</p>
+              <p className="text-slate-500">{r.teacher ? `${r.teacher}, ` : ''}gửi ngày {formatDate(r.requestedAt)}</p>
+            </div>
+            <button type="button" className="btn-ghost px-2.5 py-1 text-slate-600" onClick={() => cancel(r)} disabled={busyId === r.courseId}>
+              {busyId === r.courseId ? 'Đang hủy...' : 'Hủy yêu cầu'}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export default function MyCourses() {
   const dispatch = useDispatch();
   const role = useSelector((s) => s.auth.user.role);
@@ -103,9 +157,19 @@ export default function MyCourses() {
   const [creating, setCreating] = useState(false);
   const [joining, setJoining] = useState(false);
   const isTeacher = role === 'teacher';
+  const [requests, setRequests] = useState([]);
 
-  // Được thêm vào / xóa khỏi lớp: danh sách tự cập nhật
-  useSocketEvent('course:membership', () => dispatch(fetchMyCourses()));
+  const loadRequests = useCallback(() => {
+    if (role !== 'student') return;
+    api.get('/courses/mine/requests').then(({ data }) => setRequests(data)).catch(() => {});
+  }, [role]);
+  useEffect(() => { loadRequests(); }, [loadRequests]);
+
+  // Được thêm vào / xóa khỏi lớp, được duyệt / từ chối: danh sách tự cập nhật
+  useSocketEvent('course:membership', () => {
+    dispatch(fetchMyCourses());
+    loadRequests();
+  });
 
   useEffect(() => {
     dispatch(fetchMyCourses());
@@ -126,7 +190,8 @@ export default function MyCourses() {
         )}
       </PageHeader>
       {creating && <CreateCourseForm onCancel={() => setCreating(false)} />}
-      {joining && <JoinByCode onCancel={() => setJoining(false)} />}
+      {joining && <JoinByCode onCancel={() => setJoining(false)} onPending={loadRequests} />}
+      <PendingRequests items={requests} onCancelled={loadRequests} />
       <Alert>{error}</Alert>
       {loading && !items.length ? (
         <Loading />
