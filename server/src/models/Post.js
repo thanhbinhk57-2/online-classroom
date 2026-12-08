@@ -14,6 +14,7 @@ const commentSchema = new mongoose.Schema(
 const postSchema = new mongoose.Schema(
   {
     course: { type: mongoose.Schema.Types.ObjectId, ref: 'Course', required: true },
+    channel: { type: mongoose.Schema.Types.ObjectId, ref: 'Channel', default: null },
     author: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     content: { type: String, required: [true, 'Vui lòng nhập nội dung'], trim: true, maxlength: 5000 },
     isAnnouncement: { type: Boolean, default: false },
@@ -35,6 +36,7 @@ const postSchema = new mongoose.Schema(
 );
 
 postSchema.index({ course: 1, pinned: -1, createdAt: -1 });
+postSchema.index({ channel: 1, pinned: -1, createdAt: -1 });
 
 const Post = mongoose.model('Post', postSchema);
 Post.REACTIONS = REACTIONS;

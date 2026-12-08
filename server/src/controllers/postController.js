@@ -7,14 +7,16 @@ const {
 } = require('../utils/access');
 const { emitToCourse } = require('../realtime/io');
 const { notify } = require('../services/notify');
+const { resolveChannel } = require('./channelController');
+const { parseIds } = require('../utils/ids');
 
 const PAGE_SIZE = 20;
 
 const populatePost = (query) =>
   query
-    .populate('author', 'name role')
+    .populate('author', 'name role avatar')
     .populate('mentions', 'name')
-    .populate('comments.author', 'name role')
+    .populate('comments.author', 'name role avatar')
     .populate('reactions.user', 'name');
 
 const serializePost = (p) => {
@@ -40,25 +42,13 @@ const publish = async (post, event) => {
 
 const snippet = (text, n = 120) => (text.length > n ? `${text.slice(0, n)}…` : text);
 
-// mentions gửi lên dạng mảng hoặc chuỗi JSON / chuỗi cách nhau dấu phẩy (multipart)
-const parseIds = (value) => {
-  if (!value) return [];
-  if (Array.isArray(value)) return value.map(String);
-  try {
-    const parsed = JSON.parse(value);
-    if (Array.isArray(parsed)) return parsed.map(String);
-  } catch {
-    /* không phải JSON */
-  }
-  return String(value).split(',').map((s) => s.trim()).filter(Boolean);
-};
-
-// GET /api/courses/:courseId/posts?before=<ISO>  — bài ghim + bài mới nhất (phân trang theo thời gian)
+// GET /api/courses/:courseId/posts?channel=<id>&before=<ISO>  — bài ghim + bài mới nhất của một kênh
 exports.listPosts = asyncHandler(async (req, res) => {
   const course = await getCourseOr404(req.params.courseId);
   await assertCanView(course, req.user);
+  const channel = await resolveChannel(course, req.query.channel);
 
-  const filter = { course: course._id, pinned: false };
+  const filter = { channel: channel._id, pinned: false };
   if (req.query.before) {
     const before = new Date(req.query.before);
     if (Number.isNaN(before.getTime())) throw httpError(400, 'Tham số before không hợp lệ');
@@ -66,22 +56,24 @@ exports.listPosts = asyncHandler(async (req, res) => {
   }
 
   const [pinned, posts] = await Promise.all([
-    req.query.before ? [] : populatePost(Post.find({ course: course._id, pinned: true }).sort({ updatedAt: -1 })),
+    req.query.before ? [] : populatePost(Post.find({ channel: channel._id, pinned: true }).sort({ updatedAt: -1 })),
     populatePost(Post.find(filter).sort({ createdAt: -1 }).limit(PAGE_SIZE + 1)),
   ]);
 
   res.json({
+    channel: String(channel._id),
     pinned: pinned.map(serializePost),
     posts: posts.slice(0, PAGE_SIZE).map(serializePost),
     hasMore: posts.length > PAGE_SIZE,
   });
 });
 
-// POST /api/courses/:courseId/posts  (multipart: content, isAnnouncement?, mentions?, file?)
+// POST /api/courses/:courseId/posts  (multipart: content, channel?, isAnnouncement?, mentions?, file?)
 exports.createPost = asyncHandler(async (req, res) => {
   const course = await getCourseOr404(req.params.courseId);
   await assertCanView(course, req.user);
   const manage = canManage(course, req.user);
+  const channel = await resolveChannel(course, req.body.channel);
 
   const content = typeof req.body.content === 'string' ? req.body.content.trim() : '';
   if (!content) throw httpError(400, 'Vui lòng nhập nội dung bài đăng');
@@ -92,6 +84,7 @@ exports.createPost = asyncHandler(async (req, res) => {
 
   const post = await Post.create({
     course: course._id,
+    channel: channel._id,
     author: req.user._id,
     content,
     isAnnouncement,
@@ -102,11 +95,12 @@ exports.createPost = asyncHandler(async (req, res) => {
   const data = await publish(post, 'post:created');
   res.status(201).json(data);
 
-  const link = `/courses/${course._id}?tab=posts`;
+  const link = `/courses/${course._id}?tab=posts&ch=${channel._id}`;
+  const where = channel.isGeneral ? course.title : `${course.title} › ${channel.name}`;
   if (mentions.length) {
     await notify(mentions, {
       type: 'mention', actor: req.user, link,
-      title: `${req.user.name} đã nhắc đến bạn trong ${course.title}`, body: snippet(content),
+      title: `${req.user.name} đã nhắc đến bạn trong ${where}`, body: snippet(content),
     });
   }
   // Thông báo cho cả lớp khi giảng viên đăng bài / thông báo (bài của SV chỉ báo người được nhắc tên)
@@ -114,7 +108,7 @@ exports.createPost = asyncHandler(async (req, res) => {
     const others = members.filter((id) => !mentions.includes(id));
     await notify(others, {
       type: 'post', actor: req.user, link,
-      title: `${isAnnouncement ? 'Thông báo mới' : 'Bài đăng mới'} trong ${course.title}`, body: snippet(content),
+      title: `${isAnnouncement ? 'Thông báo mới' : 'Bài đăng mới'} trong ${where}`, body: snippet(content),
     });
   }
 });
@@ -184,7 +178,7 @@ exports.addComment = asyncHandler(async (req, res) => {
   res.status(201).json(data);
 
   await notify([post.author], {
-    type: 'comment', actor: req.user, link: `/courses/${course._id}?tab=posts`,
+    type: 'comment', actor: req.user, link: `/courses/${course._id}?tab=posts${post.channel ? `&ch=${post.channel}` : ''}`,
     title: `${req.user.name} đã bình luận bài đăng của bạn trong ${course.title}`, body: snippet(content),
   });
 });

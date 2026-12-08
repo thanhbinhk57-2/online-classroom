@@ -18,6 +18,7 @@ const Conversation = require('./models/Conversation');
 const Message = require('./models/Message');
 const Notification = require('./models/Notification');
 const Meeting = require('./models/Meeting');
+const Channel = require('./models/Channel');
 
 // Tạo một file PDF 1 trang tối giản (chỉ ký tự ASCII) làm tài liệu mẫu
 function makeSamplePdf(lines) {
@@ -58,7 +59,7 @@ async function seed() {
     User.deleteMany({}), Category.deleteMany({}), Course.deleteMany({}),
     Enrollment.deleteMany({}), Assignment.deleteMany({}), Submission.deleteMany({}),
     Post.deleteMany({}), Conversation.deleteMany({}), Message.deleteMany({}),
-    Notification.deleteMany({}), Meeting.deleteMany({}),
+    Notification.deleteMany({}), Meeting.deleteMany({}), Channel.deleteMany({}),
   ]);
   fs.mkdirSync(UPLOAD_DIR, { recursive: true });
   fs.readdirSync(UPLOAD_DIR)
@@ -149,10 +150,58 @@ async function seed() {
     { assignment: bt1._id, student: ha._id, text: 'Bài làm của em ạ, em chưa làm phần validate.' },
   ]);
 
+  // Kênh + bài đăng của lớp MERN
+  const [chung, hoiDap, doAn] = await Channel.create([
+    { course: mern._id, name: 'Chung', isGeneral: true, description: 'Kênh chung của cả lớp' },
+    { course: mern._id, name: 'Hỏi đáp bài tập', description: 'Thắc mắc về bài tập, deadline', createdBy: teacher._id },
+    { course: mern._id, name: 'Đồ án nhóm', description: 'Chia nhóm và trao đổi đồ án cuối kỳ', createdBy: teacher._id },
+  ]);
+  await Channel.create({ course: csdlCourse._id, name: 'Chung', isGeneral: true, description: 'Kênh chung của cả lớp' });
+  await Post.create([
+    {
+      course: mern._id, channel: chung._id, author: teacher._id, isAnnouncement: true, pinned: true,
+      content: 'Chào mừng các bạn đến với lớp Lập trình Web với MERN! Tài liệu tuần 1 đã có trong tab Tài liệu.',
+      reactions: [{ user: student._id, type: 'like' }, { user: ha._id, type: 'love' }],
+    },
+    {
+      course: mern._id, channel: hoiDap._id, author: student._id, mentions: [teacher._id],
+      content: '@Giảng viên Demo cho em hỏi bài tập 1 có cần viết phần validate dữ liệu không ạ?',
+      comments: [{ author: teacher._id, content: 'Có em nhé, dùng validate của Mongoose là đủ.' }],
+    },
+    {
+      course: mern._id, channel: doAn._id, author: teacher._id,
+      content: 'Các nhóm đăng ký đề tài đồ án trong kênh này trước thứ 6 tuần sau. Mỗi nhóm 2-3 bạn.',
+    },
+  ]);
+
+  // Một cuộc trò chuyện mẫu giữa giảng viên và sinh viên
+  const conv = await Conversation.create({
+    type: 'direct',
+    directKey: [String(teacher._id), String(student._id)].sort().join(':'),
+    createdBy: student._id,
+    members: [{ user: teacher._id }, { user: student._id }],
+  });
+  const base = Date.now() - 60 * 60 * 1000;
+  const m1 = await Message.create({
+    conversation: conv._id, sender: student._id, text: 'Thầy ơi, em nộp bài tập 1 rồi ạ.', createdAt: new Date(base),
+  });
+  const m2 = await Message.create({
+    conversation: conv._id, sender: teacher._id, text: 'Thầy chấm rồi nhé, làm tốt lắm!', replyTo: m1._id,
+    reactions: [{ user: student._id, type: 'love' }], createdAt: new Date(base + 5 * 60 * 1000),
+  });
+  conv.lastMessage = { text: m2.text, sender: teacher._id, at: m2.createdAt };
+  conv.members.forEach((m) => { m.lastReadAt = m2.createdAt; });
+  await conv.save();
+
+  await User.updateOne({ _id: teacher._id }, { statusMessage: 'Giờ tiếp sinh viên: 14h-16h thứ 3' });
+
+  const codes = await Course.find().select('title code');
   console.log('Đã tạo dữ liệu demo:');
   console.log('  admin@example.com   / admin123');
   console.log('  teacher@example.com / teacher123');
   console.log('  student@example.com / student123');
+  console.log('Mã lớp:');
+  codes.forEach((c) => console.log(`  ${c.code}  ${c.title}`));
 }
 
 seed()

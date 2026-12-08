@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 
 const ROLES = ['admin', 'teacher', 'student'];
+const STATUSES = ['available', 'busy', 'dnd', 'away'];
 
 const userSchema = new mongoose.Schema(
   {
@@ -22,6 +23,10 @@ const userSchema = new mongoose.Schema(
     },
     role: { type: String, enum: ROLES, default: 'student' },
     isActive: { type: Boolean, default: true },
+    avatar: { type: String, default: null }, // tên file ảnh đại diện (avatar-*) trong server/uploads
+    // Trạng thái hiện diện tự chọn (giống Teams); chỉ hiển thị khi đang online
+    status: { type: String, enum: STATUSES, default: 'available' },
+    statusMessage: { type: String, trim: true, maxlength: [100, 'Lời nhắn trạng thái tối đa 100 ký tự'], default: '' },
   },
   { timestamps: true }
 );
@@ -45,4 +50,5 @@ userSchema.set('toJSON', {
 
 const User = mongoose.model('User', userSchema);
 User.ROLES = ROLES;
+User.STATUSES = STATUSES;
 module.exports = User;

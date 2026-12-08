@@ -14,7 +14,10 @@ export default function CourseCard({ course, showProgress = false }) {
       </div>
       <h3 className="mt-1 font-semibold text-slate-800">{course.title}</h3>
       <p className="line-clamp-2 text-sm text-slate-500">{course.description || 'Chưa có mô tả'}</p>
-      <p className="mt-1 text-xs text-slate-400">GV: {course.teacher?.name || '—'}</p>
+      <p className="mt-1 text-xs text-slate-400">
+        GV: {course.teacher?.name || '—'}
+        {course.code && <> · Mã lớp <span className="font-mono font-semibold tracking-wider text-indigo-600">{course.code}</span></>}
+      </p>
       {showProgress && (
         <div className="mt-2">
           <ProgressBar value={course.progress || 0} />

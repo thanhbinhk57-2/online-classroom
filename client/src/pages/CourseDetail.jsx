@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import ClassCode from '../components/course/ClassCode';
 import { useSelector } from 'react-redux';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import api, { errorMessage } from '../api/client';
@@ -7,7 +8,8 @@ import CourseEditForm from '../components/course/CourseEditForm';
 import MaterialsTab from '../components/course/MaterialsTab';
 import AssignmentsTab from '../components/course/AssignmentsTab';
 import StudentsTab from '../components/course/StudentsTab';
-import PostsTab from '../components/course/PostsTab';
+import ChannelsView from '../components/course/ChannelsView';
+import FilesTab from '../components/course/FilesTab';
 import MeetingsTab from '../components/course/MeetingsTab';
 import { useCourseRoom } from '../realtime/SocketProvider';
 
@@ -22,6 +24,8 @@ export default function CourseDetail() {
   const [params, setParams] = useSearchParams();
   const tab = params.get('tab') || 'posts';
   const setTab = (t) => setParams({ tab: t }, { replace: true });
+  const channelId = params.get('ch');
+  const selectChannel = useCallback((ch) => setParams({ tab: 'posts', ch }, { replace: true }), [setParams]);
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -95,7 +99,8 @@ export default function CourseDetail() {
     setData((d) => ({ ...d, completedMaterials, progress: p }));
 
   const tabs = [
-    { key: 'posts', label: 'Bảng tin' },
+    { key: 'posts', label: 'Bài đăng' },
+    { key: 'files', label: 'Tệp' },
     { key: 'materials', label: `Tài liệu (${course.materials.length})` },
     { key: 'assignments', label: `Bài tập (${assignments.length})` },
     { key: 'meetings', label: 'Lịch họp' },
@@ -123,6 +128,7 @@ export default function CourseDetail() {
                 Giảng viên: {course.teacher?.name} · {course.isOpen ? 'Đang mở ghi danh' : 'Đã đóng ghi danh'}
               </p>
               <p className="mt-3 whitespace-pre-line text-slate-700">{course.description}</p>
+              {canManage && <ClassCode courseId={id} code={course.code} onChange={(code) => setData((d) => ({ ...d, course: { ...d.course, code } }))} />}
               {enrolled && (
                 <div className="mt-4 max-w-sm">
                   <ProgressBar value={progress} />
@@ -156,7 +162,8 @@ export default function CourseDetail() {
       {canView ? (
         <>
           <Tabs tabs={tabs} active={tab} onChange={setTab} />
-          {tab === 'posts' && <PostsTab courseId={id} canManage={canManage} />}
+          {tab === 'posts' && <ChannelsView courseId={id} canManage={canManage} activeId={channelId} onSelect={selectChannel} />}
+          {tab === 'files' && <FilesTab courseId={id} onOpenChannel={selectChannel} />}
           {tab === 'meetings' && <MeetingsTab courseId={id} canManage={canManage} />}
           {tab === 'materials' && (
             <MaterialsTab
@@ -182,7 +189,7 @@ export default function CourseDetail() {
               }}
             />
           )}
-          {tab === 'students' && canManage && <StudentsTab courseId={id} />}
+          {tab === 'students' && canManage && <StudentsTab courseId={id} courseTitle={course.title} />}
         </>
       ) : (
         <div className="card p-6 text-center text-sm text-slate-600">

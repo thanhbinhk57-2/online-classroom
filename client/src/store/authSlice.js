@@ -59,6 +59,17 @@ const authSlice = createSlice({
     clearAuthError(state) {
       state.error = null;
     },
+    // Cập nhật người dùng hiện tại (sửa hồ sơ, đổi trạng thái; đổi mật khẩu thì kèm token mới)
+    userChanged(state, { payload }) {
+      if (!state.user) return;
+      const { token, ...user } = payload;
+      state.user = { ...state.user, ...user };
+      localStorage.setItem('user', JSON.stringify(state.user));
+      if (token) {
+        state.token = token;
+        localStorage.setItem('token', token);
+      }
+    },
   },
   extraReducers: (builder) => {
     const pending = (state) => {
@@ -89,5 +100,5 @@ const authSlice = createSlice({
   },
 });
 
-export const { logout, clearAuthError } = authSlice.actions;
+export const { logout, clearAuthError, userChanged } = authSlice.actions;
 export default authSlice.reducer;

@@ -12,6 +12,7 @@ const { getCourseOr404, assertCanView } = require('../utils/access');
 
 let io = null;
 const onlineCount = new Map(); // userId -> số kết nối đang mở
+const statusOf = new Map(); // userId -> trạng thái tự chọn của người đang online
 
 const userRoom = (id) => `user:${id}`;
 const courseRoom = (id) => `course:${id}`;
@@ -52,8 +53,10 @@ function init(httpServer, corsOrigin) {
 
     const prev = onlineCount.get(uid) || 0;
     onlineCount.set(uid, prev + 1);
-    if (prev === 0) socket.broadcast.emit('presence:update', { userId: uid, online: true });
+    statusOf.set(uid, socket.user.status || 'available');
+    if (prev === 0) socket.broadcast.emit('presence:update', { userId: uid, online: true, status: statusOf.get(uid) });
     socket.emit('presence:list', onlineIds());
+    socket.emit('presence:statuses', Object.fromEntries(statusOf));
 
     // Vào / rời kênh của một khóa học
     socket.on('course:join', async (courseId, ack) => {
@@ -86,6 +89,7 @@ function init(httpServer, corsOrigin) {
       const n = (onlineCount.get(uid) || 1) - 1;
       if (n <= 0) {
         onlineCount.delete(uid);
+        statusOf.delete(uid);
         io.emit('presence:update', { userId: uid, online: false });
       } else {
         onlineCount.set(uid, n);
@@ -96,4 +100,23 @@ function init(httpServer, corsOrigin) {
   return io;
 }
 
-module.exports = { init, emitToUsers, emitToCourse, isOnline, onlineIds };
+// Người dùng đổi trạng thái (Có mặt / Bận / ...): báo cho mọi người nếu đang online
+function setPresenceStatus(userId, status) {
+  const uid = String(userId);
+  if (!onlineCount.has(uid)) return;
+  statusOf.set(uid, status);
+  if (io) io.emit('presence:update', { userId: uid, online: true, status });
+}
+
+// Đổi tên / ảnh đại diện: các tab khác của chính họ và người đang xem cập nhật ngay
+function broadcastProfile(user) {
+  if (io) {
+    io.emit('user:updated', {
+      _id: String(user._id), name: user.name, avatar: user.avatar, statusMessage: user.statusMessage,
+    });
+  }
+}
+
+module.exports = {
+  init, emitToUsers, emitToCourse, isOnline, onlineIds, setPresenceStatus, broadcastProfile,
+};

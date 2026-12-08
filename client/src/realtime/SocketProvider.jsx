@@ -2,7 +2,9 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 
 import { useSelector } from 'react-redux';
 import { io } from 'socket.io-client';
 
-const SocketContext = createContext({ socket: null, connected: false, online: new Set() });
+const SocketContext = createContext({
+  socket: null, connected: false, online: new Set(), statuses: new Map(),
+});
 
 // Kết nối Socket.IO theo token đăng nhập; tự ngắt khi đăng xuất
 export function SocketProvider({ children }) {
@@ -10,6 +12,7 @@ export function SocketProvider({ children }) {
   const [socket, setSocket] = useState(null);
   const [connected, setConnected] = useState(false);
   const [online, setOnline] = useState(() => new Set());
+  const [statuses, setStatuses] = useState(() => new Map()); // userId -> available | busy | dnd | away
 
   useEffect(() => {
     if (!token) return undefined;
@@ -18,13 +21,16 @@ export function SocketProvider({ children }) {
     s.on('connect', () => setConnected(true));
     s.on('disconnect', () => setConnected(false));
     s.on('presence:list', (ids) => setOnline(new Set(ids)));
-    s.on('presence:update', ({ userId, online: on }) => {
+    s.on('presence:statuses', (map) => setStatuses(new Map(Object.entries(map || {}))));
+    s.on('presence:update', ({ userId, online: on, status }) => {
       setOnline((prev) => {
+        if (prev.has(userId) === Boolean(on)) return prev;
         const next = new Set(prev);
         if (on) next.add(userId);
         else next.delete(userId);
         return next;
       });
+      if (status) setStatuses((prev) => new Map(prev).set(userId, status));
     });
 
     setSocket(s);
@@ -33,10 +39,13 @@ export function SocketProvider({ children }) {
       setSocket(null);
       setConnected(false);
       setOnline(new Set());
+      setStatuses(new Map());
     };
   }, [token]);
 
-  const value = useMemo(() => ({ socket, connected, online }), [socket, connected, online]);
+  const value = useMemo(() => ({
+    socket, connected, online, statuses,
+  }), [socket, connected, online, statuses]);
   return <SocketContext.Provider value={value}>{children}</SocketContext.Provider>;
 }
 
