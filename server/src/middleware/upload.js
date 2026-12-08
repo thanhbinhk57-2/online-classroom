@@ -41,5 +41,28 @@ const upload = multer({
   },
 });
 
+// Ảnh đại diện: chỉ ảnh, tối đa 2MB, tên file bắt đầu bằng "avatar-" (được phục vụ công khai qua /api/avatars)
+const AVATAR_EXT = ['.png', '.jpg', '.jpeg', '.webp', '.gif'];
+const AVATAR_MAX_MB = 2;
+const avatarUpload = multer({
+  storage: multer.diskStorage({
+    destination: UPLOAD_DIR,
+    filename: (req, file, cb) => {
+      const ext = path.extname(file.originalname).toLowerCase();
+      cb(null, `avatar-${Date.now()}-${crypto.randomBytes(6).toString('hex')}${ext}`);
+    },
+  }),
+  limits: { fileSize: AVATAR_MAX_MB * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    const ext = path.extname(file.originalname).toLowerCase();
+    if (!AVATAR_EXT.includes(ext) || !file.mimetype.startsWith('image/')) {
+      return cb(httpError(400, `Ảnh đại diện phải là ảnh (${AVATAR_EXT.join(', ')}), tối đa ${AVATAR_MAX_MB}MB`));
+    }
+    cb(null, true);
+  },
+});
+
 module.exports = upload;
 module.exports.MAX_SIZE_MB = MAX_SIZE_MB;
+module.exports.avatarUpload = avatarUpload;
+module.exports.AVATAR_MAX_MB = AVATAR_MAX_MB;

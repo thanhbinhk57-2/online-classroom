@@ -25,6 +25,9 @@ app.use('/api/posts', require('./routes/postRoutes'));
 app.use('/api/chat', require('./routes/chatRoutes'));
 app.use('/api/notifications', require('./routes/notificationRoutes'));
 app.use('/api/meetings', require('./routes/meetingRoutes'));
+app.use('/api/channels', require('./routes/channelRoutes'));
+app.get('/api/search', protect, require('./controllers/searchController').search);
+app.get('/api/avatars/:file', require('./controllers/authController').serveAvatar);
 app.get('/api/calendar', protect, require('./controllers/meetingController').calendar);
 
 // Khi triển khai 1 dịch vụ duy nhất: phục vụ bản build React (client/dist)

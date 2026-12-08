@@ -11,6 +11,11 @@ router.post('/conversations', c.createConversation);
 router.get('/conversations/:id/messages', c.listMessages);
 router.post('/conversations/:id/messages', upload.single('file'), c.sendMessage);
 router.post('/conversations/:id/read', c.markRead);
+router.get('/conversations/:id/call', c.getCall);
+router.post('/conversations/:id/call', c.startCall);
+router.put('/messages/:id', c.editMessage);
+router.delete('/messages/:id', c.recallMessage);
+router.post('/messages/:id/reactions', c.reactMessage);
 router.get('/messages/:id/file', c.downloadFile);
 
 module.exports = router;

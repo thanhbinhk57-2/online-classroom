@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 
-const TYPES = ['assignment', 'graded', 'post', 'mention', 'comment', 'meeting', 'deadline'];
+const TYPES = ['assignment', 'graded', 'post', 'mention', 'comment', 'meeting', 'deadline', 'join'];
 
 // Thông báo (Activity feed)
 const notificationSchema = new mongoose.Schema(

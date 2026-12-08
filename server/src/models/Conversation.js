@@ -15,6 +15,9 @@ const conversationSchema = new mongoose.Schema(
         lastReadAt: { type: Date, default: null },
       },
     ],
+    // Phòng Jitsi cho cuộc gọi video trong cuộc trò chuyện (tạo khi gọi lần đầu)
+    callRoom: { type: String, select: false },
+    callStartedAt: { type: Date, default: null },
     lastMessage: {
       text: { type: String },
       sender: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },

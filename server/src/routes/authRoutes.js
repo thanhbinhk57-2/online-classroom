@@ -1,9 +1,15 @@
 const router = require('express').Router();
-const { register, login, me } = require('../controllers/authController');
+const a = require('../controllers/authController');
 const { protect } = require('../middleware/auth');
+const { avatarUpload } = require('../middleware/upload');
 
-router.post('/register', register);
-router.post('/login', login);
-router.get('/me', protect, me);
+router.post('/register', a.register);
+router.post('/login', a.login);
+router.get('/me', protect, a.me);
+router.put('/me', protect, a.updateMe);
+router.put('/me/status', protect, a.setStatus);
+router.put('/me/password', protect, a.changePassword);
+router.post('/me/avatar', protect, avatarUpload.single('avatar'), a.uploadAvatar);
+router.delete('/me/avatar', protect, a.removeAvatar);
 
 module.exports = router;

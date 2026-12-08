@@ -1,107 +1,17 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 import api, { downloadFile, errorMessage } from '../../api/client';
 import { useSocket, useSocketEvent } from '../../realtime/SocketProvider';
 import useAuthBlobUrl from '../../hooks/useAuthBlobUrl';
-import { formatDateTime, formatSize, ROLE_LABEL, timeAgo } from '../../utils/format';
+import { formatDateTime, formatSize, timeAgo } from '../../utils/format';
 import Avatar from '../Avatar';
+import MentionTextarea, { keptMentions, RichText } from '../MentionTextarea';
 import { Alert, Empty, Loading } from '../ui';
 
 const REACTIONS = [
   ['like', '👍'], ['love', '❤️'], ['haha', '😂'], ['wow', '😮'], ['clap', '👏'],
 ];
 const IMAGE_RE = /\.(png|jpe?g)$/i;
-
-/* Ô nhập có gợi ý @nhắc tên thành viên lớp */
-function MentionTextarea({ value, onChange, members, onMention, placeholder, rows = 3, onSubmit }) {
-  const ref = useRef(null);
-  const [query, setQuery] = useState(null);
-  const [active, setActive] = useState(0);
-
-  const suggestions = useMemo(() => {
-    if (query === null) return [];
-    const q = query.toLowerCase();
-    return members.filter((m) => m.name.toLowerCase().includes(q)).slice(0, 6);
-  }, [query, members]);
-
-  const detect = (text, caret) => {
-    const m = /(^|\s)@([^\s@]*)$/.exec(text.slice(0, caret));
-    setQuery(m ? m[2] : null);
-    setActive(0);
-  };
-
-  const pick = (member) => {
-    const el = ref.current;
-    const caret = el.selectionStart;
-    const before = value.slice(0, caret).replace(/@([^\s@]*)$/, `@${member.name} `);
-    const next = before + value.slice(caret);
-    onChange(next);
-    onMention(member);
-    setQuery(null);
-    requestAnimationFrame(() => {
-      el.focus();
-      el.setSelectionRange(before.length, before.length);
-    });
-  };
-
-  const onKeyDown = (e) => {
-    if (suggestions.length) {
-      if (e.key === 'ArrowDown') { e.preventDefault(); setActive((a) => (a + 1) % suggestions.length); return; }
-      if (e.key === 'ArrowUp') { e.preventDefault(); setActive((a) => (a - 1 + suggestions.length) % suggestions.length); return; }
-      if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); pick(suggestions[active]); return; }
-      if (e.key === 'Escape') { setQuery(null); return; }
-    }
-    if (onSubmit && e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); onSubmit(); }
-  };
-
-  return (
-    <div className="relative">
-      <textarea
-        ref={ref}
-        className="input"
-        rows={rows}
-        value={value}
-        placeholder={placeholder}
-        onChange={(e) => { onChange(e.target.value); detect(e.target.value, e.target.selectionStart); }}
-        onKeyDown={onKeyDown}
-        onBlur={() => setTimeout(() => setQuery(null), 150)}
-      />
-      {suggestions.length > 0 && (
-        <ul className="absolute left-0 top-full z-20 mt-1 w-64 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg">
-          {suggestions.map((m, i) => (
-            <li key={m._id}>
-              <button
-                type="button"
-                onMouseDown={(e) => { e.preventDefault(); pick(m); }}
-                className={`flex w-full items-center gap-2 px-3 py-2 text-left text-sm ${i === active ? 'bg-indigo-50' : 'hover:bg-slate-50'}`}
-              >
-                <Avatar user={m} size="sm" />
-                <span className="flex-1 truncate">{m.name}</span>
-                <span className="text-xs text-slate-400">{ROLE_LABEL[m.role]}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
-}
-
-// Tô đậm các @Tên đã được nhắc
-function RichText({ text, mentions = [] }) {
-  const names = mentions.map((m) => m.name).filter(Boolean).sort((a, b) => b.length - a.length);
-  if (!names.length) return <p className="whitespace-pre-line break-words text-slate-800">{text}</p>;
-  const esc = names.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-  const parts = text.split(new RegExp(`(@(?:${esc.join('|')}))`, 'g'));
-  return (
-    <p className="whitespace-pre-line break-words text-slate-800">
-      {parts.map((part, i) => (part.startsWith('@') && names.includes(part.slice(1))
-        // eslint-disable-next-line react/no-array-index-key
-        ? <span key={i} className="rounded bg-indigo-50 px-0.5 font-medium text-indigo-700">{part}</span>
-        : part))}
-    </p>
-  );
-}
 
 function Attachment({ post }) {
   const isImage = IMAGE_RE.test(post.fileName || '');
@@ -274,7 +184,7 @@ function PostCard({ post, me, canManage, onError }) {
   );
 }
 
-function Composer({ courseId, canManage, members, onError }) {
+function Composer({ courseId, channel, canManage, members, onError }) {
   const [content, setContent] = useState('');
   const [mentioned, setMentioned] = useState([]);
   const [isAnnouncement, setIsAnnouncement] = useState(false);
@@ -288,9 +198,8 @@ function Composer({ courseId, canManage, members, onError }) {
     try {
       const body = new FormData();
       body.append('content', content);
-      // Chỉ giữ những người vẫn còn @Tên trong nội dung
-      const ids = mentioned.filter((m) => content.includes(`@${m.name}`)).map((m) => m._id);
-      body.append('mentions', JSON.stringify([...new Set(ids)]));
+      body.append('channel', channel._id);
+      body.append('mentions', JSON.stringify(keptMentions(content, mentioned)));
       if (isAnnouncement) body.append('isAnnouncement', 'true');
       if (file) body.append('file', file);
       await api.post(`/courses/${courseId}/posts`, body);
@@ -314,7 +223,7 @@ function Composer({ courseId, canManage, members, onError }) {
         members={members}
         onMention={(m) => setMentioned((prev) => [...prev, m])}
         onSubmit={submit}
-        placeholder="Chia sẻ với lớp... Gõ @ để nhắc tên một thành viên (Ctrl+Enter để đăng)"
+        placeholder={`Đăng trong kênh ${channel.name}... Gõ @ để nhắc tên một thành viên (Ctrl+Enter để đăng)`}
       />
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <label className="btn-outline cursor-pointer">
@@ -341,7 +250,8 @@ function Composer({ courseId, canManage, members, onError }) {
   );
 }
 
-export default function PostsTab({ courseId, canManage }) {
+export default function PostsTab({ courseId, channel, canManage }) {
+  const channelId = channel._id;
   const me = useSelector((s) => s.auth.user);
   const { connected } = useSocket();
   const [pinned, setPinned] = useState([]);
@@ -354,7 +264,7 @@ export default function PostsTab({ courseId, canManage }) {
   const load = useCallback(async () => {
     try {
       const [{ data }, { data: mem }] = await Promise.all([
-        api.get(`/courses/${courseId}/posts`),
+        api.get(`/courses/${courseId}/posts`, { params: { channel: channelId } }),
         api.get(`/courses/${courseId}/members`),
       ]);
       setPinned(data.pinned);
@@ -364,7 +274,7 @@ export default function PostsTab({ courseId, canManage }) {
     } catch (e) {
       setError(errorMessage(e));
     }
-  }, [courseId, me._id]);
+  }, [courseId, channelId, me._id]);
 
   // Tải lại khi (tái) kết nối socket để không sót bài đăng
   useEffect(() => { load(); }, [load, connected]);
@@ -372,7 +282,7 @@ export default function PostsTab({ courseId, canManage }) {
   const loadMore = async () => {
     setLoadingMore(true);
     try {
-      const { data } = await api.get(`/courses/${courseId}/posts`, { params: { before: posts[posts.length - 1].createdAt } });
+      const { data } = await api.get(`/courses/${courseId}/posts`, { params: { channel: channelId, before: posts[posts.length - 1].createdAt } });
       setPosts((prev) => [...prev, ...data.posts.filter((p) => !prev.some((x) => x._id === p._id))]);
       setHasMore(data.hasMore);
     } catch (e) {
@@ -398,8 +308,8 @@ export default function PostsTab({ courseId, canManage }) {
     }
   };
 
-  useSocketEvent('post:created', (p) => p.course === courseId && upsert(p));
-  useSocketEvent('post:updated', (p) => p.course === courseId && upsert(p));
+  useSocketEvent('post:created', (p) => p.channel === channelId && upsert(p));
+  useSocketEvent('post:updated', (p) => p.channel === channelId && upsert(p));
   useSocketEvent('post:deleted', ({ _id }) => {
     setPinned((prev) => prev.filter((p) => p._id !== _id));
     setPosts((prev) => prev && prev.filter((p) => p._id !== _id));
@@ -408,13 +318,13 @@ export default function PostsTab({ courseId, canManage }) {
   if (!posts) return error ? <Alert>{error}</Alert> : <Loading />;
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="min-w-0">
       <Alert onClose={() => setError('')}>{error}</Alert>
-      <Composer courseId={courseId} canManage={canManage} members={members} onError={setError} />
+      <Composer key={channelId} courseId={courseId} channel={channel} canManage={canManage} members={members} onError={setError} />
       <div className="space-y-4">
         {pinned.map((p) => <PostCard key={p._id} post={p} me={me} canManage={canManage} onError={setError} />)}
         {posts.map((p) => <PostCard key={p._id} post={p} me={me} canManage={canManage} onError={setError} />)}
-        {!pinned.length && !posts.length && <Empty>Chưa có bài đăng nào. Hãy là người đầu tiên chia sẻ với lớp!</Empty>}
+        {!pinned.length && !posts.length && <Empty>Kênh {channel.name} chưa có bài đăng nào. Hãy là người đầu tiên chia sẻ!</Empty>}
         {hasMore && (
           <button type="button" className="btn-outline w-full" onClick={loadMore} disabled={loadingMore}>
             {loadingMore ? 'Đang tải...' : 'Xem bài cũ hơn'}
