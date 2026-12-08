@@ -1,0 +1,25 @@
+export const ROLE_LABEL = { admin: 'Quản trị viên', teacher: 'Giảng viên', student: 'Sinh viên' };
+
+export const formatDateTime = (value) => {
+  if (!value) return '—';
+  const d = new Date(value);
+  return `${d.toLocaleTimeString('vi-VN', { hour12: false })} ${d.toLocaleDateString('vi-VN')}`;
+};
+
+export const formatDate = (value) => (value ? new Date(value).toLocaleDateString('vi-VN') : '—');
+
+export const formatSize = (bytes) => {
+  if (!bytes) return '';
+  if (bytes < 1024 * 1024) return `${Math.ceil(bytes / 1024)} KB`;
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+};
+
+// Date -> giá trị cho <input type="datetime-local"> theo giờ địa phương
+export const toLocalInput = (value) => {
+  if (!value) return '';
+  const d = new Date(value);
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+};
+
+export const isPast = (value) => value && new Date(value) < new Date();

@@ -1,0 +1,153 @@
+# Online Classroom — Hệ thống Lớp học Trực tuyến (MERN Stack)
+
+Tiểu luận cuối kỳ môn Lập trình Web. Giảng viên tạo khóa học, đăng tài liệu và giao bài tập; sinh viên ghi danh, học, nộp bài và theo dõi tiến độ; quản trị viên quản lý người dùng và danh mục khóa học.
+
+| Tầng | Công nghệ |
+|---|---|
+| Frontend | React 18 (Functional Components + Hooks), Redux Toolkit, React Router, Axios, Tailwind CSS, Vite |
+| Backend | Node.js, Express.js (Routes / Controllers / Models, middleware xử lý lỗi tập trung), JWT, bcryptjs, Multer |
+| Cơ sở dữ liệu | MongoDB (Atlas) + Mongoose |
+
+## Cấu trúc thư mục
+
+```
+online-classroom/
+├── server/
+│   ├── server.js              # điểm khởi chạy
+│   ├── uploads/               # file tải lên (không commit)
+│   └── src/
+│       ├── app.js             # cấu hình Express, gắn routes
+│       ├── seed.js            # tạo dữ liệu demo
+│       ├── config/            # kết nối DB, đường dẫn
+│       ├── models/            # User, Category, Course, Enrollment, Assignment, Submission
+│       ├── controllers/       # xử lý nghiệp vụ
+│       ├── routes/            # định nghĩa endpoint
+│       ├── middleware/        # protect, authorize, upload (multer), error handler
+│       └── utils/             # phân quyền khóa học, tính tiến độ, ...
+└── client/
+    └── src/
+        ├── api/client.js      # axios + interceptor JWT
+        ├── store/             # Redux Toolkit: auth, categories, courses
+        ├── components/        # Navbar, ProtectedRoute, CourseCard, tab của trang khóa học
+        └── pages/             # Login, Register, CourseList, MyCourses, CourseDetail, GradeSubmissions, MyGrades, admin/*
+```
+
+## Cài đặt và chạy cục bộ
+
+Yêu cầu: Node.js ≥ 18, Git, MongoDB (Atlas hoặc cục bộ).
+
+```bash
+git clone https://github.com/thanhbinhk57-2/online-classroom.git
+cd online-classroom
+
+# Backend
+cd server
+npm install
+cp .env.example .env        # Windows: copy .env.example .env
+# Mở .env, điền MONGO_URI và JWT_SECRET
+npm run seed                # XÓA dữ liệu cũ, tạo tài khoản demo + dữ liệu mẫu
+npm start                   # API: http://localhost:5000  (npm run dev để tự reload)
+
+# Frontend (terminal khác)
+cd client
+npm install
+npm start                   # giao diện: http://localhost:5173
+```
+
+Khi chạy cục bộ, Vite chuyển tiếp `/api` sang `http://localhost:5000` nên không cần cấu hình gì thêm ở frontend.
+
+### Tài khoản demo
+
+| Vai trò | Email | Mật khẩu |
+|---|---|---|
+| Admin | admin@example.com | admin123 |
+| Teacher | teacher@example.com | teacher123 |
+| Student | student@example.com | student123 |
+
+Ngoài ra có `ha@example.com` / `student123` (sinh viên) và `bao@example.com` (sinh viên đã bị khóa).
+
+### Biến môi trường `server/.env`
+
+| Biến | Ý nghĩa |
+|---|---|
+| `PORT` | Cổng API (mặc định 5000) |
+| `MONGO_URI` | Chuỗi kết nối MongoDB / Atlas |
+| `JWT_SECRET` | Khóa ký JWT |
+| `JWT_EXPIRES_IN` | Thời hạn token, ví dụ `7d` |
+| `CLIENT_URL` | Origin frontend cho CORS (nhiều origin cách nhau dấu phẩy) |
+
+Frontend có thêm `client/.env` với `VITE_API_URL` — chỉ cần khi frontend và backend chạy ở 2 domain khác nhau.
+
+## Tính năng
+
+**Xác thực & phân quyền**
+- Đăng ký / đăng nhập bằng JWT, mật khẩu băm bcrypt.
+- 3 vai trò Admin, Teacher, Student; phân quyền ở backend (`protect`, `authorize`) và frontend (`ProtectedRoute`).
+- Tài khoản bị khóa không đăng nhập hay gọi API được (frontend tự đăng xuất).
+- Đăng ký công khai chỉ tạo Student/Teacher; Admin được tạo bằng script seed.
+
+**Giảng viên**: CRUD khóa học của mình, mở/đóng ghi danh; đăng tài liệu (file PDF/Office/ZIP…, link video, bài đọc); tạo/sửa/xóa bài tập; xem sinh viên ghi danh kèm tiến độ; xem bài nộp và chấm điểm kèm nhận xét.
+
+**Sinh viên**: xem/tìm kiếm/lọc lớp đang mở, ghi danh / hủy ghi danh; xem nội dung và tải tài liệu (chỉ khi đã ghi danh); đánh dấu đã học; nộp bài bằng text và/hoặc file (nộp lại được khi chưa chấm); xem điểm và nhận xét; theo dõi tiến độ.
+
+> Tiến độ = (số tài liệu đã học + số bài tập đã nộp) / (tổng tài liệu + tổng bài tập)
+
+**Quản trị viên**: xem toàn bộ người dùng, khóa / mở khóa tài khoản; CRUD danh mục (không xóa được danh mục đang có khóa học).
+
+## Cơ sở dữ liệu
+
+| Collection | Trường chính |
+|---|---|
+| User | name, email (unique), password (bcrypt, `select:false`), role ∈ {admin, teacher, student}, isActive |
+| Category | name (unique), description |
+| Course | title, description, category → Category, teacher → User, isOpen, materials[] {title, type ∈ {pdf, video, text}, url, content, file, fileName} |
+| Enrollment | student → User, course → Course, completedMaterials[]; unique(student, course) |
+| Assignment | course → Course, title, description, dueDate, maxScore |
+| Submission | assignment → Assignment, student → User, text, file, fileName, score, feedback, submittedAt, gradedAt; unique(assignment, student) |
+
+Tài liệu được nhúng trong Course vì luôn truy xuất cùng khóa học. Tài liệu loại `pdf` là "tệp tải lên" nói chung (PDF, Office, ZIP...).
+
+## Tài liệu API
+
+Base URL `http://localhost:5000`. Các API (trừ Public) cần header `Authorization: Bearer <token>`. Lỗi trả về `{ "message": "..." }` với mã 400/401/403/404/409/500.
+
+| Method | Endpoint | Mô tả | Quyền |
+|---|---|---|---|
+| POST | `/api/auth/register` | Đăng ký (student/teacher) | Public |
+| POST | `/api/auth/login` | Đăng nhập, trả JWT | Public |
+| GET | `/api/auth/me` | Người dùng hiện tại | Đăng nhập |
+| GET | `/api/users?role=` | Danh sách người dùng | Admin |
+| PATCH | `/api/users/:id/status` | Khóa / mở khóa (`{ isActive }`) | Admin |
+| GET | `/api/categories` | Danh sách danh mục | Public |
+| POST / PUT / DELETE | `/api/categories[/:id]` | CRUD danh mục | Admin |
+| GET | `/api/courses?search=&category=` | Lớp đang mở | Đăng nhập |
+| GET | `/api/courses/mine` | Khóa của tôi (student kèm % tiến độ) | Teacher, Student |
+| GET | `/api/courses/:id` | Chi tiết khóa học | Đăng nhập |
+| POST | `/api/courses` | Tạo khóa học | Teacher, Admin |
+| PUT / DELETE | `/api/courses/:id` | Sửa / xóa (kèm dữ liệu liên quan) | Chủ khóa, Admin |
+| POST | `/api/courses/:id/materials` | Đăng tài liệu (multipart: `title`, `type`, `file` \| `url` \| `content`) | Chủ khóa, Admin |
+| DELETE | `/api/courses/:id/materials/:mid` | Xóa tài liệu | Chủ khóa, Admin |
+| GET | `/api/courses/:id/materials/:mid/download` | Tải file tài liệu | Chủ khóa, Admin, SV đã ghi danh |
+| POST | `/api/courses/:id/materials/:mid/complete` | Đánh dấu / bỏ đánh dấu đã học | Student |
+| GET | `/api/courses/:id/students` | Sinh viên ghi danh (kèm tiến độ) | Chủ khóa, Admin |
+| POST / DELETE | `/api/courses/:id/enroll` | Ghi danh / hủy ghi danh | Student |
+| GET | `/api/courses/:courseId/assignments` | Bài tập (student kèm bài nộp của mình) | Chủ khóa, SV đã ghi danh |
+| POST | `/api/courses/:courseId/assignments` | Tạo bài tập | Chủ khóa, Admin |
+| PUT / DELETE | `/api/assignments/:id` | Sửa / xóa bài tập (kèm bài nộp) | Chủ khóa, Admin |
+| POST | `/api/assignments/:id/submissions` | Nộp bài (multipart: `text`, `file`) | Student |
+| GET | `/api/assignments/:id/submissions` | Danh sách bài nộp | Chủ khóa, Admin |
+| PUT | `/api/submissions/:id/grade` | Chấm điểm (`{ score, feedback }`) | Chủ khóa, Admin |
+| GET | `/api/submissions/mine` | Điểm số của tôi | Student |
+| GET | `/api/submissions/:id/file` | Tải file bài nộp | SV nộp bài, Chủ khóa, Admin |
+
+File upload **không** được phục vụ tĩnh: mọi lượt tải đều đi qua API để kiểm tra quyền. Giới hạn 20MB/file.
+
+## Triển khai (gợi ý)
+
+Cách đơn giản nhất là 1 dịch vụ Node (Render, Railway...) phục vụ cả API lẫn giao diện:
+
+- Build command: `cd client && npm install && npm run build && cd ../server && npm install`
+- Start command: `cd server && npm start`
+- Biến môi trường: `NODE_ENV=production`, `MONGO_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN`
+
+Khi `NODE_ENV=production`, server tự phục vụ `client/dist`. Lưu ý: file trong `server/uploads` sẽ mất khi dịch vụ khởi động lại nếu host không có ổ đĩa lưu trữ lâu dài (persistent disk).

@@ -1,0 +1,59 @@
+import { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { Navigate, Route, Routes } from 'react-router-dom';
+import Navbar from './components/Navbar';
+import ProtectedRoute from './components/ProtectedRoute';
+import { fetchMe } from './store/authSlice';
+import Login from './pages/Login';
+import Register from './pages/Register';
+import CourseList from './pages/CourseList';
+import MyCourses from './pages/MyCourses';
+import CourseDetail from './pages/CourseDetail';
+import GradeSubmissions from './pages/GradeSubmissions';
+import MyGrades from './pages/MyGrades';
+import AdminUsers from './pages/admin/AdminUsers';
+import AdminCategories from './pages/admin/AdminCategories';
+import NotFound from './pages/NotFound';
+
+export default function App() {
+  const dispatch = useDispatch();
+  const token = useSelector((s) => s.auth.token);
+
+  // Đồng bộ lại thông tin người dùng (vai trò, trạng thái khóa) khi mở app
+  useEffect(() => {
+    if (token) dispatch(fetchMe());
+  }, [token, dispatch]);
+
+  return (
+    <div className="min-h-screen">
+      <Navbar />
+      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+        <Routes>
+          <Route path="/" element={<Navigate to={token ? '/courses' : '/login'} replace />} />
+          <Route path="/login" element={token ? <Navigate to="/courses" replace /> : <Login />} />
+          <Route path="/register" element={token ? <Navigate to="/courses" replace /> : <Register />} />
+
+          <Route element={<ProtectedRoute />}>
+            <Route path="/courses" element={<CourseList />} />
+            <Route path="/courses/:id" element={<CourseDetail />} />
+          </Route>
+          <Route element={<ProtectedRoute roles={['teacher', 'student']} />}>
+            <Route path="/my-courses" element={<MyCourses />} />
+          </Route>
+          <Route element={<ProtectedRoute roles={['student']} />}>
+            <Route path="/grades" element={<MyGrades />} />
+          </Route>
+          <Route element={<ProtectedRoute roles={['teacher', 'admin']} />}>
+            <Route path="/assignments/:id/grade" element={<GradeSubmissions />} />
+          </Route>
+          <Route element={<ProtectedRoute roles={['admin']} />}>
+            <Route path="/admin/users" element={<AdminUsers />} />
+            <Route path="/admin/categories" element={<AdminCategories />} />
+          </Route>
+
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </main>
+    </div>
+  );
+}
