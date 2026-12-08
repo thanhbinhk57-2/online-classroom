@@ -20,6 +20,7 @@ import MeetingRoom from './pages/MeetingRoom';
 import CallRoom from './pages/CallRoom';
 import Search from './pages/Search';
 import Profile from './pages/Profile';
+import JoinClass from './pages/JoinClass';
 import RealtimeBridge from './realtime/RealtimeBridge';
 import Toaster from './components/Toaster';
 
@@ -48,6 +49,7 @@ export default function App() {
             <Route path="/calls/:id" element={<CallRoom />} />
             <Route path="/search" element={<Search />} />
             <Route path="/profile" element={<Profile />} />
+            <Route path="/join/:code" element={<JoinClass />} />
           </Route>
           <Route element={<ProtectedRoute roles={['teacher', 'student']} />}>
             <Route path="/my-courses" element={<MyCourses />} />

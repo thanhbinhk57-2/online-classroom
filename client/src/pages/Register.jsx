@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { clearAuthError, register } from '../store/authSlice';
 import { Alert } from '../components/ui';
 import AuthLayout from '../components/AuthLayout';
@@ -11,6 +11,7 @@ export default function Register() {
   const { loading, error } = useSelector((s) => s.auth);
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
 
   useEffect(() => {
     dispatch(clearAuthError());
@@ -25,14 +26,14 @@ export default function Register() {
     if (form.password !== form.confirm) return setLocalError('Mật khẩu nhập lại không khớp');
     const { confirm, ...payload } = form;
     const result = await dispatch(register(payload));
-    if (register.fulfilled.match(result)) navigate('/courses', { replace: true });
+    if (register.fulfilled.match(result)) navigate(location.state?.from || '/courses', { replace: true });
   };
 
   return (
     <AuthLayout
       title="Tạo tài khoản"
       subtitle="Mất chưa tới một phút. Giảng viên và sinh viên đều đăng ký ở đây."
-      footer={<>Đã có tài khoản? <Link to="/login" className="link">Đăng nhập</Link></>}
+      footer={<>Đã có tài khoản? <Link to="/login" state={location.state} className="link">Đăng nhập</Link></>}
     >
       <Alert>{localError || error}</Alert>
       <form onSubmit={onSubmit} className="space-y-4">

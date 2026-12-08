@@ -11,7 +11,7 @@ import StudentsTab from '../components/course/StudentsTab';
 import ChannelsView from '../components/course/ChannelsView';
 import FilesTab from '../components/course/FilesTab';
 import MeetingsTab from '../components/course/MeetingsTab';
-import { useCourseRoom } from '../realtime/SocketProvider';
+import { useCourseRoom, useSocketEvent } from '../realtime/SocketProvider';
 import { CourseTile } from '../components/CourseCard';
 import {
   Lock, LockOpen, Pencil, Trash2, UserRound,
@@ -31,6 +31,7 @@ export default function CourseDetail() {
   const tab = params.get('tab') || 'posts';
   const setTab = (t) => setParams({ tab: t }, { replace: true });
   const channelId = params.get('ch');
+  const autoInvite = params.get('invite') === '1';
   const selectChannel = useCallback((ch) => setParams({ tab: 'posts', ch }, { replace: true }), [setParams]);
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -58,6 +59,13 @@ export default function CourseDetail() {
 
   // Nhận bài đăng / buổi họp mới theo thời gian thực khi đang xem khóa học
   useCourseRoom(id, Boolean(data && (data.canManage || data.enrolled)));
+
+  // Được giảng viên thêm vào / xóa khỏi lớp đang xem: tải lại để cập nhật quyền xem
+  useSocketEvent('course:membership', ({ courseId }) => {
+    if (String(courseId) === String(id)) load();
+  });
+
+  const setStudentCount = useCallback((n) => setData((d) => (d && d.studentCount !== n ? { ...d, studentCount: n } : d)), []);
 
   const run = async (fn) => {
     setBusy(true);
@@ -221,7 +229,9 @@ export default function CourseDetail() {
               }}
             />
           )}
-          {tab === 'students' && canManage && <StudentsTab courseId={id} courseTitle={course.title} />}
+          {tab === 'students' && canManage && (
+            <StudentsTab courseId={id} courseTitle={course.title} code={course.code} autoInvite={autoInvite} onCountChange={setStudentCount} />
+          )}
         </>
       ) : (
         <div className="rounded-xl border border-dashed border-slate-300 bg-white/60 p-8 text-center text-sm text-slate-600">

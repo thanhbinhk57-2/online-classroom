@@ -241,3 +241,55 @@ describe('Tệp và bảng điểm', () => {
     await api.get(`/api/courses/${course._id}/grades/export`).set(auth(student.token)).expect(403);
   });
 });
+
+describe('Thành viên lớp: link mời, thêm / xóa', () => {
+  let c2;
+  let binhId;
+  before(async () => {
+    const res = await api.post('/api/courses').set(auth(teacher.token)).send({ title: 'Cấu trúc dữ liệu' }).expect(201);
+    c2 = res.body;
+  });
+
+  test('xem trước lớp qua link mời (không lộ mã), tham gia xong thì thành viên', async () => {
+    const pre = await api.get(`/api/courses/join/${c2.code.toLowerCase()}`).set(auth(student.token)).expect(200);
+    assert.equal(pre.body.title, 'Cấu trúc dữ liệu');
+    assert.equal(pre.body.teacher.name, 'GV Test');
+    assert.equal(pre.body.enrolled, false);
+    assert.equal(pre.body.memberCount, 0);
+    assert.equal(pre.body.canManage, false);
+    assert.equal(pre.body.code, undefined);
+    await api.post('/api/courses/join').set(auth(student.token)).send({ code: c2.code }).expect(201);
+    const again = await api.get(`/api/courses/join/${c2.code}`).set(auth(student.token)).expect(200);
+    assert.equal(again.body.enrolled, true);
+    assert.equal(again.body.memberCount, 1);
+    await api.get('/api/courses/join/ZZZZZZ').set(auth(student.token)).expect(404);
+  });
+
+  test('giảng viên tìm và thêm sinh viên; bỏ qua người đã ở trong lớp, giảng viên, email chưa có tài khoản', async () => {
+    const found = await api.get(`/api/courses/${c2._id}/candidates?q=binh`).set(auth(teacher.token)).expect(200);
+    assert.deepEqual(found.body.map((u) => u.email), ['binh@test.vn']);
+    binhId = found.body[0]._id;
+    const inClass = await api.get(`/api/courses/${c2._id}/candidates?q=an@test`).set(auth(teacher.token)).expect(200);
+    assert.equal(inClass.body.length, 0); // An đã ở trong lớp
+
+    const res = await api.post(`/api/courses/${c2._id}/members`).set(auth(teacher.token))
+      .send({ userIds: [binhId], emails: ['AN@test.vn', 'gv@test.vn', 'khongco@test.vn'] }).expect(201);
+    assert.deepEqual(res.body.added.map((u) => u.email), ['binh@test.vn']);
+    const reasons = Object.fromEntries(res.body.skipped.map((s) => [s.email, s.reason]));
+    assert.equal(reasons['an@test.vn'], 'Đã ở trong lớp');
+    assert.equal(reasons['gv@test.vn'], 'Không phải tài khoản sinh viên');
+    assert.equal(reasons['khongco@test.vn'], 'Chưa có tài khoản');
+
+    const mine = await api.get('/api/courses/mine').set(auth(student2.token)).expect(200);
+    assert.ok(mine.body.some((c) => c._id === c2._id));
+  });
+
+  test('sinh viên không thêm / xóa được; giảng viên xóa thì sinh viên mất quyền xem lớp', async () => {
+    await api.post(`/api/courses/${c2._id}/members`).set(auth(student.token)).send({ emails: ['binh@test.vn'] }).expect(403);
+    await api.delete(`/api/courses/${c2._id}/members/${binhId}`).set(auth(student.token)).expect(403);
+    await api.get(`/api/courses/${c2._id}/members`).set(auth(student2.token)).expect(200);
+    await api.delete(`/api/courses/${c2._id}/members/${binhId}`).set(auth(teacher.token)).expect(200);
+    await api.get(`/api/courses/${c2._id}/members`).set(auth(student2.token)).expect(403);
+    await api.delete(`/api/courses/${c2._id}/members/${binhId}`).set(auth(teacher.token)).expect(404);
+  });
+});

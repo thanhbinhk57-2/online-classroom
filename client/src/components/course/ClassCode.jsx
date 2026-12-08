@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Copy, RefreshCw } from 'lucide-react';
 import api, { errorMessage } from '../../api/client';
+import { CopyInviteLink } from './AddMembersDialog';
 
 // Mã lớp (chỉ giảng viên / admin thấy): sao chép để gửi sinh viên, hoặc đổi mã khi bị lộ
 export default function ClassCode({ courseId, code, onChange }) {
@@ -50,6 +51,7 @@ export default function ClassCode({ courseId, code, onChange }) {
           <RefreshCw className={`h-4 w-4 ${busy ? 'animate-spin' : ''}`} />
         </button>
       </div>
+      <CopyInviteLink code={code} className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-brand-700 hover:underline" />
     </div>
   );
 }
