@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Báo cáo bổ sung — Cộng tác realtime kiểu Microsoft Teams</title>
+<style>
+  @page {
+    size: A4;
+    margin: 2cm 2cm 2cm 3cm;
+    @bottom-center { content: counter(page); font-family: "Times New Roman", serif; font-size: 11pt; color: #444; }
+  }
+  @page :first { @bottom-center { content: none; } }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Times New Roman", Times, serif;
+    font-size: 13pt;
+    line-height: 1.5;
+    color: #111;
+    margin: 0;
+    text-align: justify;
+    hyphens: auto;
+  }
+  @media screen {
+    body { max-width: 16cm; margin: 2rem auto; padding: 0 1rem; }
+  }
+  h1, h2, h3 { text-align: left; line-height: 1.3; break-after: avoid; }
+  h2 { font-size: 15pt; margin: 1.4em 0 0.5em; text-transform: uppercase; }
+  h3 { font-size: 13pt; margin: 1.1em 0 0.3em; }
+  p { margin: 0.35em 0; }
+  ul, ol { margin: 0.3em 0 0.5em; padding-left: 1.4em; }
+  li { margin: 0.15em 0; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 10.5pt; background: #f2f2f2; padding: 0 0.2em; border-radius: 2px; }
+  table { width: 100%; border-collapse: collapse; margin: 0.6em 0 0.9em; font-size: 11pt; line-height: 1.35; text-align: left; break-inside: auto; }
+  th, td { border: 1px solid #888; padding: 4px 6px; vertical-align: top; }
+  th { background: #e9e9e9; }
+  tr { break-inside: avoid; }
+  .caption { text-align: center; font-style: italic; font-size: 11pt; margin: 0.3em 0 1em; }
+  .table-caption { text-align: center; font-style: italic; font-size: 11pt; margin: 0.8em 0 0.2em; break-after: avoid; }
+  figure { margin: 0.8em 0; break-inside: avoid; text-align: center; }
+  figure img { max-width: 100%; max-height: 9.2cm; border: 1px solid #bbb; }
+  figure.pair { display: flex; justify-content: center; gap: 0.8cm; }
+  figure.pair > div { width: 5.2cm; }
+  figure.pair img { width: 100%; max-height: none; }
+  figure svg { width: 100%; height: auto; }
+  .note { border-left: 3px solid #555; padding: 0.2em 0.7em; margin: 0.6em 0; background: #f6f6f6; font-size: 12pt; }
+
+  /* Trang bìa */
+  .cover { height: 25.5cm; display: flex; flex-direction: column; justify-content: space-between; text-align: center; border: 3px double #222; padding: 1.2cm 1cm; break-after: page; }
+  .cover .top { font-weight: bold; font-size: 13pt; line-height: 1.6; }
+  .cover .kind { font-size: 15pt; font-weight: bold; letter-spacing: 0.04em; margin-top: 2.2cm; }
+  .cover .title { font-size: 21pt; font-weight: bold; margin: 0.4cm 0; line-height: 1.35; text-transform: uppercase; }
+  .cover .sub { font-size: 14pt; font-style: italic; }
+  .cover .info { text-align: left; margin: 0 auto; font-size: 13pt; line-height: 1.8; }
+  .cover .date { font-size: 13pt; }
+
+  .toc { break-after: page; }
+  .toc ol { list-style: none; padding-left: 0; }
+  .toc ol ol { padding-left: 1.2em; }
+  .toc li { margin: 0.1em 0; }
+</style>
+</head>
+<body>
+
+<!-- ================= TRANG BÌA ================= -->
+<section class="cover">
+  <div class="top">TIỂU LUẬN CUỐI KỲ<br>MÔN LẬP TRÌNH WEB</div>
+  <div>
+    <div class="kind">BÁO CÁO BỔ SUNG</div>
+    <div class="title">Hệ thống Lớp học Trực tuyến<br>(Online Classroom)</div>
+    <div class="sub">Phần mở rộng: cộng tác realtime kiểu Microsoft Teams</div>
+  </div>
+  <div class="info">
+    Tài liệu đi kèm: <i>Bao_cao_Online_Classroom.pdf</i> (báo cáo chính)<br>
+    Công nghệ: MongoDB, Express.js, React, Node.js, Socket.IO, Jitsi Meet<br>
+    Mã nguồn: github.com/thanhbinhk57-2/online-classroom
+  </div>
+  <div class="date">Tháng 12 năm 2026</div>
+</section>
+
+<!-- ================= MỤC LỤC ================= -->
+<section class="toc">
+  <h2>Mục lục</h2>
+  <ol>
+    <li>1. Giới thiệu
+      <ol><li>1.1. Mục đích của báo cáo bổ sung</li><li>1.2. Phạm vi và các giai đoạn phát triển</li><li>1.3. Đối chiếu với Microsoft Teams</li></ol>
+    </li>
+    <li>2. Kiến trúc realtime
+      <ol><li>2.1. Tổng quan kiến trúc</li><li>2.2. Room, sự kiện và phân quyền</li><li>2.3. Trạng thái hiện diện</li></ol>
+    </li>
+    <li>3. Thiết kế cơ sở dữ liệu bổ sung</li>
+    <li>4. Các chức năng giai đoạn 1</li>
+    <li>5. Các chức năng giai đoạn 2
+      <ol><li>5.1. Kênh trong lớp</li><li>5.2. Vào lớp bằng mã lớp</li><li>5.3. Tab Tệp</li><li>5.4. Chat nâng cao</li><li>5.5. Gọi video trong chat</li><li>5.6. Tìm kiếm không phân biệt dấu</li><li>5.7. Hồ sơ cá nhân và trạng thái</li><li>5.8. Thông báo đẩy trên trình duyệt</li><li>5.9. Xuất bảng điểm Excel</li><li>5.10. Giao diện trên điện thoại</li></ol>
+    </li>
+    <li>6. Tài liệu API bổ sung</li>
+    <li>7. Bảo mật và phân quyền</li>
+    <li>8. Kiểm thử</li>
+    <li>9. Hạn chế và hướng phát triển</li>
+    <li>10. Kết luận</li>
+  </ol>
+</section>
+
+<!-- ================= 1. GIỚI THIỆU ================= -->
+<h2>1. Giới thiệu</h2>
+
+<h3>1.1. Mục đích của báo cáo bổ sung</h3>
+<p>Báo cáo chính (<i>Bao_cao_Online_Classroom.pdf</i>) trình bày hệ thống lớp học trực tuyến ở mức cơ bản: xác thực và phân quyền ba vai trò (Quản trị viên, Giảng viên, Sinh viên), quản lý khóa học, tài liệu, bài tập, nộp bài, chấm điểm và theo dõi tiến độ. Sau khi hoàn thành báo cáo chính, nhóm tiếp tục mở rộng hệ thống theo hướng một nền tảng cộng tác giống <b>Microsoft Teams</b>, để giảng viên và sinh viên có thể trao đổi, họp và làm việc nhóm ngay trong lớp học.</p>
+<p>Báo cáo bổ sung này mô tả toàn bộ phần mở rộng đó: kiến trúc realtime, thay đổi cơ sở dữ liệu, các chức năng mới, API, cách bảo đảm an toàn, kết quả kiểm thử và hạn chế còn lại. Những nội dung đã có trong báo cáo chính (cài đặt, các API cơ bản, ERD ban đầu) không được nhắc lại.</p>
+
+<h3>1.2. Phạm vi và các giai đoạn phát triển</h3>
+<p>Phần mở rộng được phát triển trong hai giai đoạn, mỗi giai đoạn gộp vào nhánh chính bằng một pull request:</p>
+<ul>
+  <li><b>Giai đoạn 1</b> (pull request #1): bảng tin lớp, chat 1-1 và nhóm, thông báo realtime, nhắc hạn nộp bài, lịch tháng, họp trực tuyến bằng Jitsi Meet.</li>
+  <li><b>Giai đoạn 2</b> (pull request #2): nhiều kênh trong một lớp, vào lớp bằng mã, tab Tệp, chat nâng cao (trả lời, sửa, thu hồi, cảm xúc, nhắc tên), gọi video trong chat, tìm kiếm không phân biệt dấu, hồ sơ cá nhân và trạng thái hiện diện, thông báo đẩy trên trình duyệt, xuất bảng điểm Excel, giao diện cho điện thoại và bộ test API.</li>
+</ul>
+
+<h3>1.3. Đối chiếu với Microsoft Teams</h3>
+<p class="table-caption">Bảng 1. Các tính năng của Microsoft Teams và cách hệ thống hiện thực</p>
+<table>
+  <tr><th style="width:28%">Microsoft Teams</th><th>Online Classroom</th><th style="width:13%">Giai đoạn</th></tr>
+  <tr><td>Nhóm lớp (Class team)</td><td>Khóa học, có giảng viên phụ trách và sinh viên ghi danh</td><td>Báo cáo chính</td></tr>
+  <tr><td>Kênh (Channels)</td><td>Kênh <i>Chung</i> bắt buộc và các kênh do giảng viên tạo</td><td>2</td></tr>
+  <tr><td>Bài đăng trong kênh</td><td>Bài đăng kèm file, bình luận, cảm xúc, ghim, bài dạng thông báo</td><td>1 (theo kênh: 2)</td></tr>
+  <tr><td>@nhắc tên</td><td>Gợi ý khi gõ <code>@</code>, gửi thông báo cho người được nhắc; dùng trong bài đăng và chat nhóm</td><td>1, 2</td></tr>
+  <tr><td>Chat 1-1 và nhóm</td><td>Online, “đang nhập...”, “đã xem”, gửi ảnh và file, số tin chưa đọc</td><td>1</td></tr>
+  <tr><td>Trả lời, sửa, xóa, cảm xúc trong chat</td><td>Trả lời trích dẫn, sửa, thu hồi, 5 loại cảm xúc</td><td>2</td></tr>
+  <tr><td>Gọi video trong chat (Meet now)</td><td>Gọi video Jitsi, hộp thoại cuộc gọi đến có chuông</td><td>2</td></tr>
+  <tr><td>Cuộc họp đã lên lịch</td><td>Buổi họp của lớp, phòng Jitsi nhúng trong trang</td><td>1</td></tr>
+  <tr><td>Lịch (Calendar)</td><td>Lịch tháng gộp hạn nộp và buổi họp</td><td>1</td></tr>
+  <tr><td>Hoạt động (Activity)</td><td>Chuông thông báo, toast, nhắc hạn nộp trước 24 giờ</td><td>1</td></tr>
+  <tr><td>Tham gia nhóm bằng mã</td><td>Mã lớp 6 ký tự</td><td>2</td></tr>
+  <tr><td>Tab Tệp (Files)</td><td>Gom file tài liệu và file đính kèm bài đăng của mọi kênh</td><td>2</td></tr>
+  <tr><td>Ô tìm kiếm</td><td>Tìm lớp, bài đăng, tin nhắn, tệp, mọi người; không phân biệt dấu</td><td>2</td></tr>
+  <tr><td>Trạng thái hiện diện, lời nhắn trạng thái</td><td>Có mặt, Bận, Không làm phiền, Vắng mặt, Ngoại tuyến</td><td>2</td></tr>
+  <tr><td>Thông báo trên máy tính</td><td>Thông báo đẩy của trình duyệt (Notification API)</td><td>2</td></tr>
+  <tr><td>Xuất điểm (Teams Assignments)</td><td>Xuất bảng điểm cả lớp ra file Excel</td><td>2</td></tr>
+</table>
+
+<!-- ================= 2. KIẾN TRÚC ================= -->
+<h2>2. Kiến trúc realtime</h2>
+
+<h3>2.1. Tổng quan kiến trúc</h3>
+<p>Hệ thống giữ nguyên kiến trúc ba tầng của báo cáo chính và bổ sung một kênh kết nối hai chiều bằng <b>Socket.IO</b>. Nguyên tắc chung: mọi thao tác ghi dữ liệu vẫn đi qua REST API để dùng lại middleware xác thực, phân quyền và kiểm tra dữ liệu. Sau khi ghi vào MongoDB thành công, server mới đẩy sự kiện qua Socket.IO tới những người liên quan. Kênh Socket.IO chủ yếu dùng để <i>nhận</i> cập nhật; client chỉ gửi lên một số sự kiện nhẹ như vào / rời lớp và “đang nhập...”.</p>
+
+<figure>
+<svg viewBox="0 0 660 330" xmlns="http://www.w3.org/2000/svg" font-family="Times New Roman, serif" font-size="12">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#222"/></marker>
+  </defs>
+  <!-- Trình duyệt -->
+  <rect x="10" y="10" width="200" height="310" rx="6" fill="#f4f6fb" stroke="#333"/>
+  <text x="110" y="32" text-anchor="middle" font-weight="bold" font-size="13">Trình duyệt</text>
+  <text x="110" y="48" text-anchor="middle" font-style="italic">React 18 + Redux Toolkit</text>
+  <rect x="25" y="62" width="170" height="36" fill="#fff" stroke="#666"/><text x="110" y="85" text-anchor="middle">Trang và component</text>
+  <rect x="25" y="108" width="170" height="36" fill="#fff" stroke="#666"/><text x="110" y="131" text-anchor="middle">Axios (REST, kèm JWT)</text>
+  <rect x="25" y="154" width="170" height="44" fill="#fff" stroke="#666"/><text x="110" y="173" text-anchor="middle">SocketProvider</text><text x="110" y="189" text-anchor="middle">RealtimeBridge</text>
+  <rect x="25" y="208" width="170" height="36" fill="#fff" stroke="#666"/><text x="110" y="231" text-anchor="middle">JitsiFrame (iframe)</text>
+  <rect x="25" y="254" width="170" height="52" fill="#fff" stroke="#666"/><text x="110" y="276" text-anchor="middle">Toast, chuông thông báo,</text><text x="110" y="292" text-anchor="middle">Notification API</text>
+
+  <!-- Server -->
+  <rect x="265" y="10" width="210" height="250" rx="6" fill="#f4f6fb" stroke="#333"/>
+  <text x="370" y="32" text-anchor="middle" font-weight="bold" font-size="13">Server Node.js</text>
+  <text x="370" y="48" text-anchor="middle" font-style="italic">Express + Socket.IO</text>
+  <rect x="280" y="62" width="180" height="46" fill="#fff" stroke="#666"/><text x="370" y="81" text-anchor="middle">Middleware: protect,</text><text x="370" y="97" text-anchor="middle">authorize, upload</text>
+  <rect x="280" y="116" width="180" height="36" fill="#fff" stroke="#666"/><text x="370" y="139" text-anchor="middle">Routes → Controllers</text>
+  <rect x="280" y="160" width="180" height="44" fill="#fff" stroke="#666"/><text x="370" y="179" text-anchor="middle">realtime/io.js: room</text><text x="370" y="195" text-anchor="middle">user:&lt;id&gt;, course:&lt;id&gt;</text>
+  <rect x="280" y="212" width="180" height="36" fill="#fff" stroke="#666"/><text x="370" y="235" text-anchor="middle">services: notify, nhắc hạn</text>
+
+  <!-- MongoDB, Jitsi, uploads -->
+  <rect x="530" y="40" width="120" height="60" rx="6" fill="#eef7ee" stroke="#333"/><text x="590" y="66" text-anchor="middle" font-weight="bold">MongoDB</text><text x="590" y="84" text-anchor="middle">(Mongoose)</text>
+  <rect x="530" y="130" width="120" height="50" rx="6" fill="#eef7ee" stroke="#333"/><text x="590" y="152" text-anchor="middle" font-weight="bold">server/uploads</text><text x="590" y="170" text-anchor="middle">file tải lên</text>
+  <rect x="530" y="250" width="120" height="56" rx="6" fill="#fdf3e7" stroke="#333"/><text x="590" y="274" text-anchor="middle" font-weight="bold">Jitsi Meet</text><text x="590" y="292" text-anchor="middle">meet.jit.si</text>
+
+  <!-- Mũi tên -->
+  <line x1="195" y1="126" x2="278" y2="126" stroke="#222" marker-start="url(#arr)" marker-end="url(#arr)"/>
+  <text x="236" y="118" text-anchor="middle" font-size="11">REST</text>
+  <line x1="195" y1="180" x2="278" y2="180" stroke="#222" stroke-dasharray="5 3" marker-start="url(#arr)" marker-end="url(#arr)"/>
+  <text x="236" y="172" text-anchor="middle" font-size="11">WebSocket</text>
+  <line x1="460" y1="134" x2="528" y2="74" stroke="#222" marker-end="url(#arr)"/>
+  <line x1="460" y1="140" x2="528" y2="155" stroke="#222" marker-end="url(#arr)"/>
+  <line x1="195" y1="226" x2="528" y2="278" stroke="#222" stroke-dasharray="2 3" marker-end="url(#arr)"/>
+  <text x="330" y="298" text-anchor="middle" font-size="11">IFrame API (video đi thẳng tới Jitsi)</text>
+</svg>
+<p class="caption">Hình 1. Kiến trúc tổng quan: REST để ghi dữ liệu, WebSocket để nhận cập nhật realtime</p>
+</figure>
+
+<h3>2.2. Room, sự kiện và phân quyền</h3>
+<p>Khi kết nối, client gửi JWT trong bước bắt tay (handshake). Server xác thực token giống middleware <code>protect</code>: token sai, hết hạn hoặc tài khoản bị khóa đều bị từ chối. Mỗi kết nối được đưa vào hai loại room:</p>
+<ul>
+  <li><code>user:&lt;id&gt;</code>: room riêng của từng người, dùng cho tin nhắn, thông báo và cuộc gọi đến. Một người mở nhiều tab thì mọi tab đều nhận.</li>
+  <li><code>course:&lt;id&gt;</code>: room của một lớp. Client chỉ xin vào khi đang mở trang lớp đó, và server kiểm tra quyền xem lớp (<code>assertCanView</code>) trước khi cho vào. Các sự kiện bài đăng, kênh và buổi họp được phát trong room này.</li>
+</ul>
+<p>Vì người gửi vừa nhận phản hồi HTTP vừa nhận sự kiện socket của chính thao tác đó, client luôn cập nhật theo kiểu <i>upsert</i>: tìm phần tử theo <code>_id</code>, có rồi thì thay, chưa có thì thêm. Nhờ vậy không bị hiện trùng tin nhắn hay bài đăng.</p>
+<p class="table-caption">Bảng 2. Các sự kiện Socket.IO</p>
+<table>
+  <tr><th style="width:34%">Sự kiện</th><th>Ý nghĩa</th></tr>
+  <tr><td><code>presence:list</code>, <code>presence:statuses</code>, <code>presence:update</code></td><td>Danh sách người đang online, trạng thái tự chọn của họ và các thay đổi</td></tr>
+  <tr><td><code>user:updated</code></td><td>Ai đó đổi tên, ảnh đại diện hoặc lời nhắn trạng thái</td></tr>
+  <tr><td><code>channel:created / updated / deleted</code></td><td>Kênh của lớp thay đổi</td></tr>
+  <tr><td><code>post:created / updated / deleted</code></td><td>Bài đăng mới, sửa, xóa, bình luận, cảm xúc, ghim</td></tr>
+  <tr><td><code>meeting:created / deleted</code></td><td>Buổi họp của lớp thay đổi</td></tr>
+  <tr><td><code>chat:conversation</code></td><td>Có người tạo cuộc trò chuyện có mình</td></tr>
+  <tr><td><code>chat:message</code>, <code>chat:message:updated</code></td><td>Tin nhắn mới; tin bị sửa, thu hồi hoặc được thả cảm xúc</td></tr>
+  <tr><td><code>chat:read</code>, <code>chat:typing</code></td><td>Đã xem, đang nhập</td></tr>
+  <tr><td><code>chat:call</code></td><td>Cuộc gọi video đến</td></tr>
+  <tr><td><code>notification:new</code></td><td>Thông báo mới (đã được lưu vào CSDL trước khi đẩy)</td></tr>
+</table>
+
+<h3>2.3. Trạng thái hiện diện</h3>
+<p>Server giữ trong bộ nhớ số kết nối đang mở của mỗi người dùng. Người dùng chỉ chuyển sang “online” khi kết nối đầu tiên được mở, và chuyển sang “offline” khi kết nối cuối cùng đóng. Vì vậy, đóng một trong nhiều tab không làm người khác thấy mình offline. Trạng thái tự chọn (Có mặt, Bận, Không làm phiền, Vắng mặt) được lưu trong CSDL. Server chỉ phát trạng thái này cho người khác khi người dùng đang online; khi offline, mọi người luôn thấy “Ngoại tuyến”.</p>
+
+<!-- ================= 3. CSDL ================= -->
+<h2>3. Thiết kế cơ sở dữ liệu bổ sung</h2>
+<p>Phần mở rộng thêm sáu collection và bổ sung trường cho hai collection cũ. Dữ liệu tạo trước khi nâng cấp vẫn dùng được: kênh <i>Chung</i> được tạo tự động khi bảng tin của lớp được mở lần đầu (bài đăng cũ chuyển vào kênh này), mã lớp được sinh khi giảng viên mở lớp lần đầu.</p>
+<p class="table-caption">Bảng 3. Collection mới và trường bổ sung</p>
+<table>
+  <tr><th style="width:17%">Collection</th><th>Trường chính</th><th style="width:27%">Ghi chú</th></tr>
+  <tr><td>User <i>(bổ sung)</i></td><td>avatar, status ∈ {available, busy, dnd, away}, statusMessage</td><td>Ảnh đại diện lưu tên file <code>avatar-*</code></td></tr>
+  <tr><td>Course <i>(bổ sung)</i></td><td>code</td><td>Mã lớp, unique, chỉ giảng viên và admin thấy</td></tr>
+  <tr><td>Channel</td><td>course → Course, name, description, isGeneral, createdBy → User</td><td>Mỗi lớp đúng một kênh <i>Chung</i></td></tr>
+  <tr><td>Post</td><td>course, channel → Channel, author, content, isAnnouncement, pinned, mentions[], file, reactions[] {user, type}, comments[] {author, content}</td><td>Bình luận và cảm xúc nhúng trong bài vì luôn đọc cùng bài</td></tr>
+  <tr><td>Conversation</td><td>type ∈ {direct, group}, name, directKey, members[] {user, lastReadAt}, lastMessage, callRoom, callStartedAt</td><td><code>directKey</code> unique bảo đảm mỗi cặp chỉ có một chat 1-1; <code>callRoom</code> ẩn mặc định</td></tr>
+  <tr><td>Message</td><td>conversation, sender, kind ∈ {text, call}, text, file, replyTo → Message, mentions[], reactions[], editedAt, deletedAt</td><td>Thu hồi = xóa nội dung, giữ lại vị trí trong luồng</td></tr>
+  <tr><td>Notification</td><td>user, type, actor, title, body, link, read, dedupeKey</td><td><code>dedupeKey</code> unique chống gửi nhắc hạn trùng</td></tr>
+  <tr><td>Meeting</td><td>course, title, description, startAt, durationMin, createdBy, roomName</td><td>Tên phòng Jitsi ngẫu nhiên, ẩn mặc định</td></tr>
+</table>
+<p>Số tin chưa đọc không lưu thành một bộ đếm riêng mà được tính từ <code>members[].lastReadAt</code>: số tin của người khác gửi sau thời điểm mình đọc lần cuối. Cách này không bao giờ lệch dữ liệu, kể cả khi một người đọc trên nhiều thiết bị. Chỉ mục <code>{conversation, createdAt}</code> trên Message giúp phép đếm và phân trang tin nhắn chạy nhanh.</p>
+
+<!-- ================= 4. GIAI ĐOẠN 1 ================= -->
+<h2>4. Các chức năng giai đoạn 1</h2>
+<ul>
+  <li><b>Bảng tin lớp:</b> đăng bài kèm file, <code>@nhắc tên</code> thành viên lớp, bình luận, thả cảm xúc. Giảng viên đăng bài dạng <i>thông báo</i> và ghim bài lên đầu. Bài mới, sửa, xóa hiện ngay trên máy mọi người mà không cần tải lại trang.</li>
+  <li><b>Chat:</b> chat 1-1 và nhóm với người học hoặc dạy chung lớp (và quản trị viên). Có trạng thái online, “đang nhập...”, “đã xem”, gửi ảnh và file, số tin chưa đọc trên thanh điều hướng, tải tin cũ theo trang.</li>
+  <li><b>Thông báo:</b> chuông thông báo và toast khi có bài tập mới, được chấm điểm, bị nhắc tên, có bình luận, giảng viên đăng bài hoặc có buổi họp mới. Một job chạy 15 phút một lần nhắc sinh viên chưa nộp bài trước hạn 24 giờ, không gửi trùng.</li>
+  <li><b>Lịch:</b> lịch tháng gộp hạn nộp và buổi họp của mọi lớp mình tham gia, đánh dấu bài đã nộp và bài quá hạn.</li>
+  <li><b>Họp trực tuyến:</b> giảng viên lên lịch buổi họp; thành viên lớp vào phòng Jitsi Meet nhúng trong trang từ 15 phút trước giờ bắt đầu tới khi kết thúc. Tên phòng ngẫu nhiên và chỉ được API trả về cho người có quyền.</li>
+</ul>
+
+<!-- ================= 5. GIAI ĐOẠN 2 ================= -->
+<h2>5. Các chức năng giai đoạn 2</h2>
+<p>Các hình trong phần này được chụp tự động từ ứng dụng đang chạy, với dữ liệu demo tạo bằng script <code>seed.js</code>.</p>
+
+<h3>5.1. Kênh trong lớp</h3>
+<p>Mỗi lớp có kênh <i>Chung</i> (không xóa được, chỉ đổi được mô tả) và các kênh do giảng viên tạo, ví dụ “Đồ án nhóm”, “Hỏi đáp bài tập”. Tên kênh không được trùng trong một lớp, không phân biệt hoa thường. Bảng tin hiển thị theo kênh đang chọn; mỗi kênh có số bài đăng. Xóa một kênh thì xóa luôn bài đăng và file đính kèm trong kênh đó.</p>
+<figure>
+  <img src="img/01-kenh-lop.jpg" alt="Trang lớp học với danh sách kênh và mã lớp">
+  <p class="caption">Hình 2. Trang lớp của giảng viên: mã lớp, cột danh sách kênh và bảng tin của kênh Chung</p>
+</figure>
+
+<h3>5.2. Vào lớp bằng mã lớp</h3>
+<p>Mỗi lớp có một mã 6 ký tự, sinh ngẫu nhiên từ bảng chữ đã bỏ các ký tự dễ nhầm (O và 0, I và 1, L). Giảng viên thấy mã ở đầu trang lớp (Hình 2), có thể sao chép hoặc tạo mã mới; mã cũ hết hiệu lực ngay. Sinh viên nhập mã ở trang <i>Đang học</i> để vào lớp, kể cả lớp không mở ghi danh công khai. Mã không phân biệt hoa thường và khoảng trắng. Khi có sinh viên vào lớp, giảng viên nhận một thông báo.</p>
+<figure>
+  <img src="img/03-vao-lop-bang-ma.jpg" alt="Form tham gia lớp bằng mã">
+  <p class="caption">Hình 3. Sinh viên tham gia lớp bằng mã ở trang Đang học</p>
+</figure>
+
+<h3>5.3. Tab Tệp</h3>
+<p>Tab Tệp gom vào một bảng mọi file của lớp: tài liệu do giảng viên đăng và file đính kèm bài đăng ở mọi kênh. Người dùng lọc theo nguồn, tìm theo tên file hoặc người tải lên, sắp xếp, tải file, hoặc bấm vào vị trí để mở kênh chứa bài đăng. Mọi lượt tải đều đi qua API để kiểm tra quyền.</p>
+<figure>
+  <img src="img/02-tab-tep.jpg" alt="Tab Tệp của lớp">
+  <p class="caption">Hình 4. Tab Tệp gom file của cả lớp</p>
+</figure>
+
+<h3>5.4. Chat nâng cao</h3>
+<p>Khi rê chuột (hoặc chạm) vào một tin nhắn, thanh thao tác hiện ra với các nút:</p>
+<ul>
+  <li><b>Thả cảm xúc</b> (👍 ❤️ 😂 😮 😢): mỗi người một cảm xúc cho mỗi tin; bấm lại cùng loại để bỏ. Rê chuột lên cảm xúc để xem ai đã thả.</li>
+  <li><b>Trả lời:</b> tin trả lời kèm trích dẫn tin gốc. Bấm vào trích dẫn thì khung chat cuộn tới tin gốc và làm nó nhấp nháy.</li>
+  <li><b>Sửa</b> (chỉ tin của mình): tin được đánh dấu “đã sửa”. Phím ↑ khi ô nhập trống sẽ sửa tin cuối của mình, Esc để hủy.</li>
+  <li><b>Thu hồi</b> (chỉ tin của mình, có bước xác nhận): server xóa nội dung, file đính kèm và cảm xúc, nhưng giữ lại vị trí với dòng “Tin nhắn đã được thu hồi”. Các trích dẫn tới tin đó cũng đổi theo.</li>
+</ul>
+<p>Trong chat nhóm, gõ <code>@</code> để nhắc tên thành viên; người được nhắc nhận thông báo. Server chỉ chấp nhận nhắc tên thành viên của cuộc trò chuyện. Mọi thay đổi đều đẩy realtime qua sự kiện <code>chat:message:updated</code>. Nếu tin bị sửa hoặc thu hồi là tin cuối cùng, dòng xem trước ở danh sách cuộc trò chuyện cũng cập nhật theo.</p>
+<figure>
+  <img src="img/04-chat-nhom.jpg" alt="Chat nhóm với trả lời, nhắc tên, cảm xúc">
+  <p class="caption">Hình 5. Chat nhóm: thanh thao tác trên tin của Lê Thu Hà, tin trả lời có trích dẫn và @nhắc tên, cảm xúc, “đã xem”, “đã sửa”</p>
+</figure>
+
+<h3>5.5. Gọi video trong chat</h3>
+<p>Nút <i>Gọi video</i> có trong mọi cuộc trò chuyện 1-1 và nhóm. Mỗi cuộc trò chuyện dùng một phòng Jitsi cố định có tên ngẫu nhiên 24 ký tự hex, chỉ thành viên mới lấy được. Hình 6 mô tả luồng một cuộc gọi.</p>
+<figure>
+<svg viewBox="0 0 660 400" xmlns="http://www.w3.org/2000/svg" font-family="Times New Roman, serif" font-size="12">
+  <defs>
+    <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#222"/></marker>
+  </defs>
+  <!-- Đầu lifeline -->
+  <g font-weight="bold" text-anchor="middle">
+    <rect x="30" y="8" width="110" height="30" fill="#f4f6fb" stroke="#333"/><text x="85" y="28">Người gọi (A)</text>
+    <rect x="215" y="8" width="110" height="30" fill="#f4f6fb" stroke="#333"/><text x="270" y="28">Server</text>
+    <rect x="370" y="8" width="110" height="30" fill="#eef7ee" stroke="#333"/><text x="425" y="28">MongoDB</text>
+    <rect x="530" y="8" width="110" height="30" fill="#f4f6fb" stroke="#333"/><text x="585" y="28">Người nhận (B)</text>
+  </g>
+  <g stroke="#888" stroke-dasharray="4 3">
+    <line x1="85" y1="38" x2="85" y2="392"/><line x1="270" y1="38" x2="270" y2="392"/>
+    <line x1="425" y1="38" x2="425" y2="392"/><line x1="585" y1="38" x2="585" y2="392"/>
+  </g>
+  <g stroke="#222">
+    <!-- 1 -->
+    <line x1="85" y1="62" x2="268" y2="62" marker-end="url(#a2)"/>
+    <!-- 2 -->
+    <line x1="270" y1="108" x2="423" y2="108" marker-end="url(#a2)"/>
+    <!-- 3 -->
+    <line x1="270" y1="146" x2="583" y2="146" stroke-dasharray="5 3" marker-end="url(#a2)"/>
+    <!-- 4 -->
+    <line x1="270" y1="180" x2="583" y2="180" stroke-dasharray="5 3" marker-end="url(#a2)"/>
+    <!-- 5 -->
+    <line x1="268" y1="214" x2="87" y2="214" marker-end="url(#a2)"/>
+    <!-- 8 -->
+    <line x1="585" y1="292" x2="272" y2="292" marker-end="url(#a2)"/>
+    <!-- 9 -->
+    <line x1="272" y1="322" x2="583" y2="322" marker-end="url(#a2)"/>
+  </g>
+  <text x="176" y="56" text-anchor="middle">1. POST /chat/conversations/:id/call</text>
+  <text x="346" y="84" text-anchor="middle">2. Tạo phòng (nếu chưa có),</text>
+  <text x="346" y="96" text-anchor="middle" font-size="11">lưu callStartedAt, tin “đã bắt đầu cuộc gọi”</text>
+  <text x="428" y="140" text-anchor="middle">3. socket chat:message (tin cuộc gọi, nút Tham gia)</text>
+  <text x="428" y="174" text-anchor="middle">4. socket chat:call (người gọi, tên cuộc trò chuyện)</text>
+  <text x="176" y="208" text-anchor="middle">5. 201 { domain, roomName }</text>
+  <rect x="20" y="228" width="130" height="44" fill="#fff" stroke="#333"/>
+  <text x="85" y="246" text-anchor="middle">6. Mở /calls/:id,</text><text x="85" y="262" text-anchor="middle">nhúng Jitsi</text>
+  <rect x="510" y="200" width="145" height="60" fill="#fff" stroke="#333"/>
+  <text x="582" y="218" text-anchor="middle">7. Hộp thoại cuộc gọi đến,</text><text x="582" y="234" text-anchor="middle">chuông 30 giây, thông</text><text x="582" y="250" text-anchor="middle">báo đẩy nếu ở tab khác</text>
+  <text x="428" y="286" text-anchor="middle">8. Bấm Trả lời: GET /chat/conversations/:id/call</text>
+  <text x="428" y="316" text-anchor="middle">9. { domain, roomName }</text>
+  <rect x="20" y="344" width="635" height="40" fill="#fdf3e7" stroke="#333"/>
+  <text x="337" y="368" text-anchor="middle">10. A và B cùng vào một phòng Jitsi; hình và tiếng đi thẳng giữa trình duyệt và máy chủ Jitsi</text>
+</svg>
+<p class="caption">Hình 6. Luồng một cuộc gọi video trong chat</p>
+</figure>
+<p>Nếu một thành viên khác bấm gọi trong vòng 2 phút sau cuộc gọi trước, server coi đó là tham gia cùng cuộc gọi: dùng chung phòng, không tạo thêm tin và không đổ chuông lại. Hộp thoại cuộc gọi đến (Hình 7) tự đóng sau 30 giây. Chuông được tạo bằng Web Audio API nên không cần file âm thanh. Khi người nhận đặt trạng thái <i>Không làm phiền</i>, hộp thoại và chuông không xuất hiện; tin “đã bắt đầu cuộc gọi” vẫn có trong khung chat để người đó tham gia sau.</p>
+<figure>
+  <img src="img/05-cuoc-goi-den.jpg" alt="Hộp thoại cuộc gọi đến">
+  <p class="caption">Hình 7. Giảng viên đang ở trang lớp thì nhận cuộc gọi video của sinh viên</p>
+</figure>
+
+<h3>5.6. Tìm kiếm không phân biệt dấu</h3>
+<p>Ô tìm kiếm trên thanh điều hướng tìm đồng thời năm loại kết quả: lớp học, bài đăng (kể cả bình luận), tin nhắn, tệp và mọi người. Kết quả được nhóm theo loại và có tab lọc; từ khớp được tô màu. Từ kết quả <i>Mọi người</i> có thể nhắn tin ngay.</p>
+<p>Người Việt thường gõ không dấu khi tìm kiếm, nên server chuyển từ khóa thành một biểu thức chính quy trong đó mỗi nguyên âm được thay bằng lớp ký tự chứa mọi biến thể có dấu. Ví dụ <code>a</code> khớp với <code>[aàáảãạăằắẳẵặâầấẩẫậ]</code> và <code>d</code> khớp với <code>[dđ]</code>, nên “lap trinh” tìm ra “Lập trình”. Nếu người dùng gõ có dấu thì chỉ khớp đúng dấu đó. Từ khóa được thoát ký tự đặc biệt trước khi ghép, và phải dài từ 2 đến 100 ký tự. Phạm vi tìm luôn giới hạn trong dữ liệu người dùng được xem:</p>
+<ul>
+  <li>lớp học: lớp của mình và lớp đang mở ghi danh;</li>
+  <li>bài đăng: chỉ trong lớp mình là thành viên;</li>
+  <li>tin nhắn: chỉ trong cuộc trò chuyện mình tham gia, bỏ qua tin đã thu hồi;</li>
+  <li>tệp: tài liệu và file đính kèm trong lớp của mình, file gửi trong cuộc trò chuyện của mình;</li>
+  <li>mọi người: chỉ trong danh bạ (người học hoặc dạy chung lớp).</li>
+</ul>
+<figure>
+  <img src="img/06-tim-kiem.jpg" alt="Trang kết quả tìm kiếm">
+  <p class="caption">Hình 8. Gõ “lap trinh” (không dấu) vẫn tìm ra lớp và bài đăng có chữ “Lập trình”</p>
+</figure>
+
+<h3>5.7. Hồ sơ cá nhân và trạng thái</h3>
+<p>Trang Hồ sơ cho phép đổi ảnh đại diện (PNG, JPG, WEBP, GIF, tối đa 2 MB), đổi họ tên, đặt lời nhắn trạng thái (tối đa 100 ký tự) và đổi mật khẩu. Đổi mật khẩu phải nhập đúng mật khẩu hiện tại, mật khẩu mới phải khác mật khẩu cũ; server trả về token mới để phiên đang dùng không bị đăng xuất.</p>
+<p>Trạng thái hiện bằng chấm màu ở góc ảnh đại diện trên mọi màn hình: xanh lá là Có mặt, đỏ là Bận, đỏ có gạch là Không làm phiền, vàng là Vắng mặt, xám là Ngoại tuyến. Người dùng đổi nhanh trạng thái trong menu tài khoản (Hình 10). Khi đổi tên, ảnh hoặc lời nhắn, sự kiện <code>user:updated</code> giúp các tab khác của chính mình và danh sách chat của người khác cập nhật ngay.</p>
+<figure>
+  <img src="img/07-ho-so.jpg" alt="Trang hồ sơ cá nhân">
+  <p class="caption">Hình 9. Trang Hồ sơ cá nhân</p>
+</figure>
+<figure>
+  <img src="img/08-menu-trang-thai.jpg" alt="Menu tài khoản với các trạng thái">
+  <p class="caption">Hình 10. Menu tài khoản: giảng viên đang ở trạng thái Bận, kèm lời nhắn trạng thái</p>
+</figure>
+
+<h3>5.8. Thông báo đẩy trên trình duyệt</h3>
+<p>Người dùng bật thông báo đẩy trong trang Hồ sơ; trình duyệt hỏi quyền một lần. Khi đã bật, tin nhắn mới, thông báo (nhắc tên, bài tập, điểm...) và cuộc gọi đến hiện thành thông báo của hệ điều hành nếu người dùng đang ở tab hoặc ứng dụng khác. Bấm vào thông báo sẽ mở lại đúng trang liên quan. Khi đang xem trang thì chỉ hiện toast trong trang, tránh báo trùng. Ngoài ra, tổng số thông báo và tin nhắn chưa đọc hiện trên tiêu đề tab, ví dụ “(3) Online Classroom”, giống Teams.</p>
+<p>Trạng thái <i>Không làm phiền</i> tắt mọi toast, thông báo đẩy và chuông cuộc gọi. Thông báo vẫn được lưu và vẫn xem được trong chuông thông báo.</p>
+
+<h3>5.9. Xuất bảng điểm Excel</h3>
+<p>Ở tab Sinh viên, giảng viên tải bảng điểm cả lớp dưới dạng file <code>.xlsx</code> (tạo bằng thư viện ExcelJS). Mỗi sinh viên một dòng, mỗi bài tập một cột điểm, cuối bảng là điểm trung bình quy về thang 10 và phần trăm tiến độ. Tên file được bỏ dấu để tải về ổn định trên mọi hệ điều hành. Chỉ giảng viên phụ trách và quản trị viên được xuất.</p>
+
+<h3>5.10. Giao diện trên điện thoại</h3>
+<p>Trên màn hình hẹp, thanh điều hướng thu gọn thành nút ☰, ô tìm kiếm chuyển thành biểu tượng kính lúp. Danh sách cuộc trò chuyện và khung chat tách thành hai màn hình, có nút quay lại. Hàng tab của lớp và danh sách kênh cuộn ngang bằng cách vuốt.</p>
+<figure class="pair">
+  <div><img src="img/09-dien-thoai-chat.jpg" alt="Chat trên điện thoại"><p class="caption">Hình 11. Chat nhóm trên điện thoại</p></div>
+  <div><img src="img/10-dien-thoai-menu.jpg" alt="Menu trên điện thoại"><p class="caption">Hình 12. Menu thu gọn và trang lớp trên điện thoại</p></div>
+</figure>
+
+<!-- ================= 6. API ================= -->
+<h2>6. Tài liệu API bổ sung</h2>
+<p>Các API dưới đây bổ sung cho bảng API trong báo cáo chính. Tất cả (trừ ảnh đại diện) yêu cầu header <code>Authorization: Bearer &lt;token&gt;</code>; lỗi trả về <code>{ "message": "..." }</code>.</p>
+<p class="table-caption">Bảng 4. API của giai đoạn 2</p>
+<table>
+  <tr><th style="width:12%">Method</th><th style="width:40%">Endpoint</th><th>Mô tả</th><th style="width:17%">Quyền</th></tr>
+  <tr><td>GET / POST</td><td><code>/api/courses/:courseId/channels</code></td><td>Danh sách kênh / tạo kênh</td><td>Thành viên lớp / Chủ khóa, Admin</td></tr>
+  <tr><td>PUT / DELETE</td><td><code>/api/channels/:id</code></td><td>Sửa / xóa kênh</td><td>Chủ khóa, Admin</td></tr>
+  <tr><td>GET</td><td><code>/api/courses/:courseId/posts?channel=&amp;before=</code></td><td>Bài đăng của một kênh, phân trang</td><td>Thành viên lớp</td></tr>
+  <tr><td>POST</td><td><code>/api/courses/join</code></td><td>Vào lớp bằng mã <code>{ code }</code></td><td>Student</td></tr>
+  <tr><td>POST</td><td><code>/api/courses/:id/code</code></td><td>Tạo mã lớp mới</td><td>Chủ khóa, Admin</td></tr>
+  <tr><td>GET</td><td><code>/api/courses/:id/files</code></td><td>Tab Tệp</td><td>Thành viên lớp</td></tr>
+  <tr><td>GET</td><td><code>/api/courses/:id/grades/export</code></td><td>Bảng điểm Excel</td><td>Chủ khóa, Admin</td></tr>
+  <tr><td>POST</td><td><code>/api/chat/conversations/:id/messages</code></td><td>Gửi tin (multipart: <code>text</code>, <code>file</code>, <code>replyTo</code>, <code>mentions</code>)</td><td>Thành viên</td></tr>
+  <tr><td>PUT / DELETE</td><td><code>/api/chat/messages/:id</code></td><td>Sửa / thu hồi tin</td><td>Người gửi</td></tr>
+  <tr><td>POST</td><td><code>/api/chat/messages/:id/reactions</code></td><td>Thả / đổi / bỏ cảm xúc <code>{ type }</code></td><td>Thành viên</td></tr>
+  <tr><td>GET / POST</td><td><code>/api/chat/conversations/:id/call</code></td><td>Lấy phòng / bắt đầu cuộc gọi</td><td>Thành viên</td></tr>
+  <tr><td>GET</td><td><code>/api/search?q=</code></td><td>Tìm kiếm toàn cục</td><td>Đăng nhập</td></tr>
+  <tr><td>PUT</td><td><code>/api/auth/me</code></td><td>Sửa họ tên, lời nhắn trạng thái</td><td>Đăng nhập</td></tr>
+  <tr><td>PUT</td><td><code>/api/auth/me/status</code></td><td>Đặt trạng thái</td><td>Đăng nhập</td></tr>
+  <tr><td>PUT</td><td><code>/api/auth/me/password</code></td><td>Đổi mật khẩu, trả token mới</td><td>Đăng nhập</td></tr>
+  <tr><td>POST / DELETE</td><td><code>/api/auth/me/avatar</code></td><td>Tải lên / xóa ảnh đại diện</td><td>Đăng nhập</td></tr>
+  <tr><td>GET</td><td><code>/api/avatars/:file</code></td><td>Xem ảnh đại diện</td><td>Public</td></tr>
+</table>
+
+<!-- ================= 7. BẢO MẬT ================= -->
+<h2>7. Bảo mật và phân quyền</h2>
+<ul>
+  <li><b>Một nguồn phân quyền:</b> mọi thao tác ghi đi qua REST API với cùng middleware <code>protect</code> và <code>authorize</code> như báo cáo chính. Kết nối Socket.IO cũng phải có JWT hợp lệ, và việc vào room của lớp được kiểm tra quyền.</li>
+  <li><b>Phạm vi liên hệ:</b> chỉ nhắn tin được với người học hoặc dạy chung lớp (và quản trị viên). Danh sách người được nhắc tên bị lọc theo thành viên lớp hoặc cuộc trò chuyện.</li>
+  <li><b>Sở hữu tin nhắn:</b> chỉ người gửi được sửa hoặc thu hồi. Khi thu hồi, file trên ổ đĩa bị xóa thật.</li>
+  <li><b>File:</b> file tải lên không được phục vụ tĩnh; mọi lượt tải đi qua API kiểm tra quyền. Ngoại lệ duy nhất là ảnh đại diện. Route <code>/api/avatars/:file</code> chỉ trả về file có tên dạng <code>avatar-*.png|jpg|webp|gif</code>, nên không thể dùng route này để đọc file đính kèm khác hay đi ra ngoài thư mục (path traversal).</li>
+  <li><b>Phòng họp và cuộc gọi:</b> tên phòng Jitsi ngẫu nhiên, không trả về trong danh sách (<code>select: false</code>), chỉ cấp cho thành viên.</li>
+  <li><b>Tìm kiếm:</b> từ khóa được thoát ký tự đặc biệt trước khi ghép thành biểu thức chính quy (tránh chèn biểu thức), giới hạn độ dài, và luôn lọc theo phạm vi người dùng được xem.</li>
+  <li><b>Mã lớp:</b> chỉ giảng viên phụ trách và quản trị viên thấy; tạo mã mới thì mã cũ hết hiệu lực.</li>
+</ul>
+
+<!-- ================= 8. KIỂM THỬ ================= -->
+<h2>8. Kiểm thử</h2>
+<p>Bộ test API viết bằng <code>node:test</code> và Supertest (<code>server/test/api.test.js</code>), chạy bằng <code>npm test</code> trên một CSDL riêng (<code>online-classroom-test</code>) để không ảnh hưởng dữ liệu demo. Kết quả: <b>19/19 test đạt</b>.</p>
+<p class="table-caption">Bảng 5. Các nhóm test API</p>
+<table>
+  <tr><th style="width:24%">Nhóm</th><th>Trường hợp kiểm tra</th></tr>
+  <tr><td>Mã lớp</td><td>Giảng viên thấy mã, sinh viên không thấy; vào lớp đã đóng ghi danh bằng mã (không phân biệt hoa thường); mã sai bị từ chối; đổi mã thì mã cũ hết hiệu lực; sinh viên không đổi được mã</td></tr>
+  <tr><td>Kênh</td><td>Lớp luôn có kênh Chung; trùng tên kênh bị từ chối; sinh viên không tạo được kênh; bài đăng thuộc đúng kênh; không xóa được kênh Chung; xóa kênh thường thì xóa luôn bài đăng</td></tr>
+  <tr><td>Chat nâng cao, gọi video</td><td>Trả lời, nhắc tên, cảm xúc; chỉ người gửi sửa / thu hồi được; bắt đầu cuộc gọi có phòng Jitsi, gọi lại ngay thì không đổ chuông lần nữa</td></tr>
+  <tr><td>Tìm kiếm</td><td>Gõ không dấu vẫn ra nội dung có dấu; tin đã thu hồi không xuất hiện; người ngoài không thấy tin nhắn; từ khóa quá ngắn bị từ chối</td></tr>
+  <tr><td>Hồ sơ cá nhân</td><td>Đổi trạng thái và lời nhắn; đổi mật khẩu cần đúng mật khẩu cũ; tải lên, xem công khai và xóa ảnh đại diện</td></tr>
+  <tr><td>Tệp và bảng điểm</td><td>Tab Tệp gom file đính kèm bài đăng; xuất bảng điểm Excel (chỉ giảng viên)</td></tr>
+</table>
+<p>Ngoài test API, phần realtime được kiểm tra bằng một script giả lập hai người dùng kết nối Socket.IO cùng lúc. Script xác nhận các sự kiện trả lời, sửa, thả cảm xúc, thu hồi, cuộc gọi đến, đổi trạng thái và đổi hồ sơ đều đến đúng người nhận. Giao diện được kiểm tra bằng Chrome ở chế độ không giao diện (headless), điều khiển qua giao thức DevTools, ở hai kích thước màn hình (máy tính 1280×800 và điện thoại 390×844). Đó cũng là cách chụp các hình trong báo cáo; trong quá trình chạy không phát sinh lỗi JavaScript. Việc kiểm tra này phát hiện và sửa được hai lỗi hiển thị: thanh cuộn thừa ở hàng tab của lớp (cả máy tính và điện thoại), và chữ gợi ý trong ô nhập chat bị xuống dòng trên điện thoại.</p>
+
+<!-- ================= 9. HẠN CHẾ ================= -->
+<h2>9. Hạn chế và hướng phát triển</h2>
+<ul>
+  <li><b>Máy chủ Jitsi công khai:</b> <code>meet.jit.si</code> chỉ phù hợp để demo; cuộc họp nhúng có thể bị giới hạn thời lượng, và người vào đầu tiên có thể phải đăng nhập để làm chủ phòng. Khi dùng thật cần tự cài Jitsi hoặc dùng dịch vụ như 8x8 JaaS, rồi đặt biến môi trường <code>JITSI_DOMAIN</code>.</li>
+  <li><b>Một tiến trình server:</b> danh sách online được giữ trong bộ nhớ của một tiến trình. Muốn chạy nhiều tiến trình hoặc nhiều máy cần thêm Redis adapter cho Socket.IO.</li>
+  <li><b>Thông báo đẩy:</b> hiện dùng Notification API nên chỉ hoạt động khi còn ít nhất một tab đang mở. Muốn nhận thông báo khi đã đóng trình duyệt cần Service Worker và Web Push.</li>
+  <li><b>Tìm kiếm:</b> dùng biểu thức chính quy, phù hợp với dữ liệu của một trường; dữ liệu lớn nên chuyển sang text index hoặc một công cụ tìm kiếm riêng (ví dụ Atlas Search).</li>
+  <li><b>Lưu trữ file:</b> file nằm trên ổ đĩa của server, sẽ mất trên các host không có ổ đĩa lưu trữ lâu dài; nên chuyển sang dịch vụ lưu trữ như S3.</li>
+  <li><b>Chưa có:</b> ghi hình cuộc họp, cùng soạn tài liệu trực tiếp trong lớp (như Office trong Teams), ứng dụng điện thoại riêng.</li>
+</ul>
+
+<!-- ================= 10. KẾT LUẬN ================= -->
+<h2>10. Kết luận</h2>
+<p>Phần mở rộng đã đưa hệ thống từ một ứng dụng quản lý lớp học thành một nền tảng cộng tác có các tính năng cốt lõi của Microsoft Teams: kênh, bảng tin, chat có trả lời / sửa / thu hồi / cảm xúc, gọi video, họp trực tuyến, lịch, thông báo realtime và thông báo đẩy, tìm kiếm tiếng Việt không dấu, trạng thái hiện diện và hồ sơ cá nhân. Hệ thống vẫn giữ kiến trúc MERN và cách phân quyền của báo cáo chính. Realtime được thêm vào như một lớp đẩy cập nhật phía sau REST API, nên toàn bộ kiểm tra quyền vẫn nằm ở một chỗ. Các chức năng mới được kiểm chứng bằng 19 test API tự động, script kiểm tra realtime và kiểm tra giao diện trên trình duyệt ở cả kích thước máy tính lẫn điện thoại.</p>
+
+</body>
+</html>
