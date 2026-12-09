@@ -94,7 +94,7 @@
       <ol><li>5.1. Kênh trong lớp</li><li>5.2. Vào lớp bằng mã lớp</li><li>5.3. Tab Tệp</li><li>5.4. Chat nâng cao</li><li>5.5. Gọi video trong chat</li><li>5.6. Tìm kiếm không phân biệt dấu</li><li>5.7. Hồ sơ cá nhân và trạng thái</li><li>5.8. Thông báo đẩy trên trình duyệt</li><li>5.9. Xuất bảng điểm Excel</li><li>5.10. Giao diện trên điện thoại</li></ol>
     </li>
     <li>6. Các chức năng giai đoạn 3
-      <ol><li>6.1. Giao diện mới</li><li>6.2. Thêm sinh viên và link mời</li><li>6.3. Xóa sinh viên khỏi lớp</li></ol>
+      <ol><li>6.1. Giao diện mới</li><li>6.2. Thêm sinh viên và link mời</li><li>6.3. Xóa sinh viên khỏi lớp</li><li>6.4. Tài khoản do quản trị viên cấp, khách chờ duyệt</li></ol>
     </li>
     <li>7. Tài liệu API bổ sung</li>
     <li>8. Bảo mật và phân quyền</li>
@@ -116,7 +116,7 @@
 <ul>
   <li><b>Giai đoạn 1</b> (pull request #1): bảng tin lớp, chat 1-1 và nhóm, thông báo realtime, nhắc hạn nộp bài, lịch tháng, họp trực tuyến bằng Jitsi Meet.</li>
   <li><b>Giai đoạn 2</b> (pull request #2): nhiều kênh trong một lớp, vào lớp bằng mã, tab Tệp, chat nâng cao (trả lời, sửa, thu hồi, cảm xúc, nhắc tên), gọi video trong chat, tìm kiếm không phân biệt dấu, hồ sơ cá nhân và trạng thái hiện diện, thông báo đẩy trên trình duyệt, xuất bảng điểm Excel, giao diện cho điện thoại và bộ test API.</li>
-  <li><b>Giai đoạn 3</b> (pull request #6 và #8): làm mới toàn bộ giao diện theo bố cục của Teams; giảng viên thêm sinh viên vào lớp bằng tên hoặc email, gửi link mời, xóa sinh viên khỏi lớp.</li>
+  <li><b>Giai đoạn 3</b> (pull request #6, #8 và #12): làm mới toàn bộ giao diện theo bố cục của Teams; giảng viên thêm sinh viên vào lớp bằng tên hoặc email, gửi link mời, xóa sinh viên khỏi lớp; tài khoản của trường do quản trị viên cấp, còn tài khoản khách muốn vào lớp phải chờ giảng viên duyệt.</li>
 </ul>
 
 <h3>1.3. Đối chiếu với Microsoft Teams</h3>
@@ -135,6 +135,8 @@
   <tr><td>Hoạt động (Activity)</td><td>Chuông thông báo, toast, nhắc hạn nộp trước 24 giờ</td><td>1</td></tr>
   <tr><td>Tham gia nhóm bằng mã, link mời</td><td>Mã lớp 6 ký tự; link mời <code>/join/&lt;mã&gt;</code> có trang xem trước lớp</td><td>2 (link mời: 3)</td></tr>
   <tr><td>Thêm / xóa thành viên nhóm</td><td>Giảng viên thêm sinh viên bằng tên hoặc email (nhiều người một lúc), xóa sinh viên khỏi lớp</td><td>3</td></tr>
+  <tr><td>Tài khoản tổ chức do quản trị viên cấp</td><td>Quản trị viên cấp tài khoản sinh viên / giảng viên; trang Đăng ký chỉ tạo tài khoản khách</td><td>3</td></tr>
+  <tr><td>Khách (Guest), yêu cầu tham gia nhóm</td><td>Email của trường vào lớp ngay; tài khoản khách gửi yêu cầu, giảng viên duyệt hoặc từ chối</td><td>3</td></tr>
   <tr><td>Tab Tệp (Files)</td><td>Gom file tài liệu và file đính kèm bài đăng của mọi kênh</td><td>2</td></tr>
   <tr><td>Ô tìm kiếm</td><td>Tìm lớp, bài đăng, tin nhắn, tệp, mọi người; không phân biệt dấu</td><td>2</td></tr>
   <tr><td>Trạng thái hiện diện, lời nhắn trạng thái</td><td>Có mặt, Bận, Không làm phiền, Vắng mặt, Ngoại tuyến</td><td>2</td></tr>
@@ -211,7 +213,8 @@
   <tr><td><code>chat:read</code>, <code>chat:typing</code></td><td>Đã xem, đang nhập</td></tr>
   <tr><td><code>chat:call</code></td><td>Cuộc gọi video đến</td></tr>
   <tr><td><code>notification:new</code></td><td>Thông báo mới (đã được lưu vào CSDL trước khi đẩy)</td></tr>
-  <tr><td><code>course:membership</code></td><td>Mình vừa được thêm vào hoặc bị xóa khỏi một lớp (<code>{ courseId, joined }</code>); danh sách lớp và trang lớp tự tải lại</td></tr>
+  <tr><td><code>course:membership</code></td><td>Mình vừa được thêm vào hoặc bị xóa khỏi một lớp, hoặc yêu cầu tham gia được duyệt / bị từ chối (<code>{ courseId, joined }</code>); danh sách lớp và trang lớp tự tải lại</td></tr>
+  <tr><td><code>course:requests</code></td><td>Gửi cho giảng viên: có khách xin vào lớp hoặc hủy yêu cầu (<code>{ courseId }</code>); số yêu cầu trên tab Sinh viên tự cập nhật</td></tr>
 </table>
 
 <h3>2.3. Trạng thái hiện diện</h3>
@@ -219,7 +222,7 @@
 
 <!-- ================= 3. CSDL ================= -->
 <h2>3. Thiết kế cơ sở dữ liệu bổ sung</h2>
-<p>Phần mở rộng thêm sáu collection và bổ sung trường cho hai collection cũ. Dữ liệu tạo trước khi nâng cấp vẫn dùng được: kênh <i>Chung</i> được tạo tự động khi bảng tin của lớp được mở lần đầu (bài đăng cũ chuyển vào kênh này), mã lớp được sinh khi giảng viên mở lớp lần đầu.</p>
+<p>Phần mở rộng thêm bảy collection và bổ sung trường cho hai collection cũ. Dữ liệu tạo trước khi nâng cấp vẫn dùng được: kênh <i>Chung</i> được tạo tự động khi bảng tin của lớp được mở lần đầu (bài đăng cũ chuyển vào kênh này), mã lớp được sinh khi giảng viên mở lớp lần đầu.</p>
 <p class="table-caption">Bảng 3. Collection mới và trường bổ sung</p>
 <table>
   <tr><th style="width:17%">Collection</th><th>Trường chính</th><th style="width:27%">Ghi chú</th></tr>
@@ -231,7 +234,9 @@
   <tr><td>Message</td><td>conversation, sender, kind ∈ {text, call}, text, file, replyTo → Message, mentions[], reactions[], editedAt, deletedAt</td><td>Thu hồi = xóa nội dung, giữ lại vị trí trong luồng</td></tr>
   <tr><td>Notification</td><td>user, type, actor, title, body, link, read, dedupeKey</td><td><code>dedupeKey</code> unique chống gửi nhắc hạn trùng</td></tr>
   <tr><td>Meeting</td><td>course, title, description, startAt, durationMin, createdBy, roomName</td><td>Tên phòng Jitsi ngẫu nhiên, ẩn mặc định</td></tr>
+  <tr><td>JoinRequest</td><td>course → Course, student → User, createdAt</td><td>Yêu cầu vào lớp của tài khoản khách; unique(course, student). Duyệt thì tạo Enrollment rồi xóa yêu cầu</td></tr>
 </table>
+<p>Việc một tài khoản là “khách” không lưu thành trường riêng mà suy ra từ đuôi email so với biến môi trường <code>ORG_EMAIL_DOMAINS</code> (mặc định <code>classroom.edu.vn</code>). API trả về thêm cờ <code>isGuest</code> để giao diện gắn nhãn <i>Khách</i>. Nhờ vậy, đổi đuôi email của trường không cần sửa dữ liệu cũ.</p>
 <p>Số tin chưa đọc không lưu thành một bộ đếm riêng mà được tính từ <code>members[].lastReadAt</code>: số tin của người khác gửi sau thời điểm mình đọc lần cuối. Cách này không bao giờ lệch dữ liệu, kể cả khi một người đọc trên nhiều thiết bị. Chỉ mục <code>{conversation, createdAt}</code> trên Message giúp phép đếm và phân trang tin nhắn chạy nhanh.</p>
 
 <!-- ================= 4. GIAI ĐOẠN 1 ================= -->
@@ -421,7 +426,7 @@
 <p><b>Link mời.</b> Link có dạng <code>/join/&lt;mã lớp&gt;</code> và sao chép được ở thẻ mã lớp hoặc trong hộp thoại thêm sinh viên.</p>
 <ul>
   <li>Người mở link thấy trang xem trước lớp (tên lớp, giảng viên, số sinh viên) và nút <i>Tham gia lớp</i>.</li>
-  <li>Nếu chưa đăng nhập, họ được chuyển sang trang đăng nhập; đăng nhập hoặc đăng ký xong sẽ quay lại đúng link mời. Nhờ vậy, khi hệ thống chạy trên Internet, sinh viên mới chỉ cần mở link là vào lớp.</li>
+  <li>Nếu chưa đăng nhập, họ được chuyển sang trang đăng nhập; đăng nhập hoặc đăng ký xong sẽ quay lại đúng link mời. Nhờ vậy, khi hệ thống chạy trên Internet, sinh viên của trường chỉ cần mở link là vào lớp; người ngoài trường tạo tài khoản khách rồi gửi yêu cầu cho giảng viên duyệt (mục 6.4).</li>
   <li>Trang xem trước không hiển thị mã lớp.</li>
   <li>Giảng viên đổi mã lớp thì link cũ hết hiệu lực.</li>
 </ul>
@@ -433,6 +438,31 @@
 <h3>6.3. Xóa sinh viên khỏi lớp</h3>
 <p>Ở tab Sinh viên, rê chuột vào một dòng sẽ hiện nút xóa; bấm vào thì phải xác nhận thêm một lần. Sinh viên bị xóa mất quyền xem nội dung lớp ngay lập tức. Server cũng đưa mọi kết nối của họ ra khỏi room <code>course:&lt;id&gt;</code>, nên họ không còn nhận bài đăng mới của lớp, và lớp biến mất khỏi trang <i>Đang học</i> của họ. Bài đã nộp và điểm cũ vẫn được giữ trong CSDL.</p>
 
+<h3>6.4. Tài khoản do quản trị viên cấp, khách chờ duyệt</h3>
+<p>Trong Teams, người của tổ chức dùng tài khoản do nhà trường cấp và vào nhóm ngay; người ngoài là <i>khách</i>, chỉ vào được khi chủ nhóm cho phép. Hệ thống làm theo cách tương tự, dựa trên đuôi email của trường (biến môi trường <code>ORG_EMAIL_DOMAINS</code>, ví dụ <code>@classroom.edu.vn</code>).</p>
+<p><b>Quản trị viên cấp tài khoản.</b> Ở trang <i>Người dùng</i>, quản trị viên bấm <i>Cấp tài khoản</i>, nhập họ tên, email, chọn vai trò Sinh viên hoặc Giảng viên. Mật khẩu ban đầu được tạo ngẫu nhiên (bỏ các ký tự dễ nhầm như O/0, l/1). Tạo xong, nút <i>Sao chép để gửi</i> chép sẵn địa chỉ đăng nhập, email và mật khẩu để gửi cho người dùng; họ đổi mật khẩu sau trong trang Hồ sơ. Danh sách người dùng gắn nhãn <i>Khách</i> cho email ngoài trường (Hình 16).</p>
+<figure>
+  <img src="img/14-cap-tai-khoan.jpg" alt="Form cấp tài khoản của quản trị viên">
+  <p class="caption">Hình 16. Quản trị viên vừa cấp tài khoản giảng viên; tài khoản Đỗ Minh Khang có nhãn Khách</p>
+</figure>
+<p><b>Trang Đăng ký chỉ tạo tài khoản khách.</b> Người tự đăng ký luôn là sinh viên. Server từ chối đăng ký tài khoản giảng viên và từ chối email có đuôi của trường, vì những tài khoản đó do quản trị viên cấp. Trang Đăng ký cũng ghi rõ điều này và chặn ngay khi người dùng gõ email của trường. Trước thay đổi này, ai cũng tự đăng ký làm giảng viên rồi tạo lớp được; nay chỉ giảng viên do quản trị viên cấp (và quản trị viên) mới tạo lớp.</p>
+<p><b>Vào lớp.</b> Sinh viên dùng email của trường vào lớp ngay bằng mã lớp, link mời hoặc nút <i>Ghi danh</i>, như các mục trước. Tài khoản khách làm các bước đó thì chỉ tạo một <b>yêu cầu tham gia</b>:</p>
+<ul>
+  <li>Trang link mời đổi nút thành <i>Gửi yêu cầu tham gia</i>; trang lớp đổi nút <i>Ghi danh</i> thành <i>Xin tham gia</i>. Gửi xong, khách thấy trạng thái <i>Đang chờ duyệt</i> và có thể tự hủy yêu cầu (Hình 17). Trang <i>Đang học</i> liệt kê các lớp đang chờ.</li>
+  <li>Khi chưa được duyệt, khách chỉ thấy thông tin giới thiệu của lớp, không xem được bài đăng, tài liệu hay bài tập.</li>
+  <li>Giảng viên nhận thông báo, và tab <i>Sinh viên</i> hiện huy hiệu số yêu cầu cùng mục <i>Yêu cầu tham gia</i> với nút <i>Duyệt</i> và <i>Từ chối</i> (Hình 18). Mục này tự cập nhật khi có yêu cầu mới (sự kiện <code>course:requests</code>).</li>
+  <li>Duyệt thì khách vào lớp ngay: trang lớp đang mở của khách tự tải lại và hiện nội dung. Từ chối thì khách nhận thông báo không được duyệt.</li>
+  <li>Giảng viên tự thêm một khách bằng <i>Thêm sinh viên</i> (mục 6.2) thì không cần duyệt, và yêu cầu đang chờ của người đó được xóa.</li>
+</ul>
+<figure>
+  <img src="img/15-khach-cho-duyet.jpg" alt="Khách đã gửi yêu cầu tham gia lớp">
+  <p class="caption">Hình 17. Tài khoản khách mở link mời và gửi yêu cầu, trang chuyển sang trạng thái chờ duyệt</p>
+</figure>
+<figure>
+  <img src="img/16-duyet-yeu-cau.jpg" alt="Giảng viên duyệt yêu cầu tham gia">
+  <p class="caption">Hình 18. Tab Sinh viên của giảng viên: hai yêu cầu đang chờ, huy hiệu số 2 trên tab</p>
+</figure>
+
 <!-- ================= 7. API ================= -->
 <h2>7. Tài liệu API bổ sung</h2>
 <p>Các API dưới đây bổ sung cho bảng API trong báo cáo chính. Tất cả (trừ ảnh đại diện) yêu cầu header <code>Authorization: Bearer &lt;token&gt;</code>; lỗi trả về <code>{ "message": "..." }</code>.</p>
@@ -442,12 +472,18 @@
   <tr><td>GET / POST</td><td><code>/api/courses/:courseId/channels</code></td><td>Danh sách kênh / tạo kênh</td><td>Thành viên lớp / Chủ khóa, Admin</td></tr>
   <tr><td>PUT / DELETE</td><td><code>/api/channels/:id</code></td><td>Sửa / xóa kênh</td><td>Chủ khóa, Admin</td></tr>
   <tr><td>GET</td><td><code>/api/courses/:courseId/posts?channel=&amp;before=</code></td><td>Bài đăng của một kênh, phân trang</td><td>Thành viên lớp</td></tr>
-  <tr><td>POST</td><td><code>/api/courses/join</code></td><td>Vào lớp bằng mã <code>{ code }</code></td><td>Student</td></tr>
+  <tr><td>POST</td><td><code>/api/courses/join</code></td><td>Vào lớp bằng mã <code>{ code }</code>; khách thì thành yêu cầu chờ duyệt (202)</td><td>Student</td></tr>
   <tr><td>POST</td><td><code>/api/courses/:id/code</code></td><td>Tạo mã lớp mới</td><td>Chủ khóa, Admin</td></tr>
   <tr><td>GET</td><td><code>/api/courses/join/:code</code></td><td>Xem trước lớp từ link mời (giai đoạn 3)</td><td>Đăng nhập</td></tr>
   <tr><td>GET</td><td><code>/api/courses/:id/candidates?q=</code></td><td>Tìm sinh viên chưa ở trong lớp (giai đoạn 3)</td><td>Chủ khóa, Admin</td></tr>
   <tr><td>POST</td><td><code>/api/courses/:id/members</code></td><td>Thêm sinh viên <code>{ userIds, emails }</code>, tối đa 100 người mỗi lần (giai đoạn 3)</td><td>Chủ khóa, Admin</td></tr>
   <tr><td>DELETE</td><td><code>/api/courses/:id/members/:userId</code></td><td>Xóa sinh viên khỏi lớp (giai đoạn 3)</td><td>Chủ khóa, Admin</td></tr>
+  <tr><td>GET</td><td><code>/api/courses/:id/requests</code></td><td>Yêu cầu tham gia đang chờ duyệt (giai đoạn 3)</td><td>Chủ khóa, Admin</td></tr>
+  <tr><td>POST / DELETE</td><td><code>/api/courses/:id/requests/:userId</code></td><td>Duyệt / từ chối yêu cầu (giai đoạn 3)</td><td>Chủ khóa, Admin</td></tr>
+  <tr><td>DELETE</td><td><code>/api/courses/:id/request</code></td><td>Sinh viên tự hủy yêu cầu của mình (giai đoạn 3)</td><td>Student</td></tr>
+  <tr><td>GET</td><td><code>/api/courses/mine/requests</code></td><td>Các lớp sinh viên đang chờ duyệt (giai đoạn 3)</td><td>Student</td></tr>
+  <tr><td>POST</td><td><code>/api/users</code></td><td>Cấp tài khoản <code>{ name, email, role, password }</code>, vai trò student hoặc teacher (giai đoạn 3)</td><td>Admin</td></tr>
+  <tr><td>GET</td><td><code>/api/auth/config</code></td><td>Đuôi email của trường <code>{ orgDomains }</code> (giai đoạn 3)</td><td>Public</td></tr>
   <tr><td>GET</td><td><code>/api/courses/:id/files</code></td><td>Tab Tệp</td><td>Thành viên lớp</td></tr>
   <tr><td>GET</td><td><code>/api/courses/:id/grades/export</code></td><td>Bảng điểm Excel</td><td>Chủ khóa, Admin</td></tr>
   <tr><td>POST</td><td><code>/api/chat/conversations/:id/messages</code></td><td>Gửi tin (multipart: <code>text</code>, <code>file</code>, <code>replyTo</code>, <code>mentions</code>)</td><td>Thành viên</td></tr>
@@ -472,12 +508,13 @@
   <li><b>Phòng họp và cuộc gọi:</b> tên phòng Jitsi ngẫu nhiên, không trả về trong danh sách (<code>select: false</code>), chỉ cấp cho thành viên.</li>
   <li><b>Tìm kiếm:</b> từ khóa được thoát ký tự đặc biệt trước khi ghép thành biểu thức chính quy (tránh chèn biểu thức), giới hạn độ dài, và luôn lọc theo phạm vi người dùng được xem.</li>
   <li><b>Mã lớp:</b> chỉ giảng viên phụ trách và quản trị viên thấy; tạo mã mới thì mã cũ (và link mời cũ) hết hiệu lực. Trang xem trước của link mời không trả về mã lớp.</li>
+  <li><b>Tài khoản và khách:</b> đăng ký công khai chỉ tạo được tài khoản sinh viên với email ngoài trường; tài khoản giảng viên và email của trường chỉ do quản trị viên cấp, nên không ai tự nâng quyền để tạo lớp hay giả làm người của trường. Khách chưa được duyệt không có Enrollment, nên mọi API nội dung lớp vẫn từ chối như với người ngoài. Chỉ giảng viên phụ trách và quản trị viên duyệt hoặc từ chối được yêu cầu.</li>
   <li><b>Thành viên lớp:</b> chỉ giảng viên phụ trách và quản trị viên được thêm, xóa và tìm sinh viên để thêm. Chỉ thêm được tài khoản sinh viên đang hoạt động, tối đa 100 người mỗi lần. Người bị xóa khỏi lớp mất quyền xem nội dung lớp và bị đưa khỏi room realtime của lớp ngay lập tức.</li>
 </ul>
 
 <!-- ================= 9. KIỂM THỬ ================= -->
 <h2>9. Kiểm thử</h2>
-<p>Bộ test API viết bằng <code>node:test</code> và Supertest (<code>server/test/api.test.js</code>), chạy bằng <code>npm test</code> trên một CSDL riêng (<code>online-classroom-test</code>) để không ảnh hưởng dữ liệu demo. Kết quả: <b>22/22 test đạt</b>.</p>
+<p>Bộ test API viết bằng <code>node:test</code> và Supertest (<code>server/test/api.test.js</code>), chạy bằng <code>npm test</code> trên một CSDL riêng (<code>online-classroom-test</code>) để không ảnh hưởng dữ liệu demo. Kết quả: <b>26/26 test đạt</b>.</p>
 <p class="table-caption">Bảng 5. Các nhóm test API</p>
 <table>
   <tr><th style="width:24%">Nhóm</th><th>Trường hợp kiểm tra</th></tr>
@@ -488,8 +525,9 @@
   <tr><td>Hồ sơ cá nhân</td><td>Đổi trạng thái và lời nhắn; đổi mật khẩu cần đúng mật khẩu cũ; tải lên, xem công khai và xóa ảnh đại diện</td></tr>
   <tr><td>Tệp và bảng điểm</td><td>Tab Tệp gom file đính kèm bài đăng; xuất bảng điểm Excel (chỉ giảng viên)</td></tr>
   <tr><td>Thành viên lớp (giai đoạn 3)</td><td>Link mời: xem trước lớp không lộ mã, tham gia xong thì thành viên, link sai bị từ chối. Thêm sinh viên: bỏ qua người đã ở trong lớp, tài khoản giảng viên, email chưa có tài khoản. Sinh viên không thêm / xóa được thành viên; bị xóa thì mất quyền xem lớp</td></tr>
+  <tr><td>Tài khoản và khách chờ duyệt (giai đoạn 3)</td><td>Tự đăng ký chỉ tạo tài khoản khách: đăng ký giảng viên hoặc email của trường bị từ chối; quản trị viên cấp tài khoản, trùng email bị từ chối, người khác không cấp được. Khách vào bằng mã hoặc nút Ghi danh thì thành yêu cầu (gửi lại không tạo trùng), chưa xem được lớp. Giảng viên duyệt / từ chối; sinh viên tự hủy yêu cầu; email của trường vào thẳng; giảng viên tự thêm khách thì không cần duyệt</td></tr>
 </table>
-<p>Ngoài test API, phần realtime được kiểm tra bằng một script giả lập hai người dùng kết nối Socket.IO cùng lúc. Script xác nhận các sự kiện trả lời, sửa, thả cảm xúc, thu hồi, cuộc gọi đến, đổi trạng thái và đổi hồ sơ đều đến đúng người nhận. Giao diện được kiểm tra bằng Chrome ở chế độ không giao diện (headless), điều khiển qua giao thức DevTools, ở hai kích thước màn hình (máy tính 1280×800 và điện thoại 390×844). Đó cũng là cách chụp các hình trong báo cáo; trong quá trình chạy không phát sinh lỗi JavaScript. Việc kiểm tra này phát hiện và sửa được hai lỗi hiển thị: thanh cuộn thừa ở hàng tab của lớp (cả máy tính và điện thoại), và chữ gợi ý trong ô nhập chat bị xuống dòng trên điện thoại. Sau khi làm mới giao diện ở giai đoạn 3, khoảng 20 trang được chụp lại ở ba kích thước (1280, 820 và 390 px) để kiểm tra, kể cả trang link mời và hộp thoại thêm sinh viên.</p>
+<p>Ngoài test API, phần realtime được kiểm tra bằng một script giả lập hai người dùng kết nối Socket.IO cùng lúc. Script xác nhận các sự kiện trả lời, sửa, thả cảm xúc, thu hồi, cuộc gọi đến, đổi trạng thái và đổi hồ sơ đều đến đúng người nhận. Giao diện được kiểm tra bằng Chrome ở chế độ không giao diện (headless), điều khiển qua giao thức DevTools, ở hai kích thước màn hình (máy tính 1280×800 và điện thoại 390×844). Đó cũng là cách chụp các hình trong báo cáo; trong quá trình chạy không phát sinh lỗi JavaScript. Việc kiểm tra này phát hiện và sửa được hai lỗi hiển thị: thanh cuộn thừa ở hàng tab của lớp (cả máy tính và điện thoại), và chữ gợi ý trong ô nhập chat bị xuống dòng trên điện thoại. Sau khi làm mới giao diện ở giai đoạn 3, khoảng 20 trang được chụp lại ở ba kích thước (1280, 820 và 390 px) để kiểm tra, kể cả trang link mời và hộp thoại thêm sinh viên. Luồng khách chờ duyệt được chạy thử trọn vẹn trên một CSDL riêng: quản trị viên cấp tài khoản, khách gửi yêu cầu bằng link mời và bằng nút Xin tham gia, giảng viên duyệt, khách vào được lớp. Lần chạy này phát hiện dòng yêu cầu bị chật trên điện thoại và đã sửa cho hai nút xuống hàng riêng.</p>
 
 <!-- ================= 10. HẠN CHẾ ================= -->
 <h2>10. Hạn chế và hướng phát triển</h2>
@@ -500,12 +538,13 @@
   <li><b>Tìm kiếm:</b> dùng biểu thức chính quy, phù hợp với dữ liệu của một trường; dữ liệu lớn nên chuyển sang text index hoặc một công cụ tìm kiếm riêng (ví dụ Atlas Search).</li>
   <li><b>Lưu trữ file:</b> file nằm trên ổ đĩa của server, sẽ mất trên các host không có ổ đĩa lưu trữ lâu dài; nên chuyển sang dịch vụ lưu trữ như S3.</li>
   <li><b>Quản lý thành viên:</b> chưa có vai trò đồng giảng viên (như chủ sở hữu phụ trong Teams). Link mời không có hạn dùng; muốn thu hồi thì phải đổi mã lớp.</li>
+  <li><b>Tài khoản:</b> quản trị viên cấp từng tài khoản một, chưa nhập được danh sách từ file Excel. Email khách không được xác minh (chưa gửi thư xác nhận), và mật khẩu ban đầu phải gửi cho người dùng bằng kênh khác. Yêu cầu tham gia không có hạn, giảng viên không xử lý thì nằm chờ mãi.</li>
   <li><b>Chưa có:</b> ghi hình cuộc họp, cùng soạn tài liệu trực tiếp trong lớp (như Office trong Teams), ứng dụng điện thoại riêng.</li>
 </ul>
 
 <!-- ================= 11. KẾT LUẬN ================= -->
 <h2>11. Kết luận</h2>
-<p>Phần mở rộng đã đưa hệ thống từ một ứng dụng quản lý lớp học thành một nền tảng cộng tác có các tính năng cốt lõi của Microsoft Teams: kênh, bảng tin, chat có trả lời / sửa / thu hồi / cảm xúc, gọi video, họp trực tuyến, lịch, thông báo realtime và thông báo đẩy, tìm kiếm tiếng Việt không dấu, trạng thái hiện diện và hồ sơ cá nhân. Hệ thống vẫn giữ kiến trúc MERN và cách phân quyền của báo cáo chính. Realtime được thêm vào như một lớp đẩy cập nhật phía sau REST API, nên toàn bộ kiểm tra quyền vẫn nằm ở một chỗ. Giai đoạn 3 làm mới giao diện theo bố cục của Teams và hoàn thiện luồng đưa sinh viên vào lớp: thêm trực tiếp, link mời và xóa thành viên. Các chức năng mới được kiểm chứng bằng 22 test API tự động, script kiểm tra realtime và kiểm tra giao diện trên trình duyệt ở cả kích thước máy tính lẫn điện thoại.</p>
+<p>Phần mở rộng đã đưa hệ thống từ một ứng dụng quản lý lớp học thành một nền tảng cộng tác có các tính năng cốt lõi của Microsoft Teams: kênh, bảng tin, chat có trả lời / sửa / thu hồi / cảm xúc, gọi video, họp trực tuyến, lịch, thông báo realtime và thông báo đẩy, tìm kiếm tiếng Việt không dấu, trạng thái hiện diện và hồ sơ cá nhân. Hệ thống vẫn giữ kiến trúc MERN và cách phân quyền của báo cáo chính. Realtime được thêm vào như một lớp đẩy cập nhật phía sau REST API, nên toàn bộ kiểm tra quyền vẫn nằm ở một chỗ. Giai đoạn 3 làm mới giao diện theo bố cục của Teams và hoàn thiện luồng đưa sinh viên vào lớp: thêm trực tiếp, link mời, xóa thành viên, tài khoản do quản trị viên cấp và khách phải chờ giảng viên duyệt. Các chức năng mới được kiểm chứng bằng 26 test API tự động, script kiểm tra realtime và kiểm tra giao diện trên trình duyệt ở cả kích thước máy tính lẫn điện thoại.</p>
 
 </body>
 </html>
