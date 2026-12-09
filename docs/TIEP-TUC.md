@@ -1,6 +1,14 @@
 # Tiếp tục dự án Online Classroom trên máy khác
 
-Ghi chú lúc 22:35 ngày 08/12/2026, cập nhật lúc 13:15 ngày 09/12/2026. Toàn bộ code đã được push lên GitHub, và `main` đã gộp hết từ `dev`. Trên máy cũ không còn thay đổi nào chưa push.
+Ghi chú lúc 22:35 ngày 08/12/2026, cập nhật lúc 14:15 ngày 09/12/2026. Toàn bộ code đã ở trên GitHub: `main` và `dev` đã gộp hết đến PR #31 (gồm tính năng mới nhất "Điều khiển lớp trong phòng họp"). Trên máy cũ không còn thay đổi nào chưa push.
+
+**Bắt đầu nhanh trên máy mới:**
+1. Tải `claude-backup-online-classroom.zip` từ Google Drive về rồi giải nén (thành thư mục `claude-backup`).
+2. Clone repo và chạy dự án theo **mục 4**.
+3. Mở lại đoạn chat với Claude theo **mục 2**, hoặc chỉ cần nói với Claude: "đọc claude-backup/TIEP-TUC.md rồi làm tiếp".
+4. Xem việc còn lại ở **mục 5**.
+
+> **Để file zip ở chế độ riêng tư trên Drive**, đừng bật "Bất kỳ ai có đường liên kết". Zip chứa toàn bộ lịch sử chat, email cá nhân và bản sao CSDL. Zip không chứa URI Atlas, mật khẩu Atlas hay `JWT_SECRET` thật.
 
 > File này có trong repo để clone về là đọc được ngay. Lịch sử chat, ghi nhớ của Claude và bản sao CSDL **không** được đưa lên repo, vì repo đang public. Các mục đó nằm trong file `claude-backup-online-classroom.zip`, phải chuyển sang máy mới bằng cách khác (USB, Drive...). Không có file zip thì bỏ qua mục 1, mục 2 và cách B ở mục 4.
 
@@ -9,7 +17,7 @@ Ghi chú lúc 22:35 ngày 08/12/2026, cập nhật lúc 13:15 ngày 09/12/2026. 
 | Mục | Nội dung |
 |---|---|
 | `TIEP-TUC.md` | File này |
-| `sessions/12e7e76b-….jsonl` | **Đoạn chat chính với Claude Code**, gồm giai đoạn 2 và 3, nhập tài khoản từ Excel, thiết kế lại giao diện và chuẩn bị dùng chung MongoDB Atlas (đến chiều 09/12) |
+| `sessions/12e7e76b-….jsonl` | **Đoạn chat chính với Claude Code**, gồm giai đoạn 2 và 3, nhập tài khoản từ Excel, thiết kế lại giao diện, chuẩn bị dùng chung MongoDB Atlas, điều khiển lớp trong phòng họp (đến 14:15 ngày 09/12) |
 | `sessions/8c13e7db-….jsonl` | Phiên bị mất chiều 08/12: plan 8 tính năng, phía server |
 | `memory/` | Ghi nhớ của Claude cho dự án này. Hiện có một quy tắc: commit đứng tên Viluoicode, không có dòng co-author Anthropic |
 | `data/online-classroom.archive.gz` | Bản sao CSDL demo trên máy cũ (lệnh `mongodump`), tài khoản `@example.com` |
@@ -32,7 +40,7 @@ Ghi chú lúc 22:35 ngày 08/12/2026, cập nhật lúc 13:15 ngày 09/12/2026. 
 ## 3. Trạng thái dự án
 
 - **Repo:** https://github.com/thanhbinhk57-2/online-classroom
-- **Nhánh:** `main` (`1df2ff0`) và `dev` (`4d49c94`) có cùng nội dung (cập nhật chiều 09/12).
+- **Nhánh:** `main` (`4580e2a`) và `dev` (`723c25b`) có cùng nội dung (cập nhật 14:15 ngày 09/12). Không có PR nào đang mở.
 - **Quy trình làm việc:**
   1. Tạo nhánh `feature/...` từ `dev`.
   2. Mở PR vào `dev`; người dùng tự merge trên GitHub.
@@ -59,8 +67,32 @@ Ghi chú lúc 22:35 ngày 08/12/2026, cập nhật lúc 13:15 ngày 09/12/2026. 
 | #21, #22 | **Thiết kế lại giao diện** "vở ô ly": Trang chủ tổng quan, trang Bài tập, trang Thông báo (xem bên dưới) |
 | #24, #25 | Cập nhật `docs/TIEP-TUC.md` trong repo, thêm cách thử nhiều tài khoản |
 | #26, #27 | **Dùng chung MongoDB Atlas an toàn** (xem bên dưới) |
+| #28, #29 | Cập nhật `docs/TIEP-TUC.md` (mục Atlas) |
+| #30, #31 | **Điều khiển lớp trong phòng họp:** giảng viên khóa mic, chặn chia sẻ màn hình của sinh viên (xem bên dưới) |
 
-### Dùng chung MongoDB Atlas (PR #26, mới nhất)
+### Điều khiển lớp trong phòng họp (PR #30, mới nhất)
+
+- **Yêu cầu:** người tạo buổi họp (giảng viên) chặn được chia sẻ màn hình của sinh viên và tắt được mic sinh viên.
+- **Giới hạn của meet.jit.si:** app không cấp được quyền chủ phòng (moderator) cho giảng viên. Người làm chủ phòng phải đăng nhập Google / GitHub trên trang Jitsi. Khung nhúng còn bị ngắt sau khoảng 5 phút, nên nhóm đang họp ở tab Jitsi riêng. Người dùng đã chọn hướng **"Bảng điều khiển trong app"**, không chọn JaaS / JWT.
+- **Server:**
+  - `Meeting.controls { micLocked, shareLocked }`;
+  - `PATCH /api/meetings/:id/controls` và `POST /api/meetings/:id/moderate { action: mute | stopShare, userId? }`, chỉ giảng viên phụ trách / admin;
+  - `server/src/realtime/meetingPresence.js`: room `meeting:<id>` và `meeting-hosts:<id>`; sự kiện `meeting:enter` / `meeting:leave` / `meeting:state`; danh sách người tham gia gửi cho giảng viên;
+  - `server/src/utils/meetingStatus.js`: hàm tính trạng thái buổi họp dùng chung.
+- **Client:**
+  - `hooks/useMeetingControls.js`: khung Jitsi của sinh viên tự `toggleAudio` / `toggleShareScreen` qua IFrame API khi bị ra lệnh hoặc đang khóa; báo rời phòng khi `pagehide`;
+  - `components/meeting/HostPanel.jsx`: bảng "Điều khiển lớp" gồm 2 công tắc, nút "Tắt mic tất cả sinh viên", danh sách người trong phòng với nút tắt mic / dừng chia sẻ từng người;
+  - `JitsiFrame` thêm prop `onApi`; `MeetingRoom` dựng lại giao diện, sinh viên thấy nhãn đang khóa, và nút "Mở trong tab mới" bị ẩn với sinh viên khi đang khóa.
+- **Giới hạn đã ghi trong README:** khóa chỉ áp dụng cho người họp ngay trong trang web. Người mở tab Jitsi riêng thì giảng viên phải làm chủ phòng trên Jitsi.
+- **Đã kiểm tra:**
+  - `npm test` đạt 32/32 (thêm 4 test);
+  - `tools/meeting-socket-check.js` đạt 10/10 mục realtime;
+  - `tools/meeting-ui-check.js` đạt 17/17 mục trên Chrome headless, dùng Jitsi giả trong trình duyệt; cả hai chạy với backend 5011 và Vite 5175;
+  - build client đạt.
+- **Chưa thử với Jitsi thật** (cần mạng, camera và hai máy / hai trình duyệt).
+- **Cách thử tay:** mở 2 trình duyệt khác nhau ở `http://localhost:5173`, một tài khoản giảng viên và một tài khoản sinh viên trong cùng lớp. Giảng viên tạo buổi họp bắt đầu ngay, cả hai bấm vào họp, rồi giảng viên dùng bảng *Điều khiển lớp* bên phải.
+
+### Dùng chung MongoDB Atlas (PR #26)
 
 - Nhóm 4 người chuyển sang dùng chung một cluster Atlas M0. Hướng dẫn đầy đủ: `docs/ATLAS.md`.
 - `npm run db:check` (`server/src/scripts/db-check.js`): chỉ đọc, in loại DB (Atlas / local), host, tên database, ping, số document từng collection. Không in user/password.
@@ -70,7 +102,7 @@ Ghi chú lúc 22:35 ngày 08/12/2026, cập nhật lúc 13:15 ngày 09/12/2026. 
 - **Quy tắc:** không in, log, commit hay ghi vào file bất kỳ giá trị thật của `MONGO_URI`, mật khẩu, `JWT_SECRET`. Không chạy seed / test khi đang trỏ Atlas. Không sửa `server/.env` của người dùng nếu chưa được đồng ý.
 - **Trạng thái lúc ghi chú:** `server/.env` trên máy cũ **vẫn trỏ MongoDB local**, URI Atlas chưa được dán vào, nên chưa kiểm tra trên Atlas thật. Khi `npm run db:check` báo database Atlas TRỐNG thì phải HỎI người dùng trước khi chạy `ALLOW_REMOTE_SEED=yes npm run seed`, chỉ chạy khi họ trả lời "đồng ý".
 
-### Thiết kế lại giao diện (PR #21, mới nhất)
+### Thiết kế lại giao diện (PR #21)
 
 - **Chỉ đổi frontend**, backend giữ nguyên. Mọi trang mới chỉ dùng API sẵn có.
 - **Điều hướng:** Trang chủ (`/home`, trang mặc định sau đăng nhập), Lớp học, Lịch, Bài tập (`/assignments`), Tin nhắn, Thông báo (`/notifications`). Sinh viên thêm *Điểm số*; admin thêm *Người dùng*, *Danh mục* và không có mục Bài tập.
@@ -159,7 +191,7 @@ cp -r data/uploads/. <thư-mục-dự-án>/server/uploads/
 
 ### Kiểm thử và thử nhiều người cùng lúc
 
-- `cd server && npm test`: mong đợi **28/28** test qua. Test dùng CSDL riêng `online-classroom-test`.
+- `cd server && npm test`: mong đợi **32/32** test qua. Test dùng CSDL riêng `online-classroom-test`.
 - **Thử nhiều người không cần deploy.** Mọi tài khoản dùng chung một backend và một CSDL trên máy bạn, nên lớp, bài đăng, tin nhắn tự đồng bộ giữa các cửa sổ.
   - **Mỗi tài khoản một trình duyệt hoặc một cửa sổ ẩn danh**, ví dụ Chrome thường cho giảng viên, cửa sổ ẩn danh cho sinh viên, Edge cho khách. Token đăng nhập lưu trong `localStorage` của trình duyệt, nên 2 tab trong cùng một trình duyệt luôn là **cùng một người**: đăng nhập tài khoản thứ hai ở tab mới thì tab cũ cũng thành tài khoản đó.
   - **Mọi cửa sổ mở cùng một địa chỉ** `http://localhost:5173`. Cổng khác (ví dụ 5175 của các script thử) là server khác, CSDL khác, nên không thấy lớp của nhau.
@@ -176,9 +208,11 @@ cp -r data/uploads/. <thư-mục-dự-án>/server/uploads/
   - bảng API, bảng socket, bảng CSDL, phần bảo mật, kiểm thử 26/26, hạn chế, kết luận;
   - Hình 13 chụp lại vì dòng cuối trang đăng nhập đã đổi;
   - PDF in lại, 25 trang.
+- [x] **Điều khiển phòng họp** đã merge (PR #30, #31).
+- [ ] **Thử điều khiển phòng họp với Jitsi thật** bằng 2 trình duyệt (giảng viên + sinh viên); xem cách thử ở mục 3.
 - [ ] **Dán URI Atlas vào `server/.env`** (comment dòng local), chạy `npm run db:check`; gửi `MONGO_URI` + `JWT_SECRET` cho 3 bạn qua tin nhắn riêng; thêm IP vào Atlas Network Access; cập nhật Render nếu đã deploy.
-- [ ] **Báo cáo bổ sung chưa có** phần nhập tài khoản từ Excel (PR #19) và giao diện mới (PR #21). Hình trong `docs/img` vẫn là giao diện cũ (tông bảng phấn xanh lá), cần chụp lại rồi in lại PDF.
-- [x] **`docs/TIEP-TUC.md` trong repo** đã được đồng bộ với file này (gồm cả mục Atlas) lúc 13:15 ngày 09/12. Lần sau cập nhật ghi chú thì nhớ đồng bộ cả hai nơi.
+- [ ] **Báo cáo bổ sung chưa có** phần nhập tài khoản từ Excel (PR #19), giao diện mới (PR #21), dùng chung Atlas (PR #26) và điều khiển phòng họp (PR #30). Hình trong `docs/img` vẫn là giao diện cũ (tông bảng phấn xanh lá), cần chụp lại rồi in lại PDF.
+- [x] **`docs/TIEP-TUC.md` trong repo** đã đồng bộ với file này (gồm mục điều khiển phòng họp) lúc 14:20 ngày 09/12. Lần sau cập nhật ghi chú thì nhớ đồng bộ cả hai nơi.
 - [ ] **Trang bìa báo cáo bổ sung:** thêm họ tên, MSSV, giảng viên vào khối `<section class="cover">`.
 - [ ] **Thử tay** với 2 hoặc 3 trình duyệt:
   - gọi video trong chat (chuông, nút Trả lời, vào phòng Jitsi);
@@ -202,6 +236,8 @@ Các script chỉ cần Node 24 và Chrome. Chúng điều khiển Chrome headle
 | `uiseed.js` | Tạo dữ liệu thử phong phú (4 lớp, bài tập quá hạn / sắp hạn / đã chấm, buổi họp đang diễn ra, thông báo) trong CSDL `online-classroom-review`. Tài khoản `student@classroom.edu.vn` / `student123`, `teacher@classroom.edu.vn` / `teacher123`, `admin@classroom.edu.vn` / `admin123`. In ra ID lớp `c1` |
 | `uirev.js` | Chụp 19 trang với 3 vai trò, in lỗi console. Lệnh: `C1=<id lớp> node tools/uirev.js <thư-mục-ảnh> [lọc] [desktop|mobile|tablet|both|all]` |
 | `kbd.js` | Bấm Tab trên Trang chủ và chụp để kiểm tra viền focus |
+| `meeting-socket-check.js` | Kiểm tra realtime của phòng họp (10 mục): vào / rời phòng, danh sách người tham gia, lệnh tắt mic, khóa, phân quyền. Cần backend tạm cổng 5011 với `MONGO_URI=mongodb://127.0.0.1:27017/oc-meeting-review-test ORG_EMAIL_DOMAINS=test.vn`. Script tự tạo rồi xóa CSDL thử |
+| `meeting-ui-check.js` | Thử giao diện phòng họp trên Chrome headless (17 mục), thay Jitsi bằng bản giả trong trình duyệt. Cần thêm Vite tạm cổng 5175 (`vite.review.config.js`). Lệnh: `node tools/meeting-ui-check.js <thư-mục-ảnh>` |
 | `mm.ps1` | Ghép vài ảnh điện thoại cạnh nhau: `powershell -File mm.ps1 -dir <thư-mục> -out <file.jpg> -names "a,b,c"` |
 
 **Trước khi chạy trên máy mới:**
@@ -227,3 +263,5 @@ Các script chỉ cần Node 24 và Chrome. Chúng điều khiển Chrome headle
 - **Không làm phiền:** khi đặt trạng thái này, không có toast, thông báo đẩy hay chuông cuộc gọi, nhưng thông báo vẫn được lưu.
 - **Ảnh đại diện:** `/api/avatars/:file` là route công khai duy nhất phục vụ file, và chỉ trả file tên `avatar-*`.
 - **Đổi nhánh git** lúc server đang chạy `npm run dev`: server tự khởi động lại và từ chối kết nối vài giây.
+- **Điều khiển phòng họp chỉ có tác dụng trong khung Jitsi nhúng trong trang.** Trên `meet.jit.si`, app không cấp được quyền chủ phòng; khung nhúng bị ngắt sau khoảng 5 phút. Người họp ở tab Jitsi riêng thì giảng viên phải đăng nhập làm chủ phòng trên Jitsi. Muốn bỏ hết giới hạn này thì dùng Jitsi tự cài hoặc 8x8 JaaS có JWT (người dùng chưa chọn hướng này).
+- **Trạng thái khóa phòng họp** lưu trong `Meeting.controls`; danh sách người đang trong phòng chỉ nằm trong bộ nhớ server (khởi động lại thì client tự vào lại khi kết nối lại).
