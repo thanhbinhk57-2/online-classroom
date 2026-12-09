@@ -3,7 +3,10 @@ import ClassCode from '../components/course/ClassCode';
 import { useSelector } from 'react-redux';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import api, { errorMessage } from '../api/client';
-import { Alert, Loading, ProgressBar, Tabs } from '../components/ui';
+import {
+  Alert, ErrorState, ProgressBar, Skeleton, Tabs,
+} from '../components/ui';
+import MembersList from '../components/course/MembersList';
 import CourseEditForm from '../components/course/CourseEditForm';
 import MaterialsTab from '../components/course/MaterialsTab';
 import AssignmentsTab from '../components/course/AssignmentsTab';
@@ -12,12 +15,27 @@ import ChannelsView from '../components/course/ChannelsView';
 import FilesTab from '../components/course/FilesTab';
 import MeetingsTab from '../components/course/MeetingsTab';
 import { useCourseRoom, useSocketEvent } from '../realtime/SocketProvider';
-import { CourseTile } from '../components/CourseCard';
+import { courseColor, courseInitials } from '../components/CourseCard';
 import {
-  Hourglass, Lock, LockOpen, Pencil, Trash2, UserRound,
+  BookOpen, ClipboardList, FolderOpen, Hourglass, Lock, LockOpen, MessagesSquare, Pencil, Trash2,
+  UserRound, UsersRound, Video,
 } from 'lucide-react';
 
-const BOARD_BTN = 'btn bg-white/10 text-white ring-1 ring-inset ring-white/15 hover:bg-white/20';
+// Nút trên bìa lớp (nền màu): trắng trong suốt
+const COVER_BTN = 'btn bg-white/15 text-white ring-1 ring-inset ring-white/25 hover:bg-white/25';
+
+function CourseDetailSkeleton() {
+  return (
+    <div role="status" aria-label="Đang tải lớp học">
+      <div className="card mb-5 overflow-hidden">
+        <Skeleton className="h-36 rounded-none" />
+        <div className="space-y-2 p-5"><Skeleton className="h-4 w-1/2" /><Skeleton className="h-4 w-1/3" /></div>
+      </div>
+      <Skeleton className="mb-5 h-10 w-full max-w-xl" />
+      <Skeleton className="h-48 w-full rounded-2xl" />
+    </div>
+  );
+}
 
 export default function CourseDetail() {
   const { id } = useParams();
@@ -88,8 +106,8 @@ export default function CourseDetail() {
     }
   };
 
-  if (error) return <Alert>{error}</Alert>;
-  if (!data) return <Loading />;
+  if (error) return <ErrorState message={error} onRetry={load} />;
+  if (!data) return <CourseDetailSkeleton />;
 
   const { course, canManage, enrolled, progress } = data;
   const canView = canManage || enrolled;
@@ -105,7 +123,7 @@ export default function CourseDetail() {
     await load();
   });
   const unenroll = () => {
-    if (!window.confirm('Hủy ghi danh khóa học này? Tiến độ học sẽ bị xóa.')) return;
+    if (!window.confirm('Rời lớp này? Tiến độ học của bạn trong lớp sẽ bị xóa.')) return;
     run(async () => {
       await api.delete(`/courses/${id}/enroll`);
       await load();
@@ -127,20 +145,22 @@ export default function CourseDetail() {
     setData((d) => ({ ...d, completedMaterials, progress: p }));
 
   const tabs = [
-    { key: 'posts', label: 'Bài đăng' },
-    { key: 'files', label: 'Tệp' },
-    { key: 'materials', label: `Tài liệu (${course.materials.length})` },
-    { key: 'assignments', label: `Bài tập (${assignments.length})` },
-    { key: 'meetings', label: 'Lịch họp' },
+    { key: 'posts', label: 'Bảng tin', icon: MessagesSquare },
+    { key: 'materials', label: `Tài liệu (${course.materials.length})`, icon: BookOpen },
+    { key: 'assignments', label: `Bài tập (${assignments.length})`, icon: ClipboardList },
+    { key: 'meetings', label: 'Lịch họp', icon: Video },
+    { key: 'files', label: 'Tệp', icon: FolderOpen },
   ];
+  if (!canManage) tabs.push({ key: 'members', label: 'Thành viên', icon: UsersRound });
   if (canManage) {
     tabs.push({
       key: 'students',
+      icon: UsersRound,
       label: (
         <>
           Sinh viên ({data.studentCount ?? 0})
           {data.requestCount > 0 && (
-            <span className="ml-1.5 rounded-full bg-chalk px-1.5 py-px text-xs font-semibold text-board" title={`${data.requestCount} yêu cầu tham gia đang chờ duyệt`}>
+            <span className="ml-1.5 rounded-full bg-chalk px-1.5 py-px text-xs font-semibold text-slate-900" title={`${data.requestCount} yêu cầu tham gia đang chờ duyệt`}>
               {data.requestCount}
             </span>
           )}
@@ -165,61 +185,65 @@ export default function CourseDetail() {
           </div>
         ) : (
           <>
-            {/* Đầu trang lớp như mặt bảng đen, có gờ để phấn ở dưới */}
-            <div className="bg-board px-5 pb-6 pt-5 text-white sm:px-6">
+            {/* Đầu trang lớp như bìa vở: màu riêng của lớp, kẻ ô ly */}
+            <div className="notebook relative px-5 pb-6 pt-5 text-white sm:px-7 sm:pt-6" style={{ backgroundColor: courseColor(course._id) }}>
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div className="flex min-w-0 flex-1 items-start gap-4">
-                  <CourseTile course={course} size="lg" />
+                  <span className="hidden h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white text-xl font-bold shadow-sm sm:flex" style={{ color: courseColor(course._id) }} aria-hidden="true">
+                    {courseInitials(course.title)}
+                  </span>
                   <div className="min-w-0">
-                    <p className="text-sm text-chalk">{course.category?.name || 'Chưa phân loại'}</p>
-                    <h1 className="mt-0.5 text-2xl font-bold leading-tight tracking-tight sm:text-[1.75rem]">{course.title}</h1>
-                    <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-white/70">
-                      <span className="inline-flex items-center gap-1.5"><UserRound className="h-3.5 w-3.5" />{course.teacher?.name}</span>
+                    <p className="text-sm font-medium text-white/85">{course.category?.name || 'Chưa phân loại'}</p>
+                    <h1 className="mt-0.5 text-[1.65rem] font-bold leading-tight tracking-tight sm:text-[2rem]">{course.title}</h1>
+                    <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-white/85">
+                      <span className="inline-flex items-center gap-1.5"><UserRound className="h-4 w-4" />{course.teacher?.name}</span>
                       <span className="inline-flex items-center gap-1.5">
-                        <span className={`h-1.5 w-1.5 rounded-full ${course.isOpen ? 'bg-green-400' : 'bg-white/40'}`} />
+                        {course.isOpen ? <LockOpen className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
                         {course.isOpen ? 'Đang mở ghi danh' : 'Đã đóng ghi danh'}
                       </span>
+                      {data.studentCount != null && (
+                        <span className="inline-flex items-center gap-1.5"><UsersRound className="h-4 w-4" />{data.studentCount} sinh viên</span>
+                      )}
                     </p>
                   </div>
                 </div>
                 <div className="flex shrink-0 flex-wrap gap-2">
                   {canManage && (
                     <>
-                      <button type="button" className={BOARD_BTN} onClick={() => setEditing(true)} disabled={busy}>
+                      <button type="button" className={COVER_BTN} onClick={() => setEditing(true)} disabled={busy}>
                         <Pencil className="h-4 w-4" /> Sửa
                       </button>
-                      <button type="button" className={BOARD_BTN} onClick={toggleOpen} disabled={busy}>
+                      <button type="button" className={COVER_BTN} onClick={toggleOpen} disabled={busy}>
                         {course.isOpen ? <Lock className="h-4 w-4" /> : <LockOpen className="h-4 w-4" />}
                         {course.isOpen ? 'Đóng ghi danh' : 'Mở ghi danh'}
                       </button>
-                      <button type="button" className="btn bg-red-500/90 text-white hover:bg-red-500" onClick={remove} disabled={busy}>
-                        <Trash2 className="h-4 w-4" /> Xóa
+                      <button type="button" className="btn bg-white font-semibold text-red-700 hover:bg-red-50" onClick={remove} disabled={busy}>
+                        <Trash2 className="h-4 w-4" /> Xóa lớp
                       </button>
                     </>
                   )}
                   {isStudent && enrolled && (
-                    <button type="button" className={BOARD_BTN} onClick={unenroll} disabled={busy}>Hủy ghi danh</button>
+                    <button type="button" className={COVER_BTN} onClick={unenroll} disabled={busy}>Rời lớp</button>
                   )}
                   {isStudent && !enrolled && data.pendingRequest && (
                     <>
-                      <span className="inline-flex items-center gap-1.5 rounded-lg bg-chalk/15 px-3 py-2 text-sm font-medium text-chalk">
+                      <span className="inline-flex items-center gap-1.5 rounded-xl bg-chalk px-3 py-2 text-sm font-semibold text-slate-900">
                         <Hourglass className="h-4 w-4" /> Đang chờ duyệt
                       </span>
-                      <button type="button" className={BOARD_BTN} onClick={cancelRequest} disabled={busy}>Hủy yêu cầu</button>
+                      <button type="button" className={COVER_BTN} onClick={cancelRequest} disabled={busy}>Hủy yêu cầu</button>
                     </>
                   )}
                   {isStudent && !enrolled && !data.pendingRequest && course.isOpen && (
-                    <button type="button" className="btn bg-chalk font-semibold text-board hover:bg-[#F6CF6E]" onClick={enroll} disabled={busy}>
+                    <button type="button" className="btn bg-white font-semibold text-slate-900 hover:bg-chalk-soft" onClick={enroll} disabled={busy}>
                       {data.needsApproval ? 'Xin tham gia' : 'Ghi danh'}
                     </button>
                   )}
                 </div>
               </div>
             </div>
-            <div className="h-2 bg-board-light" />
             {(course.description || canManage || enrolled || actionError) && (
-              <div className="grid gap-4 px-5 py-4 sm:px-6 md:grid-cols-[1fr_auto] md:items-start">
-                <p className="whitespace-pre-line text-slate-700">{course.description || <span className="text-slate-400">Chưa có mô tả.</span>}</p>
+              <div className="grid gap-4 px-5 py-5 sm:px-7 md:grid-cols-[1fr_auto] md:items-start">
+                <p className="max-w-prose whitespace-pre-line leading-relaxed text-slate-700">{course.description || <span className="text-slate-400">Chưa có mô tả.</span>}</p>
                 {(canManage || enrolled) && (
                   <div className="flex flex-col gap-3 md:w-72">
                     {canManage && <ClassCode courseId={id} code={course.code} onChange={(code) => setData((d) => ({ ...d, course: { ...d.course, code } }))} />}
@@ -239,7 +263,7 @@ export default function CourseDetail() {
 
       {canView ? (
         <>
-          <Tabs tabs={tabs} active={tab} onChange={setTab} />
+          <Tabs tabs={tabs} active={tab} onChange={setTab} label="Nội dung lớp học" />
           {tab === 'posts' && <ChannelsView courseId={id} canManage={canManage} activeId={channelId} onSelect={selectChannel} />}
           {tab === 'files' && <FilesTab courseId={id} onOpenChannel={selectChannel} />}
           {tab === 'meetings' && <MeetingsTab courseId={id} canManage={canManage} />}
@@ -267,6 +291,7 @@ export default function CourseDetail() {
               }}
             />
           )}
+          {tab === 'members' && !canManage && <MembersList courseId={id} />}
           {tab === 'students' && canManage && (
             <StudentsTab
               courseId={id}
@@ -279,7 +304,9 @@ export default function CourseDetail() {
           )}
         </>
       ) : (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-white/60 p-8 text-center text-sm text-slate-600">
+        <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-slate-300 bg-white/70 p-8 text-center text-sm text-slate-600">
+          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-600"><Lock className="h-6 w-6" /></span>
+          <p className="max-w-md">
           {isStudent && data.pendingRequest
             ? 'Đã gửi yêu cầu tham gia. Khi giảng viên duyệt, bạn sẽ nhận thông báo và xem được bài đăng, tài liệu, bài tập của lớp.'
             : isStudent && data.needsApproval
@@ -287,6 +314,7 @@ export default function CourseDetail() {
             : isStudent
             ? `Ghi danh để xem ${course.materialCount} tài liệu và ${data.assignmentCount} bài tập của khóa học.`
             : `Khóa học có ${course.materialCount} tài liệu và ${data.assignmentCount} bài tập. Chỉ giảng viên phụ trách và sinh viên đã ghi danh mới xem được nội dung.`}
+          </p>
         </div>
       )}
     </div>

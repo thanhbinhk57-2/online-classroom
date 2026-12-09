@@ -4,7 +4,8 @@ import { initials } from '../utils/format';
 import { useSocket } from '../realtime/SocketProvider';
 import { OFFLINE, statusInfo } from '../utils/presence';
 
-const COLORS = ['bg-brand-500', 'bg-emerald-500', 'bg-amber-500', 'bg-rose-500', 'bg-sky-500', 'bg-violet-500', 'bg-teal-500'];
+// Đủ tương phản với chữ trắng (WCAG AA)
+const COLORS = ['bg-brand-600', 'bg-emerald-700', 'bg-amber-700', 'bg-rose-600', 'bg-sky-700', 'bg-violet-600', 'bg-teal-700'];
 
 const colorOf = (key = '') => COLORS[[...String(key)].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
 

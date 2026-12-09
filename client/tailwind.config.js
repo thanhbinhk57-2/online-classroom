@@ -6,28 +6,52 @@ export default {
       fontFamily: {
         sans: ['"Be Vietnam Pro"', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
       },
+      // Chữ lớn hơn mặc định một bậc để mọi lứa tuổi đọc dễ: sm = 15px, xs = 13px
+      fontSize: {
+        xs: ['0.8125rem', { lineHeight: '1.15rem' }],
+        sm: ['0.9375rem', { lineHeight: '1.4rem' }],
+      },
       colors: {
-        // Xanh bảng phấn: màu chủ đạo của nút, liên kết, tab đang chọn
+        // Xanh mực bút bi: màu chủ đạo của nút, liên kết, mục đang chọn
         brand: {
-          50: '#EDF7F2',
-          100: '#D3ECE0',
-          200: '#A8D7C2',
-          300: '#73BC9E',
-          400: '#3F9C7B',
-          500: '#228163',
-          600: '#1A6B53',
-          700: '#155745',
-          800: '#124638',
-          900: '#0F3A2F',
-          950: '#09231C',
+          50: '#EEF3FF',
+          100: '#DCE6FE',
+          200: '#BCCEFC',
+          300: '#8EAEF8',
+          400: '#5B87F0',
+          500: '#3566E2',
+          600: '#2451C8',
+          700: '#1F42A3',
+          800: '#1E3A84',
+          900: '#1D3369',
+          950: '#142042',
         },
-        // Nền thanh điều hướng (mặt bảng) và vàng phấn cho điểm nhấn
-        board: { DEFAULT: '#16302A', light: '#1F3F37' },
-        chalk: { DEFAULT: '#F2C14E', soft: '#FBF0CF' },
-        canvas: '#F3F5F4',
+        // Xanh than của bìa vở (khung đăng nhập) và vàng bút dạ quang cho điểm nhấn
+        board: { DEFAULT: '#16244A', light: '#22336A' },
+        chalk: { DEFAULT: '#FFD45C', soft: '#FFF3C4' },
+        // Nền giấy
+        canvas: '#F5F7FB',
+        line: '#E4E9F2',
+      },
+      borderRadius: {
+        xl: '0.875rem',
+        '2xl': '1.125rem',
       },
       boxShadow: {
-        pop: '0 12px 32px -8px rgb(16 40 33 / 0.22), 0 2px 6px rgb(16 40 33 / 0.08)',
+        pop: '0 16px 40px -12px rgb(22 36 74 / 0.25), 0 2px 6px rgb(22 36 74 / 0.06)',
+        lift: '0 6px 20px -10px rgb(22 36 74 / 0.22)',
+      },
+      keyframes: {
+        'page-in': {
+          from: { opacity: '0', transform: 'translateY(6px)' },
+          to: { opacity: '1', transform: 'none' },
+        },
+        shimmer: {
+          '100%': { transform: 'translateX(100%)' },
+        },
+      },
+      animation: {
+        'page-in': 'page-in 0.22s ease-out',
       },
     },
   },
