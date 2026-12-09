@@ -1,6 +1,6 @@
 # Tiếp tục dự án Online Classroom trên máy khác
 
-Ghi chú lúc 22:35 ngày 08/12/2026. Toàn bộ code đã được push lên GitHub, và `main` đã gộp hết từ `dev`. Trên máy cũ không còn thay đổi nào chưa push.
+Ghi chú lúc 22:35 ngày 08/12/2026, cập nhật lúc 12:45 ngày 09/12/2026. Toàn bộ code đã được push lên GitHub, và `main` đã gộp hết từ `dev`. Trên máy cũ không còn thay đổi nào chưa push.
 
 > File này có trong repo để clone về là đọc được ngay. Lịch sử chat, ghi nhớ của Claude và bản sao CSDL **không** được đưa lên repo, vì repo đang public. Các mục đó nằm trong file `claude-backup-online-classroom.zip`, phải chuyển sang máy mới bằng cách khác (USB, Drive...). Không có file zip thì bỏ qua mục 1, mục 2 và cách B ở mục 4.
 
@@ -9,7 +9,7 @@ Ghi chú lúc 22:35 ngày 08/12/2026. Toàn bộ code đã được push lên Gi
 | Mục | Nội dung |
 |---|---|
 | `TIEP-TUC.md` | File này |
-| `sessions/12e7e76b-….jsonl` | **Đoạn chat chính với Claude Code**, gồm giai đoạn 2 và 3, đến hết hôm nay |
+| `sessions/12e7e76b-….jsonl` | **Đoạn chat chính với Claude Code**, gồm giai đoạn 2 và 3, nhập tài khoản từ Excel và thiết kế lại giao diện (đến trưa 09/12) |
 | `sessions/8c13e7db-….jsonl` | Phiên bị mất chiều 08/12: plan 8 tính năng, phía server |
 | `memory/` | Ghi nhớ của Claude cho dự án này. Hiện có một quy tắc: commit đứng tên Viluoicode, không có dòng co-author Anthropic |
 | `data/online-classroom.archive.gz` | Bản sao CSDL demo trên máy cũ (lệnh `mongodump`), tài khoản `@example.com` |
@@ -32,7 +32,7 @@ Ghi chú lúc 22:35 ngày 08/12/2026. Toàn bộ code đã được push lên Gi
 ## 3. Trạng thái dự án
 
 - **Repo:** https://github.com/thanhbinhk57-2/online-classroom
-- **Nhánh:** `main` (`2e76232`) và `dev` (`9e7a084`) có cùng nội dung.
+- **Nhánh:** `main` (`09d3745`) và `dev` (`4612e1c`) có cùng nội dung (cập nhật trưa 09/12).
 - **Quy trình làm việc:**
   1. Tạo nhánh `feature/...` từ `dev`.
   2. Mở PR vào `dev`; người dùng tự merge trên GitHub.
@@ -53,8 +53,30 @@ Ghi chú lúc 22:35 ngày 08/12/2026. Toàn bộ code đã được push lên Gi
 | #8, #9 | **Thêm sinh viên vào lớp** (tìm theo tên hoặc email, dán nhiều email), **link mời** `/join/<mã>`, xóa sinh viên khỏi lớp |
 | #10, #11 | README và báo cáo bổ sung cho giai đoạn 3: chương 6, PDF 21 trang |
 | #12, #13 | **Tài khoản do admin cấp, khách chờ duyệt** (xem bên dưới) |
+| #14, #15 | Thêm `docs/TIEP-TUC.md` (ghi chú này) vào repo |
+| #16, #17 | Báo cáo bổ sung: mục 6.4 về khách chờ duyệt, Hình 16–18, PDF 25 trang |
+| #19, #20 | **Nhập tài khoản từ Excel** cho admin (xem bên dưới) |
+| #21, #22 | **Thiết kế lại giao diện** "vở ô ly": Trang chủ tổng quan, trang Bài tập, trang Thông báo (xem bên dưới) |
 
-### Tính năng mới nhất (PR #12): tài khoản do admin cấp, khách chờ duyệt
+### Thiết kế lại giao diện (PR #21, mới nhất)
+
+- **Chỉ đổi frontend**, backend giữ nguyên. Mọi trang mới chỉ dùng API sẵn có.
+- **Điều hướng:** Trang chủ (`/home`, trang mặc định sau đăng nhập), Lớp học, Lịch, Bài tập (`/assignments`), Tin nhắn, Thông báo (`/notifications`). Sinh viên thêm *Điểm số*; admin thêm *Người dùng*, *Danh mục* và không có mục Bài tập.
+  - Máy tính: thanh bên có chữ; máy tính bảng: thanh biểu tượng; điện thoại: thanh tab 5 mục ở đáy, chuông thông báo trên thanh trên, mục phụ trong menu tài khoản.
+- **Màu và kiểu:** xanh mực `brand`, nền `canvas`, viền `line`, vàng `chalk`, xanh than `board` (khung đăng nhập). Bìa lớp kẻ ô ly là class `notebook` trong `index.css`. Chữ cơ bản 15px.
+- **Trang Chủ:** câu tóm tắt việc trong ngày, bài tập cần làm (giảng viên: bài chờ chấm), lịch họp 14 ngày tới, lớp học, thông báo mới.
+- **Bài tập:** hook `useMyAssignments` gọi `/courses/mine` rồi `/courses/:id/assignments` từng lớp. Trạng thái: `todo`, `overdue`, `submitted`, `graded` (sinh viên); `toGrade`, `upcoming`, `done` (giảng viên).
+- **Tab Thành viên** (sinh viên, chỉ xem) trong trang lớp, dùng `/courses/:id/members`.
+- **Component dùng chung** trong `client/src/components/ui.jsx`: `PageHeader`, `Section`, `Tabs`, `Segmented`, `Skeleton*`, `Empty`, `ErrorState`. File mới: `AssignmentRow`, `NotificationItem`, `ClassesSwitch`, `course/MembersList`, `hooks/useDismiss`, `hooks/useMyAssignments`, `pages/Home`, `pages/Assignments`, `pages/Notifications`.
+- Đã chụp 19 trang × 3 cỡ màn hình bằng `tools/uirev.js`, không lỗi console.
+
+### Nhập tài khoản từ Excel (PR #19)
+
+- Trang *Người dùng* → *Nhập từ Excel*: tải file mẫu, chọn file `.xlsx` (tối đa 2MB, 200 dòng), *Kiểm tra file* để xem dòng hợp lệ và dòng bỏ qua kèm lý do, rồi *Tạo N tài khoản*. Tạo xong tải danh sách mật khẩu ban đầu dạng CSV.
+- API: `GET /api/users/import/template`, `POST /api/users/import?dryRun=1`. Mã chính: `server/src/services/userImport.js`, `client/src/components/admin/ImportUsers.jsx`.
+- **Test:** 28/28 test API qua.
+
+### Tài khoản do admin cấp, khách chờ duyệt (PR #12)
 
 - **Đuôi email của trường:** đặt bằng biến `ORG_EMAIL_DOMAINS` trong `server/.env`, mặc định `classroom.edu.vn`, nhiều đuôi cách nhau dấu phẩy.
 - **Admin cấp tài khoản** sinh viên / giảng viên ở trang *Người dùng* → *Cấp tài khoản*: mật khẩu được tạo sẵn, có nút sao chép thông tin để gửi.
@@ -69,15 +91,7 @@ Ghi chú lúc 22:35 ngày 08/12/2026. Toàn bộ code đã được push lên Gi
   - `server/src/utils/orgDomain.js`, model `JoinRequest`;
   - hàm `requestToJoin` và các API `/requests` trong `courseController.js`;
   - `AdminUsers.jsx`, `JoinClass.jsx`, `StudentsTab.jsx`, `MyCourses.jsx`, `CourseDetail.jsx`, `Register.jsx`.
-- **Test:** 26/26 test API qua (sau khi thêm nhập Excel: 28/28).
-
-### Nhập tài khoản từ Excel (09/12)
-
-- Ở trang *Người dùng* → *Nhập từ Excel*: tải file mẫu, chọn file `.xlsx`, bấm *Kiểm tra file* để xem trước (chưa tạo gì), rồi *Tạo N tài khoản*.
-- Cột nhận diện theo tiêu đề, không phân biệt dấu: Họ tên, Email, Vai trò, Mật khẩu. Tối đa 200 dòng mỗi lần. Mật khẩu để trống thì hệ thống tự tạo.
-- Dòng lỗi bị bỏ qua kèm lý do: thiếu họ tên, email sai, trùng email trong file, email đã có tài khoản, vai trò lạ, mật khẩu dưới 6 ký tự.
-- Tạo xong, bấm *Tải danh sách mật khẩu (.csv)*. Danh sách chỉ hiện một lần.
-- **Phần mã liên quan:** `server/src/services/userImport.js`, route `/api/users/import` trong `userRoutes.js`, `client/src/components/admin/ImportUsers.jsx`.
+- **Test:** lúc đó 26/26 test API qua.
 
 ## 4. Chạy dự án trên máy mới
 
@@ -134,7 +148,12 @@ cp -r data/uploads/. <thư-mục-dự-án>/server/uploads/
 ### Kiểm thử và thử nhiều người cùng lúc
 
 - `cd server && npm test`: mong đợi **28/28** test qua. Test dùng CSDL riêng `online-classroom-test`.
-- Thử nhiều người không cần deploy: mỗi trình duyệt (hoặc cửa sổ ẩn danh) là một người, ví dụ Chrome thường, Chrome ẩn danh và Edge. Các tab trong cùng một trình duyệt dùng chung một tài khoản.
+- **Thử nhiều người không cần deploy.** Mọi tài khoản dùng chung một backend và một CSDL trên máy bạn, nên lớp, bài đăng, tin nhắn tự đồng bộ giữa các cửa sổ.
+  - **Mỗi tài khoản một trình duyệt hoặc một cửa sổ ẩn danh**, ví dụ Chrome thường cho giảng viên, cửa sổ ẩn danh cho sinh viên, Edge cho khách. Token đăng nhập lưu trong `localStorage` của trình duyệt, nên 2 tab trong cùng một trình duyệt luôn là **cùng một người**: đăng nhập tài khoản thứ hai ở tab mới thì tab cũ cũng thành tài khoản đó.
+  - **Mọi cửa sổ mở cùng một địa chỉ** `http://localhost:5173`. Cổng khác (ví dụ 5175 của các script thử) là server khác, CSDL khác, nên không thấy lớp của nhau.
+  - **Tài khoản phải đang mở** (không bị khóa ở trang *Người dùng*). Email ngoài đuôi `ORG_EMAIL_DOMAINS` là khách: nhập mã lớp xong chỉ ở trạng thái *Đang chờ duyệt* cho tới khi giảng viên bấm Duyệt ở tab *Sinh viên*.
+  - Các bước: giảng viên mở lớp, xem **mã lớp** ở đầu trang lớp (hoặc *Sao chép link mời*) → sinh viên ở cửa sổ khác vào *Lớp học* → *Tham gia bằng mã* → nhập mã. Email của trường vào ngay; khách chờ duyệt.
+- **GitHub Pages (github.io) không chạy được dự án này**: Pages chỉ phục vụ file tĩnh, không chạy được Node/Express, MongoDB hay Socket.IO. Chỉ cần deploy khi người ở máy khác ngoài mạng của bạn cần vào; khi đó đưa backend lên Render / Railway / VPS, CSDL lên MongoDB Atlas, frontend lên Vercel / Netlify (hoặc chính backend phục vụ `client/dist`).
 - Thử với điện thoại cùng wifi: chạy `npx vite --host` trong `client`, rồi mở `http://<IP máy>:5173`.
 - Link mời lấy theo tên miền đang mở. Chỉ cần deploy khi người ở ngoài mạng của bạn cần vào.
 
@@ -145,6 +164,8 @@ cp -r data/uploads/. <thư-mục-dự-án>/server/uploads/
   - bảng API, bảng socket, bảng CSDL, phần bảo mật, kiểm thử 26/26, hạn chế, kết luận;
   - Hình 13 chụp lại vì dòng cuối trang đăng nhập đã đổi;
   - PDF in lại, 25 trang.
+- [ ] **Báo cáo bổ sung chưa có** phần nhập tài khoản từ Excel (PR #19) và giao diện mới (PR #21). Hình trong `docs/img` vẫn là giao diện cũ (tông bảng phấn xanh lá), cần chụp lại rồi in lại PDF.
+- [ ] **`docs/TIEP-TUC.md` trong repo** là bản cũ hơn file này (chưa có PR #19–#22). Muốn đồng bộ thì chép file này vào repo rồi mở PR.
 - [ ] **Trang bìa báo cáo bổ sung:** thêm họ tên, MSSV, giảng viên vào khối `<section class="cover">`.
 - [ ] **Thử tay** với 2 hoặc 3 trình duyệt:
   - gọi video trong chat (chuông, nút Trả lời, vào phòng Jitsi);
@@ -161,9 +182,14 @@ Các script chỉ cần Node 24 và Chrome. Chúng điều khiển Chrome headle
 | `shots.js`, `shots2.js` | Chụp hình cho báo cáo vào `docs/img`. Lệnh: `node tools/shots2.js <thư-mục-client> <docs/img> <thư-mục-profile-tạm>` |
 | `review.js` | Chụp nhanh nhiều trang để tự xem lại giao diện. Lệnh: `node tools/review.js <thư-mục-ảnh> [lọc]`. Đổi cổng frontend bằng biến môi trường `WEB` |
 | `rseed.js`, `mkflow.js`, `flowpages.txt` | Chạy thử luồng khách chờ duyệt trên CSDL riêng `online-classroom-review`, với backend cổng 5011 và frontend cổng 5175 |
+| `vite.review.config.js` | Cấu hình Vite tạm: cổng 5175, chuyển `/api` sang backend 5011. Chép vào `client/` khi cần, chạy `npx vite --config vite.review.config.js`, xong thì xóa (đừng commit). Backend thử: `PORT=5011 MONGO_URI=mongodb://127.0.0.1:27017/online-classroom-review node server.js` trong `server/` |
 | `rep.js` | Thay chuỗi trong file: `node rep.js <file> <patch>`, patch gồm các khối `<<<<`, `====`, `>>>>`. Dùng vì máy không có Python |
 | `pdfpages.js` | Chụp từng trang PDF để kiểm tra ngắt trang |
 | `smoke.js` | Giả lập 2 người dùng qua Socket.IO để kiểm tra realtime |
+| `uiseed.js` | Tạo dữ liệu thử phong phú (4 lớp, bài tập quá hạn / sắp hạn / đã chấm, buổi họp đang diễn ra, thông báo) trong CSDL `online-classroom-review`. Tài khoản `student@classroom.edu.vn` / `student123`, `teacher@classroom.edu.vn` / `teacher123`, `admin@classroom.edu.vn` / `admin123`. In ra ID lớp `c1` |
+| `uirev.js` | Chụp 19 trang với 3 vai trò, in lỗi console. Lệnh: `C1=<id lớp> node tools/uirev.js <thư-mục-ảnh> [lọc] [desktop|mobile|tablet|both|all]` |
+| `kbd.js` | Bấm Tab trên Trang chủ và chụp để kiểm tra viền focus |
+| `mm.ps1` | Ghép vài ảnh điện thoại cạnh nhau: `powershell -File mm.ps1 -dir <thư-mục> -out <file.jpg> -names "a,b,c"` |
 
 **Trước khi chạy trên máy mới:**
 - Sửa các ID và mã lớp ở đầu file (`COURSE`, `DIRECT`, `COURSE2`, `CODE2`). Seed lại thì ID khác.
