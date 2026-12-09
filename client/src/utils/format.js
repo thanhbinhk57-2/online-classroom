@@ -42,3 +42,19 @@ export const initials = (name = '') =>
   name.trim().split(/\s+/).slice(-2).map((w) => w[0]?.toUpperCase() || '').join('') || '?';
 
 export const sameDay = (a, b) => new Date(a).toDateString() === new Date(b).toDateString();
+
+// Nhãn hạn nộp dễ hiểu: "Hạn hôm nay, 23:59", "Còn 3 ngày", "Quá hạn 2 ngày"
+export const dueLabel = (value, now = new Date()) => {
+  const d = new Date(value);
+  const startOf = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const days = Math.round((startOf(d) - startOf(now)) / 86400000);
+  const time = formatTime(d);
+  if (d < now) {
+    if (days === 0) return `Quá hạn từ ${time} hôm nay`;
+    return `Quá hạn ${-days} ngày`;
+  }
+  if (days === 0) return `Hạn hôm nay, ${time}`;
+  if (days === 1) return `Hạn ngày mai, ${time}`;
+  if (days < 7) return `Còn ${days} ngày, hạn ${time} ${d.toLocaleDateString('vi-VN', { weekday: 'long' })}`;
+  return `Hạn ${d.toLocaleDateString('vi-VN', { day: 'numeric', month: 'numeric' })}, ${time}`;
+};

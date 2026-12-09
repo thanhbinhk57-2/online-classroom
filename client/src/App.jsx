@@ -21,6 +21,9 @@ import CallRoom from './pages/CallRoom';
 import Search from './pages/Search';
 import Profile from './pages/Profile';
 import JoinClass from './pages/JoinClass';
+import Home from './pages/Home';
+import Assignments from './pages/Assignments';
+import Notifications from './pages/Notifications';
 import RealtimeBridge from './realtime/RealtimeBridge';
 import Toaster from './components/Toaster';
 
@@ -36,11 +39,13 @@ export default function App() {
 
   const routes = (
         <Routes>
-          <Route path="/" element={<Navigate to={token ? '/courses' : '/login'} replace />} />
-          <Route path="/login" element={token ? <Navigate to="/courses" replace /> : <Login />} />
-          <Route path="/register" element={token ? <Navigate to="/courses" replace /> : <Register />} />
+          <Route path="/" element={<Navigate to={token ? '/home' : '/login'} replace />} />
+          <Route path="/login" element={token ? <Navigate to="/home" replace /> : <Login />} />
+          <Route path="/register" element={token ? <Navigate to="/home" replace /> : <Register />} />
 
           <Route element={<ProtectedRoute />}>
+            <Route path="/home" element={<Home />} />
+            <Route path="/notifications" element={<Notifications />} />
             <Route path="/courses" element={<CourseList />} />
             <Route path="/courses/:id" element={<CourseDetail />} />
             <Route path="/chat" element={<Chat />} />
@@ -53,6 +58,7 @@ export default function App() {
           </Route>
           <Route element={<ProtectedRoute roles={['teacher', 'student']} />}>
             <Route path="/my-courses" element={<MyCourses />} />
+            <Route path="/assignments" element={<Assignments />} />
           </Route>
           <Route element={<ProtectedRoute roles={['student']} />}>
             <Route path="/grades" element={<MyGrades />} />
