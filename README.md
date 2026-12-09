@@ -84,7 +84,7 @@ Dữ liệu tạo trước giai đoạn 2 vẫn dùng được: kênh **Chung** 
 
 ```bash
 cd server
-npm test                    # 26 test API; dùng CSDL riêng online-classroom-test (đổi bằng MONGO_URI_TEST)
+npm test                    # 28 test API; dùng CSDL riêng online-classroom-test (đổi bằng MONGO_URI_TEST)
 ```
 
 ### Tài khoản demo
@@ -122,6 +122,7 @@ Frontend có thêm `client/.env` với `VITE_API_URL` — chỉ cần khi fronte
 - 3 vai trò Admin, Teacher, Student; phân quyền ở backend (`protect`, `authorize`) và frontend (`ProtectedRoute`).
 - Tài khoản bị khóa không đăng nhập hay gọi API được (frontend tự đăng xuất).
 - **Tài khoản do quản trị viên cấp** (giống tài khoản tổ chức của Teams): admin tạo tài khoản sinh viên / giảng viên ở trang *Người dùng*, đặt mật khẩu ban đầu và sao chép thông tin để gửi cho người dùng.
+- **Nhập tài khoản từ Excel**: admin tải file mẫu, điền các cột Họ tên, Email, Vai trò, Mật khẩu (tối đa 200 dòng), bấm *Kiểm tra file* để xem trước dòng hợp lệ và dòng bị bỏ qua kèm lý do (trùng email, email đã có, thiếu họ tên…), rồi *Tạo tài khoản*. Mật khẩu để trống thì hệ thống tự tạo; tạo xong tải được danh sách mật khẩu ban đầu dạng CSV.
 - Trang *Đăng ký* chỉ tạo **tài khoản khách** (sinh viên, email ngoài trường). Không tự đăng ký được tài khoản giảng viên hay email có đuôi của trường. Admin được tạo bằng script seed.
 
 **Giảng viên**: CRUD khóa học của mình, mở/đóng ghi danh; **thêm sinh viên vào lớp** bằng tên hoặc email, gửi **link mời**, xóa sinh viên khỏi lớp; đăng tài liệu (file PDF/Office/ZIP…, link video, bài đọc); tạo/sửa/xóa bài tập; xem sinh viên ghi danh kèm tiến độ; xem bài nộp và chấm điểm kèm nhận xét.
@@ -197,6 +198,8 @@ Base URL `http://localhost:5000`. Các API (trừ Public) cần header `Authoriz
 | GET | `/api/auth/me` | Người dùng hiện tại | Đăng nhập |
 | GET | `/api/users?role=` | Danh sách người dùng | Admin |
 | POST | `/api/users` | Cấp tài khoản (`{ name, email, role: student \| teacher, password }`) | Admin |
+| POST | `/api/users/import?dryRun=1` | Nhập tài khoản từ file Excel (multipart `file` .xlsx, tối đa 200 dòng). `dryRun=1` chỉ kiểm tra; trả về `valid`, `skipped` (kèm lý do) và `created` (kèm mật khẩu ban đầu) | Admin |
+| GET | `/api/users/import/template` | Tải file Excel mẫu | Admin |
 | PATCH | `/api/users/:id/status` | Khóa / mở khóa (`{ isActive }`) | Admin |
 | GET | `/api/categories` | Danh sách danh mục | Public |
 | POST / PUT / DELETE | `/api/categories[/:id]` | CRUD danh mục | Admin |

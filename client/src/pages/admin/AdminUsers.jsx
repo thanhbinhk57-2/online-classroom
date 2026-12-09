@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Check, Copy, Dices, UserPlus } from 'lucide-react';
+import {
+  Check, Copy, Dices, FileSpreadsheet, UserPlus,
+} from 'lucide-react';
 import api, { errorMessage } from '../../api/client';
 import { ROLE_LABEL } from '../../utils/format';
 import { Alert, Empty, Loading, PageHeader } from '../../components/ui';
+import ImportUsers from '../../components/admin/ImportUsers';
 
 // Mật khẩu tạm 10 ký tự, bỏ các ký tự dễ nhầm (0/O, 1/l/I)
 const CHARS = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -115,20 +118,21 @@ export default function AdminUsers() {
   const [users, setUsers] = useState(null);
   const [error, setError] = useState('');
   const [pending, setPending] = useState(null);
-  const [creating, setCreating] = useState(false);
+  const [panel, setPanel] = useState(null); // 'create' | 'import' | null
   const [orgDomains, setOrgDomains] = useState([]);
 
   useEffect(() => {
     api.get('/auth/config').then(({ data }) => setOrgDomains(data.orgDomains || [])).catch(() => {});
   }, []);
 
+  const [reloadKey, setReloadKey] = useState(0);
   useEffect(() => {
     setUsers(null);
     api
       .get('/users', { params: role ? { role } : {} })
       .then(({ data }) => setUsers(data))
       .catch((err) => setError(errorMessage(err)));
-  }, [role]);
+  }, [role, reloadKey]);
 
   const onCreated = (u) => {
     if (!role || role === u.role) setUsers((list) => (list ? [u, ...list] : list));
@@ -158,13 +162,24 @@ export default function AdminUsers() {
           <option value="teacher">Giảng viên</option>
           <option value="admin">Admin</option>
         </select>
-        {!creating && (
-          <button type="button" className="btn-primary" onClick={() => setCreating(true)}>
+        {panel !== 'import' && (
+          <button type="button" className="btn-outline" onClick={() => setPanel('import')}>
+            <FileSpreadsheet className="h-4 w-4" /> Nhập từ Excel
+          </button>
+        )}
+        {panel !== 'create' && (
+          <button type="button" className="btn-primary" onClick={() => setPanel('create')}>
             <UserPlus className="h-4 w-4" /> Cấp tài khoản
           </button>
         )}
       </PageHeader>
-      {creating && <CreateUserForm orgDomains={orgDomains} onCreated={onCreated} onCancel={() => setCreating(false)} />}
+      {panel === 'create' && <CreateUserForm orgDomains={orgDomains} onCreated={onCreated} onCancel={() => setPanel(null)} />}
+      {panel === 'import' && (
+        <ImportUsers
+          onImported={(created) => { if (created.length) setReloadKey((k) => k + 1); }}
+          onCancel={() => setPanel(null)}
+        />
+      )}
       <Alert onClose={() => setError('')}>{error}</Alert>
       {!users ? (
         <Loading />
