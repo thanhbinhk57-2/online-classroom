@@ -132,12 +132,11 @@ cp -r data/uploads/. <thư-mục-dự-án>/server/uploads/
 
 ## 5. Việc còn lại
 
-- [ ] **Báo cáo bổ sung chưa có phần PR #12.** Cần thêm vào `docs/Bao_cao_bo_sung_Cong_tac_Teams.html`:
-  - mục 6.4 về tài khoản do admin cấp và khách chờ duyệt;
-  - bảng API: `GET /auth/config`, `POST /users` và 5 API `/requests`;
-  - bảng socket: `course:requests`; bảng CSDL: `JoinRequest`;
-  - số test đổi thành 26, kèm hình chụp mới;
-  - in lại PDF theo mục 6.
+- [x] **Báo cáo bổ sung đã có phần PR #12** (09/12):
+  - mục 6.4 kèm Hình 16–18;
+  - bảng API, bảng socket, bảng CSDL, phần bảo mật, kiểm thử 26/26, hạn chế, kết luận;
+  - Hình 13 chụp lại vì dòng cuối trang đăng nhập đã đổi;
+  - PDF in lại, 25 trang.
 - [ ] **Trang bìa báo cáo bổ sung:** thêm họ tên, MSSV, giảng viên vào khối `<section class="cover">`.
 - [ ] **Thử tay** với 2 hoặc 3 trình duyệt:
   - gọi video trong chat (chuông, nút Trả lời, vào phòng Jitsi);
