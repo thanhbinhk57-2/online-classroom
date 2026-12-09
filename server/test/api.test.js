@@ -463,3 +463,49 @@ describe('Nhập tài khoản từ Excel', () => {
     assert.equal(again.body.skipped.filter((s) => s.reason === 'Email đã có tài khoản').length, 4);
   });
 });
+
+describe('Điều khiển phòng họp của giảng viên', () => {
+  let meeting; let other;
+
+  before(async () => {
+    const c = await api.post('/api/courses').set(auth(teacher.token)).send({ title: 'Lớp có buổi họp', isOpen: false }).expect(201);
+    await api.post('/api/courses/join').set(auth(student.token)).send({ code: c.body.code }).expect(201);
+    meeting = (await api.post(`/api/courses/${c.body._id}/meetings`).set(auth(teacher.token))
+      .send({ title: 'Ôn tập', startAt: new Date().toISOString(), durationMin: 60 }).expect(201)).body;
+    other = await User.create({ name: 'GV Khác', email: 'gv2@test.vn', password: 'secret1', role: 'teacher' });
+  });
+
+  test('buổi họp mới chưa khóa gì; vào phòng thấy trạng thái khóa', async () => {
+    assert.deepEqual(meeting.controls, { micLocked: false, shareLocked: false });
+    const join = await api.get(`/api/meetings/${meeting._id}/join`).set(auth(student.token)).expect(200);
+    assert.equal(join.body.isModerator, false);
+    assert.deepEqual(join.body.meeting.controls, { micLocked: false, shareLocked: false });
+  });
+
+  test('giảng viên khóa mic / chặn chia sẻ màn hình; giá trị sai bị từ chối', async () => {
+    const r = await api.patch(`/api/meetings/${meeting._id}/controls`).set(auth(teacher.token)).send({ shareLocked: true }).expect(200);
+    assert.deepEqual(r.body.controls, { micLocked: false, shareLocked: true });
+    const r2 = await api.patch(`/api/meetings/${meeting._id}/controls`).set(auth(teacher.token)).send({ micLocked: true }).expect(200);
+    assert.deepEqual(r2.body.controls, { micLocked: true, shareLocked: true });
+    await api.patch(`/api/meetings/${meeting._id}/controls`).set(auth(teacher.token)).send({ micLocked: 'yes' }).expect(400);
+    await api.patch(`/api/meetings/${meeting._id}/controls`).set(auth(teacher.token)).send({}).expect(400);
+    const join = await api.get(`/api/meetings/${meeting._id}/join`).set(auth(student.token)).expect(200);
+    assert.deepEqual(join.body.meeting.controls, { micLocked: true, shareLocked: true });
+  });
+
+  test('giảng viên tắt mic / dừng chia sẻ của sinh viên; thao tác lạ bị từ chối', async () => {
+    await api.post(`/api/meetings/${meeting._id}/moderate`).set(auth(teacher.token)).send({ action: 'mute' }).expect(200);
+    await api.post(`/api/meetings/${meeting._id}/moderate`).set(auth(teacher.token))
+      .send({ action: 'stopShare', userId: String(other._id) }).expect(200);
+    await api.post(`/api/meetings/${meeting._id}/moderate`).set(auth(teacher.token)).send({ action: 'kick' }).expect(400);
+    await api.post(`/api/meetings/${meeting._id}/moderate`).set(auth(teacher.token)).send({ action: 'mute', userId: 'abc' }).expect(400);
+  });
+
+  test('sinh viên và giảng viên lớp khác không điều khiển được', async () => {
+    const otherToken = await login('gv2@test.vn', 'secret1');
+    await api.patch(`/api/meetings/${meeting._id}/controls`).set(auth(student.token)).send({ micLocked: false }).expect(403);
+    await api.post(`/api/meetings/${meeting._id}/moderate`).set(auth(student.token)).send({ action: 'mute' }).expect(403);
+    await api.patch(`/api/meetings/${meeting._id}/controls`).set(auth(otherToken)).send({ micLocked: false }).expect(403);
+    await api.post(`/api/meetings/${meeting._id}/moderate`).set(auth(otherToken)).send({ action: 'mute' }).expect(403);
+  });
+});
