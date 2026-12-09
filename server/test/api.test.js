@@ -376,3 +376,72 @@ describe('Tài khoản do admin cấp, khách phải chờ duyệt', () => {
     assert.equal(left.body.length, 0);
   });
 });
+
+describe('Nhập tài khoản từ Excel', () => {
+  let admin;
+  const ExcelJS = require('exceljs');
+  const xlsx = async (rows, header = ['Họ và tên', 'Email', 'Vai trò', 'Mật khẩu']) => {
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet('Tài khoản');
+    ws.addRow(['Danh sách lớp K15']); // dòng tiêu đề phụ phía trên vẫn đọc được
+    ws.addRow(header);
+    rows.forEach((r) => ws.addRow(r));
+    return Buffer.from(await wb.xlsx.writeBuffer());
+  };
+  before(async () => {
+    admin = { token: await login('admin@test.vn', 'secret1') };
+  });
+
+  test('tải file mẫu; người không phải admin không nhập được', async () => {
+    const tpl = await api.get('/api/users/import/template').set(auth(admin.token)).buffer(true)
+      .parse((res, cb) => { const d = []; res.on('data', (c) => d.push(c)); res.on('end', () => cb(null, Buffer.concat(d))); })
+      .expect(200);
+    assert.equal(tpl.body.slice(0, 2).toString(), 'PK');
+    const file = await xlsx([['A', 'a@test.vn']]);
+    await api.post('/api/users/import').set(auth(teacher.token)).attach('file', file, 'ds.xlsx').expect(403);
+    await api.post('/api/users/import').set(auth(admin.token)).attach('file', Buffer.from('x'), 'ds.csv').expect(400);
+    await api.post('/api/users/import').set(auth(admin.token)).attach('file', Buffer.from('khong phai excel'), 'ds.xlsx').expect(400);
+    const noHeader = await xlsx([['A', 'a@test.vn']], ['Cột 1', 'Cột 2']);
+    const bad = await api.post('/api/users/import').set(auth(admin.token)).attach('file', noHeader, 'ds.xlsx').expect(400);
+    assert.match(bad.body.message, /Họ tên/);
+  });
+
+  test('kiểm tra trước (dryRun) không tạo gì; nhập thật thì tạo dòng hợp lệ, bỏ qua dòng lỗi', async () => {
+    const file = await xlsx([
+      ['Phạm Gia Huy', 'Huy.Pham@test.vn', 'Sinh viên', ''],
+      ['Đặng Thu Lan', 'lan.dang@gmail.com', '', 'matkhau9'],
+      ['Võ Minh Quân', 'quan.vo@test.vn', 'GV', ''],
+      ['Trùng', 'huy.pham@test.vn', 'Sinh viên', ''],
+      ['Đã có', 'an@test.vn', '', ''],
+      ['', 'thieuten@test.vn', '', ''],
+      ['Sai email', 'abc', '', ''],
+      ['Sai vai trò', 'x1@test.vn', 'Admin', ''],
+      ['Mật khẩu ngắn', 'x2@test.vn', '', '123'],
+      [],
+    ]);
+    const check = await api.post('/api/users/import?dryRun=1').set(auth(admin.token)).attach('file', file, 'ds.xlsx').expect(200);
+    assert.equal(check.body.total, 9);
+    assert.deepEqual(check.body.valid.map((v) => [v.email, v.role, v.isGuest]), [
+      ['huy.pham@test.vn', 'student', false], ['lan.dang@gmail.com', 'student', true], ['quan.vo@test.vn', 'teacher', false],
+    ]);
+    assert.deepEqual(check.body.skipped.map((s) => [s.row, s.reason.split(' ')[0]]), [
+      [6, 'Trùng'], [7, 'Email'], [8, 'Thiếu'], [9, 'Email'], [10, 'Vai'], [11, 'Mật'],
+    ]);
+    assert.equal(check.body.created.length, 0);
+    assert.equal(await User.countDocuments({ email: 'huy.pham@test.vn' }), 0);
+
+    const res = await api.post('/api/users/import').set(auth(admin.token)).attach('file', file, 'ds.xlsx').expect(201);
+    assert.equal(res.body.created.length, 3);
+    const huy = res.body.created.find((c) => c.email === 'huy.pham@test.vn');
+    assert.match(huy.password, /^[A-Za-z2-9]{10}$/); // mật khẩu tự tạo
+    await login('huy.pham@test.vn', huy.password);
+    await login('lan.dang@gmail.com', 'matkhau9'); // mật khẩu có trong file
+    const quan = await User.findOne({ email: 'quan.vo@test.vn' });
+    assert.equal(quan.role, 'teacher');
+
+    // nhập lại cùng file: mọi dòng đều đã có tài khoản
+    const again = await api.post('/api/users/import').set(auth(admin.token)).attach('file', file, 'ds.xlsx').expect(201);
+    assert.equal(again.body.created.length, 0);
+    assert.equal(again.body.skipped.filter((s) => s.reason === 'Email đã có tài khoản').length, 4);
+  });
+});
