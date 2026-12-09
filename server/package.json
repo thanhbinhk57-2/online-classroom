@@ -8,6 +8,7 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "seed": "node src/seed.js",
+    "db:check": "node src/scripts/db-check.js",
     "test": "node --test --test-concurrency=1 test/*.test.js"
   },
   "engines": {

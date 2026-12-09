@@ -1,11 +1,14 @@
 /* Tạo dữ liệu demo: XÓA toàn bộ dữ liệu cũ rồi tạo tài khoản, danh mục, khóa học mẫu.
  * Chạy: npm run seed
+ * Chỉ chạy tự do với MongoDB local. MONGO_URI trỏ tới Atlas / máy chủ khác thì bị chặn,
+ * trừ khi đặt ALLOW_REMOTE_SEED=yes (xem docs/ATLAS.md).
  */
 require('dotenv').config();
 const fs = require('fs');
 const path = require('path');
 const mongoose = require('mongoose');
 const connectDB = require('./config/db');
+const { describeMongoUri } = require('./utils/mongoUri');
 const { UPLOAD_DIR } = require('./config/paths');
 const User = require('./models/User');
 const Category = require('./models/Category');
@@ -53,7 +56,31 @@ const daysFromNow = (days) => {
   return d;
 };
 
+const sleep = (ms) => new Promise((r) => { setTimeout(r, ms); });
+
+// Chốt chặn: database dùng chung (Atlas / máy chủ khác) thì không được xóa, trừ khi cho phép rõ ràng
+async function guardRemoteSeed() {
+  const uri = process.env.MONGO_URI;
+  const info = describeMongoUri(uri);
+  if (!uri || !info.valid || info.local) return; // thiếu / sai URI thì connectDB tự báo lỗi
+  const target = `database "${info.dbName || 'test'}" trên ${info.host} (${info.label})`;
+  if (process.env.ALLOW_REMOTE_SEED !== 'yes') {
+    console.error(`ĐÃ CHẶN: npm run seed sẽ XÓA TOÀN BỘ ${target}.`);
+    console.error('Database này dùng chung cho cả nhóm nên seed bị chặn, chưa xóa gì.');
+    console.error('Chỉ khi cả nhóm đồng ý khởi tạo lại dữ liệu mẫu, chạy: ALLOW_REMOTE_SEED=yes npm run seed');
+    console.error('(PowerShell: $env:ALLOW_REMOTE_SEED="yes"; npm run seed). Xem docs/ATLAS.md.');
+    process.exit(1);
+  }
+  console.warn(`CẢNH BÁO: sắp XÓA TOÀN BỘ ${target} rồi tạo lại dữ liệu mẫu.`);
+  console.warn('File trong server/uploads trên máy này cũng bị xóa. Nhấn Ctrl+C ngay để hủy.');
+  for (let i = 5; i > 0; i -= 1) {
+    console.warn(`  Bắt đầu sau ${i} giây...`);
+    await sleep(1000);
+  }
+}
+
 async function seed() {
+  await guardRemoteSeed();
   await connectDB();
 
   await Promise.all([
