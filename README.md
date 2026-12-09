@@ -61,7 +61,8 @@ cd server
 npm install
 cp .env.example .env        # Windows: copy .env.example .env
 # Mở .env, điền MONGO_URI và JWT_SECRET
-npm run seed                # XÓA dữ liệu cũ, tạo tài khoản demo + dữ liệu mẫu
+npm run db:check            # kiểm tra kết nối: Atlas hay local, host, database, số document
+npm run seed                # CHỈ với MongoDB local: XÓA dữ liệu cũ, tạo tài khoản demo + dữ liệu mẫu
 npm start                   # API: http://localhost:5000  (npm run dev để tự reload)
 
 # Frontend (terminal khác)
@@ -78,13 +79,15 @@ Chưa có MongoDB thì có thể chạy bằng Docker (dữ liệu lưu trong vo
 docker run -d --name oc-mongo -p 27017:27017 -v oc-mongo-data:/data/db mongo:7
 ```
 
+**Nhóm dùng chung MongoDB Atlas:** mỗi thành viên nhận `MONGO_URI` (và `JWT_SECRET`) qua tin nhắn riêng, dán vào `server/.env`, chạy `npm run db:check` rồi `npm run dev`. Với database dùng chung, `npm run seed` bị chặn (trừ khi đặt `ALLOW_REMOTE_SEED=yes`), còn `npm test` chỉ chạy trên MongoDB local. Hướng dẫn đầy đủ, cách chuyển qua lại Atlas / local, giới hạn về file upload và xử lý sự cố: [docs/ATLAS.md](docs/ATLAS.md).
+
 Dữ liệu tạo trước giai đoạn 2 vẫn dùng được: kênh **Chung** của lớp được tạo tự động lúc mở bảng tin lần đầu (bài đăng cũ chuyển vào đó), mã lớp được sinh lúc giảng viên mở lớp lần đầu.
 
 ### Kiểm thử
 
 ```bash
 cd server
-npm test                    # 28 test API; dùng CSDL riêng online-classroom-test (đổi bằng MONGO_URI_TEST)
+npm test                    # 28 test API; cần MongoDB local, dùng CSDL riêng online-classroom-test (đổi bằng MONGO_URI_TEST, chỉ nhận URI local)
 ```
 
 ### Tài khoản demo
@@ -98,7 +101,7 @@ npm test                    # 28 test API; dùng CSDL riêng online-classroom-te
 
 Ngoài ra có `ha@classroom.edu.vn` / `student123` (sinh viên) và `bao@classroom.edu.vn` (sinh viên đã bị khóa). Tài khoản khách `khang.do@gmail.com` đang có một yêu cầu chờ duyệt vào lớp MERN.
 
-> `npm run seed` xóa toàn bộ dữ liệu cũ, kể cả file trong `server/uploads`.
+> `npm run seed` xóa toàn bộ dữ liệu cũ, kể cả file trong `server/uploads`. Với `MONGO_URI` không phải local (Atlas), lệnh bị chặn trước khi kết nối.
 
 ### Biến môi trường `server/.env`
 
@@ -112,6 +115,7 @@ Ngoài ra có `ha@classroom.edu.vn` / `student123` (sinh viên) và `bao@classro
 | `JITSI_DOMAIN` | Máy chủ Jitsi cho họp và gọi video (mặc định `meet.jit.si`) |
 | `ORG_EMAIL_DOMAINS` | Đuôi email của trường, nhiều đuôi cách nhau dấu phẩy (mặc định `classroom.edu.vn`). Email có đuôi này vào lớp ngay; email khác là khách, phải chờ giảng viên duyệt |
 | `TZ` | Múi giờ hiển thị trong nội dung thông báo, ví dụ `Asia/Ho_Chi_Minh` |
+| `ALLOW_REMOTE_SEED` | Để trống. Chỉ đặt `yes` tạm thời trên dòng lệnh khi cả nhóm đồng ý cho `npm run seed` xóa và tạo lại dữ liệu trên Atlas (xem [docs/ATLAS.md](docs/ATLAS.md)) |
 
 Frontend có thêm `client/.env` với `VITE_API_URL` — chỉ cần khi frontend và backend chạy ở 2 domain khác nhau.
 

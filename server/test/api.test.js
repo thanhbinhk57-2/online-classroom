@@ -1,5 +1,8 @@
 /* Kiểm thử API (node:test + supertest) trên CSDL riêng: online-classroom-test.
- * Chạy: npm test   (cần MongoDB đang chạy; đổi MONGO_URI_TEST nếu không dùng localhost)
+ * Chạy: npm test   (cần MongoDB LOCAL đang chạy; đổi MONGO_URI_TEST nếu không dùng cổng mặc định)
+ * Test XÓA SẠCH database của nó (dropDatabase) trước và sau khi chạy, nên:
+ *  - không đọc server/.env và không bao giờ dùng MONGO_URI chính (Atlas dùng chung của nhóm);
+ *  - chỉ chạy với MongoDB local và database có chữ "test" trong tên.
  */
 const { test, before, after, describe } = require('node:test');
 const assert = require('node:assert/strict');
@@ -12,6 +15,21 @@ process.env.NODE_ENV = 'test';
 process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-secret';
 process.env.ORG_EMAIL_DOMAINS = 'test.vn'; // tài khoản @test.vn là thành viên trường, còn lại là khách
 const MONGO_URI = process.env.MONGO_URI_TEST || 'mongodb://127.0.0.1:27017/online-classroom-test';
+
+// Chốt chặn trước mọi kết nối / dropDatabase
+{
+  const { describeMongoUri } = require('../src/utils/mongoUri');
+  const target = describeMongoUri(MONGO_URI);
+  const stop = (why) => {
+    console.error(`DỪNG TEST: ${why}`);
+    console.error(`  URI test: ${target.safe} (${target.label})`);
+    console.error('  Test xóa sạch database nên chỉ chạy với MongoDB local, ví dụ MONGO_URI_TEST=mongodb://127.0.0.1:27017/online-classroom-test');
+    process.exit(1);
+  };
+  if (!target.local) stop('MONGO_URI_TEST không trỏ tới MongoDB local (localhost / 127.0.0.1).');
+  if (process.env.MONGO_URI && process.env.MONGO_URI.trim() === MONGO_URI.trim()) stop('MONGO_URI_TEST trùng với MONGO_URI chính.');
+  if (!/test/i.test(target.dbName)) stop(`tên database "${target.dbName || '(trống)'}" không có chữ "test", có thể là dữ liệu thật.`);
+}
 
 const app = require('../src/app');
 const User = require('../src/models/User');
