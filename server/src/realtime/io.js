@@ -9,6 +9,7 @@ const { Server } = require('socket.io');
 const User = require('../models/User');
 const Conversation = require('../models/Conversation');
 const { getCourseOr404, assertCanView } = require('../utils/access');
+const meetingPresence = require('./meetingPresence');
 
 let io = null;
 const onlineCount = new Map(); // userId -> số kết nối đang mở
@@ -33,6 +34,11 @@ function leaveCourseRoom(userId, courseId) {
 
 function emitToCourse(courseId, event, payload) {
   if (io) io.to(courseRoom(courseId)).emit(event, payload);
+}
+
+// Gửi tới mọi người đang ở trong một buổi họp (qua trang web)
+function emitToMeeting(meetingId, event, payload) {
+  if (io) io.to(meetingPresence.meetingRoom(String(meetingId))).emit(event, payload);
 }
 
 function init(httpServer, corsOrigin) {
@@ -75,6 +81,9 @@ function init(httpServer, corsOrigin) {
       }
     });
     socket.on('course:leave', (courseId) => socket.leave(courseRoom(courseId)));
+
+    // Phòng họp: danh sách người tham gia, lệnh khóa mic / chặn chia sẻ màn hình
+    meetingPresence.register(io, socket);
 
     // "Đang gõ..." trong cuộc trò chuyện: chỉ chuyển tiếp cho thành viên khác
     socket.on('chat:typing', async ({ conversationId, typing } = {}) => {
@@ -123,5 +132,5 @@ function broadcastProfile(user) {
 }
 
 module.exports = {
-  init, emitToUsers, emitToCourse, leaveCourseRoom, isOnline, onlineIds, setPresenceStatus, broadcastProfile,
+  init, emitToUsers, emitToCourse, emitToMeeting, leaveCourseRoom, isOnline, onlineIds, setPresenceStatus, broadcastProfile,
 };

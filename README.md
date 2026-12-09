@@ -165,6 +165,13 @@ Chạy qua **Socket.IO** dùng chung JWT với REST API. Mỗi người dùng �
 - **Thông báo**: trang riêng chia theo ngày (Hôm nay, Hôm qua...), lọc *Tất cả / Chưa đọc* và theo loại (Bài tập, Bảng tin, Lịch họp, Thành viên), tải thông báo cũ hơn.
 - **Lịch**: lịch tháng gộp hạn nộp và buổi họp của mọi lớp mình tham gia (đánh dấu đã nộp / quá hạn). Trên điện thoại mỗi ngày hiện chấm màu, bấm vào ngày để xem chi tiết.
 - **Họp trực tuyến**: giảng viên lên lịch buổi họp; thành viên lớp vào phòng video **Jitsi Meet** nhúng trong trang (từ 15 phút trước giờ bắt đầu tới khi kết thúc; giảng viên vào lúc nào cũng được). Tên phòng ngẫu nhiên, chỉ API mới trả về cho người có quyền.
+- **Điều khiển lớp trong phòng họp**: giảng viên phụ trách có bảng *Điều khiển lớp* bên cạnh khung video.
+  - *Khóa mic sinh viên*: tắt mic mọi sinh viên và không cho tự bật lại.
+  - *Chặn chia sẻ màn hình*: dừng chia sẻ đang chạy và không cho chia sẻ tiếp.
+  - *Tắt mic tất cả sinh viên* (một lần, sinh viên bật lại được).
+  - Danh sách người đang trong phòng, kèm trạng thái mic / chia sẻ màn hình và nút tắt mic hoặc dừng chia sẻ của từng người.
+  - Trạng thái khóa lưu trong buổi họp, người vào sau cũng bị áp dụng. Sinh viên thấy nhãn "Giảng viên đang khóa mic"; khi đang khóa thì nút "Mở trong tab mới" bị ẩn với sinh viên.
+  - Cách hoạt động: lệnh đi qua API (kiểm tra đúng giảng viên phụ trách) và Socket.IO; khung Jitsi của sinh viên tự tắt mic / dừng chia sẻ bằng Jitsi IFrame API. Vì vậy các khóa **chỉ áp dụng cho người họp ngay trong trang web**, không áp dụng cho người mở Jitsi ở tab riêng (xem lưu ý Jitsi bên dưới).
 - **Bảng điểm Excel**: giảng viên xuất bảng điểm cả lớp ra `.xlsx` (mỗi sinh viên một dòng, mỗi bài tập một cột, điểm trung bình thang 10 và tiến độ).
 - **Giao diện "vở ô ly"**:
   - Điều hướng chính: Trang chủ, Lớp học, Lịch, Bài tập, Tin nhắn, Thông báo (sinh viên thêm *Điểm số*, admin thêm *Người dùng*, *Danh mục*). Mục *Lớp học* có hai chế độ *Lớp của tôi* và *Khám phá lớp*.
@@ -175,6 +182,8 @@ Chạy qua **Socket.IO** dùng chung JWT với REST API. Mỗi người dùng �
 - **Responsive**: máy tính có thanh bên đầy đủ nhãn; máy tính bảng thu thành thanh biểu tượng có nhãn nhỏ; điện thoại dùng thanh tab ở đáy (Trang chủ, Lớp học, Lịch, Bài tập, Tin nhắn) và chuông thông báo trên thanh trên, các mục phụ nằm trong menu tài khoản. Danh sách chat và khung chat tách thành 2 màn hình; tab lớp học cuộn ngang.
 
 > **Lưu ý Jitsi:** máy chủ công khai `meet.jit.si` chỉ dành cho demo — cuộc họp nhúng có thể bị giới hạn thời lượng và người vào đầu tiên có thể phải đăng nhập để làm chủ phòng. Khi dùng thật, tự cài Jitsi hoặc dùng dịch vụ như 8x8 JaaS rồi đặt `JITSI_DOMAIN`. Trang họp có nút "Mở trong tab mới" làm phương án dự phòng.
+>
+> **Làm chủ phòng khi họp ở tab Jitsi riêng:** bảng *Điều khiển lớp* không quản lý được người mở Jitsi ở tab riêng. Khi đó giảng viên vào phòng trước và bấm đăng nhập (Google / GitHub) trên trang Jitsi để làm chủ phòng (moderator). Sau đó dùng công cụ có sẵn của Jitsi trong danh sách người tham gia: *Tắt tiếng mọi người*, tắt mic hoặc camera từng người, mời ra khỏi phòng. Muốn app tự cấp quyền chủ phòng cho giảng viên thì phải dùng Jitsi tự cài hoặc 8x8 JaaS có xác thực JWT.
 
 ## Cơ sở dữ liệu
 
@@ -278,10 +287,12 @@ Base URL `http://localhost:5000`. Các API (trừ Public) cần header `Authoriz
 | PATCH / POST | `/api/notifications/:id/read`, `/api/notifications/read-all` | Đánh dấu đã đọc | Chủ thông báo |
 | GET / POST | `/api/courses/:courseId/meetings` | Danh sách / tạo buổi họp | Thành viên lớp / Chủ khóa, Admin |
 | DELETE | `/api/meetings/:id` | Xóa buổi họp | Chủ khóa, Admin |
-| GET | `/api/meetings/:id/join` | Lấy phòng Jitsi để vào họp | Thành viên lớp (đúng giờ) |
+| GET | `/api/meetings/:id/join` | Lấy phòng Jitsi để vào họp (kèm `controls` đang khóa gì) | Thành viên lớp (đúng giờ) |
+| PATCH | `/api/meetings/:id/controls` | Khóa mic / chặn chia sẻ màn hình của sinh viên (`{ micLocked?, shareLocked? }`) | Chủ khóa, Admin |
+| POST | `/api/meetings/:id/moderate` | Tắt mic / dừng chia sẻ (`{ action: 'mute' | 'stopShare', userId? }`, không có `userId` = mọi sinh viên) | Chủ khóa, Admin |
 | GET | `/api/calendar?from=&to=` | Hạn nộp + buổi họp trong khoảng (≤ 100 ngày) | Đăng nhập |
 
-Sự kiện Socket.IO (server → client): `presence:list`, `presence:statuses`, `presence:update`, `user:updated`, `channel:created`, `channel:updated`, `channel:deleted`, `post:created`, `post:updated`, `post:deleted`, `meeting:created`, `meeting:deleted`, `chat:conversation`, `chat:message`, `chat:message:updated`, `chat:read`, `chat:typing`, `chat:call`, `notification:new`, `course:membership` (được thêm vào / bị xóa khỏi lớp, được duyệt / từ chối), `course:requests` (có khách xin vào hoặc hủy yêu cầu). Client → server: `course:join`, `course:leave`, `chat:typing`.
+Sự kiện Socket.IO (server → client): `presence:list`, `presence:statuses`, `presence:update`, `user:updated`, `channel:created`, `channel:updated`, `channel:deleted`, `post:created`, `post:updated`, `post:deleted`, `meeting:created`, `meeting:deleted`, `meeting:controls`, `meeting:moderate`, `meeting:participants` (chỉ giảng viên trong phòng), `chat:conversation`, `chat:message`, `chat:message:updated`, `chat:read`, `chat:typing`, `chat:call`, `notification:new`, `course:membership` (được thêm vào / bị xóa khỏi lớp, được duyệt / từ chối), `course:requests` (có khách xin vào hoặc hủy yêu cầu). Client → server: `course:join`, `course:leave`, `chat:typing`, `meeting:enter`, `meeting:leave`, `meeting:state` (trạng thái mic / chia sẻ lấy từ Jitsi).
 
 File upload **không** được phục vụ tĩnh: mọi lượt tải đều đi qua API để kiểm tra quyền. Giới hạn 20MB/file. Ngoại lệ duy nhất là ảnh đại diện: `/api/avatars/:file` chỉ phục vụ file có tên `avatar-*`, nên các file khác trong `uploads` không bị lộ.
 
