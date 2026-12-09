@@ -36,7 +36,7 @@ export default function Register() {
     }
     const { confirm, ...payload } = form;
     const result = await dispatch(register(payload));
-    if (register.fulfilled.match(result)) navigate(location.state?.from || '/courses', { replace: true });
+    if (register.fulfilled.match(result)) navigate(location.state?.from || '/home', { replace: true });
   };
 
   return (

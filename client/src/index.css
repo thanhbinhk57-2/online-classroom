@@ -11,11 +11,11 @@
   }
   /* Viền focus rõ ràng cho bàn phím, không hiện khi bấm chuột */
   :focus-visible {
-    outline: 2px solid theme('colors.brand.500');
+    outline: 2px solid theme('colors.brand.600');
     outline-offset: 2px;
   }
   input[type='file'] {
-    @apply max-w-full text-sm text-slate-500 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-sm file:font-medium file:text-slate-700 hover:file:bg-slate-200;
+    @apply max-w-full text-sm text-slate-500 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:text-sm file:font-medium file:text-brand-700 hover:file:bg-brand-100;
   }
   ::selection {
     background: theme('colors.chalk.soft');
@@ -24,7 +24,7 @@
 
 @layer components {
   .btn {
-    @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium leading-5 transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-[2.5rem] items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-sm font-medium leading-5 transition-colors disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primary {
     @apply btn bg-brand-600 text-white shadow-sm shadow-brand-900/10 hover:bg-brand-700 active:bg-brand-800;
@@ -33,34 +33,57 @@
     @apply btn bg-red-600 text-white hover:bg-red-700;
   }
   .btn-outline {
-    @apply btn border border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50;
+    @apply btn border border-line bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50;
   }
   .btn-ghost {
     @apply btn text-slate-600 hover:bg-slate-100 hover:text-slate-900;
   }
+  .btn-soft {
+    @apply btn bg-brand-50 text-brand-700 hover:bg-brand-100;
+  }
   .icon-btn {
-    @apply inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900;
+    @apply inline-flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900;
   }
   .input {
-    @apply w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 outline-none transition-colors placeholder:text-slate-400 hover:border-slate-300 focus:border-brand-500 focus:ring-4 focus:ring-brand-100;
+    @apply w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none transition-colors placeholder:text-slate-400 hover:border-slate-300 focus:border-brand-500 focus:ring-4 focus:ring-brand-100;
   }
   .label {
     @apply mb-1.5 block text-sm font-medium text-slate-700;
   }
   .card {
-    @apply rounded-xl border border-slate-200/80 bg-white;
+    @apply rounded-2xl border border-line bg-white;
   }
   .badge {
-    @apply inline-flex items-center gap-1 rounded-md bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700;
+    @apply inline-flex items-center gap-1 rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-medium text-brand-700;
   }
   .link {
-    @apply font-medium text-brand-600 underline-offset-2 hover:underline;
+    @apply font-medium text-brand-700 underline-offset-2 hover:underline;
   }
   .page-title {
-    @apply text-2xl font-bold tracking-tight text-slate-900 sm:text-[1.65rem];
+    @apply text-[1.6rem] font-bold leading-tight tracking-tight text-slate-900 sm:text-[1.85rem];
+  }
+  .section-title {
+    @apply text-[1.0625rem] font-semibold text-slate-900;
   }
   .popover {
-    @apply rounded-xl border border-slate-200 bg-white shadow-pop;
+    @apply rounded-2xl border border-line bg-white shadow-pop;
+  }
+  /* Khối xám nhấp nháy nhẹ thay cho nội dung đang tải */
+  .skeleton {
+    @apply relative overflow-hidden rounded-lg bg-slate-200/70;
+  }
+  .skeleton::after {
+    content: '';
+    @apply absolute inset-0 -translate-x-full;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent);
+    animation: shimmer 1.4s infinite;
+  }
+  /* Bìa vở ô ly: lưới kẻ mờ phủ lên màu của lớp */
+  .notebook {
+    background-image:
+      linear-gradient(rgb(255 255 255 / 0.11) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / 0.11) 1px, transparent 1px);
+    background-size: 14px 14px;
   }
 }
 
@@ -83,8 +106,14 @@
   transform-origin: top right;
 }
 
+@keyframes shimmer {
+  100% { transform: translateX(100%); }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .flash, .animate-pop { animation: none; }
+  .flash, .animate-pop, .animate-page-in { animation: none; }
+  .skeleton::after { animation: none; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; }
 }
 
 /* Hàng tab / kênh cuộn ngang trên điện thoại: vẫn vuốt được nhưng không hiện thanh cuộn */

@@ -21,7 +21,7 @@ export default function Login() {
   const onSubmit = async (e) => {
     e.preventDefault();
     const result = await dispatch(login(form));
-    if (login.fulfilled.match(result)) navigate(location.state?.from || '/courses', { replace: true });
+    if (login.fulfilled.match(result)) navigate(location.state?.from || '/home', { replace: true });
   };
 
   return (
@@ -34,11 +34,11 @@ export default function Login() {
       <form onSubmit={onSubmit} className="space-y-4">
         <div>
           <label className="label" htmlFor="email">Email</label>
-          <input id="email" name="email" type="email" className="input" value={form.email} onChange={onChange} required autoFocus />
+          <input id="email" name="email" type="email" autoComplete="email" className="input" value={form.email} onChange={onChange} required autoFocus />
         </div>
         <div>
           <label className="label" htmlFor="password">Mật khẩu</label>
-          <input id="password" name="password" type="password" className="input" value={form.password} onChange={onChange} required />
+          <input id="password" name="password" type="password" autoComplete="current-password" className="input" value={form.password} onChange={onChange} required />
         </div>
         <button type="submit" className="btn-primary w-full py-2.5" disabled={loading}>
           {loading ? 'Đang đăng nhập...' : 'Đăng nhập'}

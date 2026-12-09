@@ -677,7 +677,7 @@ export default function Chat() {
         <aside className={`w-full shrink-0 flex-col border-r border-slate-200 md:flex md:w-80 ${active ? 'hidden' : 'flex'}`}>
           <div className="space-y-3 border-b border-slate-200 p-3">
             <div className="flex items-center justify-between">
-              <h1 className="pl-1 text-lg font-bold tracking-tight text-slate-900">Chat</h1>
+              <h1 className="pl-1 text-lg font-bold tracking-tight text-slate-900">Tin nhắn</h1>
               <button type="button" className="icon-btn text-brand-700" onClick={() => setShowNew(true)} title="Cuộc trò chuyện mới" aria-label="Cuộc trò chuyện mới">
                 <SquarePen className="h-5 w-5" />
               </button>

@@ -139,30 +139,36 @@ Chạy qua **Socket.IO** dùng chung JWT với REST API. Mỗi người dùng �
 
 - **Kênh trong lớp**: mỗi lớp có kênh **Chung** và các kênh do giảng viên tạo (Bài tập, Thảo luận...). Giảng viên đổi tên / mô tả, xóa kênh (không xóa được kênh Chung).
 - **Bảng tin kênh**: đăng bài kèm file, `@nhắc tên` thành viên lớp (gợi ý khi gõ `@`), bình luận, thả cảm xúc (👍 ❤️ 😂 😮 👏), giảng viên đăng *thông báo* và ghim bài. Bài mới / sửa / xóa hiện ngay trên máy mọi người không cần tải lại.
-- **Mã lớp**: mỗi lớp có mã 6 ký tự (bỏ các ký tự dễ nhầm như O/0, I/1). Sinh viên nhập mã ở trang *Đang học* để vào lớp, kể cả lớp không mở ghi danh công khai. Giảng viên sao chép hoặc tạo mã mới (mã cũ hết hiệu lực).
+- **Mã lớp**: mỗi lớp có mã 6 ký tự (bỏ các ký tự dễ nhầm như O/0, I/1). Sinh viên nhập mã ở trang *Lớp học* để vào lớp, kể cả lớp không mở ghi danh công khai. Giảng viên sao chép hoặc tạo mã mới (mã cũ hết hiệu lực).
 - **Thêm sinh viên và link mời** (như thêm thành viên nhóm trong Teams):
   - Giảng viên bấm *Thêm sinh viên* ở tab Sinh viên. Hộp thoại này cũng tự mở ngay sau khi tạo lớp.
-  - Gõ tên (không cần dấu) hoặc email để tìm sinh viên chưa ở trong lớp, hoặc dán nhiều email một lúc. Thêm xong, hộp thoại báo kết quả từng người. Người được thêm nhận thông báo, và lớp tự hiện trong trang *Đang học* của họ.
+  - Gõ tên (không cần dấu) hoặc email để tìm sinh viên chưa ở trong lớp, hoặc dán nhiều email một lúc. Thêm xong, hộp thoại báo kết quả từng người. Người được thêm nhận thông báo, và lớp tự hiện trong trang *Lớp học* của họ.
   - **Link mời** `/join/<mã lớp>` mở trang xem trước lớp kèm nút *Tham gia lớp*. Chưa đăng nhập thì đăng nhập hoặc đăng ký xong được đưa lại đúng link. Đổi mã lớp thì link cũ hết hiệu lực.
   - Giảng viên xóa được sinh viên khỏi lớp. Người bị xóa mất quyền xem lớp ngay và bị đưa ra khỏi room realtime của lớp.
 - **Khách phải chờ duyệt** (như khách trong Teams):
   - Tài khoản có email của trường (`ORG_EMAIL_DOMAINS`) vào lớp ngay bằng mã, link mời hoặc nút *Ghi danh*.
-  - Tài khoản khách làm các bước đó thì chỉ gửi được **yêu cầu tham gia**. Trang lớp và trang *Đang học* hiện *Đang chờ duyệt*, khách tự hủy được yêu cầu.
+  - Tài khoản khách làm các bước đó thì chỉ gửi được **yêu cầu tham gia**. Trang lớp và trang *Lớp học* hiện *Đang chờ duyệt*, khách tự hủy được yêu cầu.
   - Giảng viên thấy số yêu cầu trên tab *Sinh viên* và nhận thông báo. Bấm *Duyệt* thì khách vào lớp ngay, bấm *Từ chối* thì khách nhận thông báo không được duyệt. Giảng viên tự thêm khách bằng *Thêm sinh viên* thì không cần duyệt.
 - **Tab Tệp**: gom file tài liệu và file đính kèm bài đăng của mọi kênh vào một danh sách, lọc theo nguồn và tìm theo tên file / người tải lên, bấm để mở kênh chứa bài đăng.
+- **Tab Thành viên** (sinh viên đã vào lớp): xem giảng viên và các bạn cùng lớp kèm trạng thái online, tìm theo tên. Chỉ xem; thêm / xóa thành viên vẫn ở tab *Sinh viên* của giảng viên.
 - **Chat**: chat 1-1 và nhóm với người học / dạy chung lớp (và quản trị viên). Trạng thái online, "đang nhập...", "đã xem", gửi ảnh / file, số tin chưa đọc, tải tin cũ theo trang. **Trả lời trích dẫn** (bấm vào trích dẫn để nhảy tới tin gốc), **sửa** và **thu hồi** tin của mình, **thả cảm xúc** (👍 ❤️ 😂 😮 😢), `@nhắc tên` trong nhóm. Phím tắt: Enter gửi, ↑ sửa tin cuối, Esc hủy.
 - **Gọi video trong chat**: nút *Gọi video* trong cuộc trò chuyện 1-1 hoặc nhóm. Người nhận thấy hộp thoại cuộc gọi đến có chuông (30 giây) với nút Trả lời / Từ chối; trong khung chat có tin "đã bắt đầu cuộc gọi" kèm nút Tham gia.
 - **Tìm kiếm**: ô tìm kiếm trên thanh điều hướng, tìm lớp học, bài đăng (cả bình luận), tin nhắn, tệp và mọi người trong phạm vi mình được xem. **Không phân biệt dấu**: gõ "lap trinh" vẫn ra "Lập trình".
 - **Hồ sơ và trạng thái**: đổi ảnh đại diện, họ tên, mật khẩu. Trạng thái *Có mặt / Bận / Không làm phiền / Vắng mặt* hiện bằng chấm màu trên ảnh đại diện ở mọi nơi, kèm lời nhắn trạng thái. Khi *Không làm phiền*, không hiện toast, thông báo đẩy hay chuông cuộc gọi.
 - **Thông báo (Hoạt động)**: chuông thông báo + toast khi có bài tập mới, được chấm điểm, bị nhắc tên, có bình luận, giảng viên đăng bài, có buổi họp mới, sinh viên vào lớp bằng mã, **sắp hết hạn nộp** (job chạy 15 phút/lần, báo trước 24 giờ cho SV chưa nộp, không gửi trùng). Bật **thông báo đẩy của trình duyệt** trong trang Hồ sơ để nhận thông báo cả khi đang ở tab khác; số chưa đọc hiện trên tiêu đề tab.
-- **Lịch**: lịch tháng gộp hạn nộp và buổi họp của mọi lớp mình tham gia (đánh dấu đã nộp / quá hạn).
+- **Trang chủ (tổng quan)**: lời chào kèm một câu tóm tắt việc trong ngày, bài tập cần hoàn thành (giảng viên: bài có bài nộp chờ chấm), lịch học trực tuyến 14 ngày tới (nút *Vào học ngay* khi buổi họp đang diễn ra), lớp đang học / đang dạy kèm tiến độ, và thông báo mới. Mọi số liệu lấy từ API sẵn có.
+- **Bài tập**: gom bài tập của mọi lớp. Sinh viên lọc *Cần làm / Đã nộp / Tất cả*, chia nhóm Quá hạn, Sắp đến hạn, Đã nộp chờ chấm, Đã có điểm. Giảng viên lọc *Cần chấm / Chưa đến hạn / Đã qua hạn* và bấm vào bài để mở trang chấm. Lọc theo lớp.
+- **Thông báo**: trang riêng chia theo ngày (Hôm nay, Hôm qua...), lọc *Tất cả / Chưa đọc* và theo loại (Bài tập, Bảng tin, Lịch họp, Thành viên), tải thông báo cũ hơn.
+- **Lịch**: lịch tháng gộp hạn nộp và buổi họp của mọi lớp mình tham gia (đánh dấu đã nộp / quá hạn). Trên điện thoại mỗi ngày hiện chấm màu, bấm vào ngày để xem chi tiết.
 - **Họp trực tuyến**: giảng viên lên lịch buổi họp; thành viên lớp vào phòng video **Jitsi Meet** nhúng trong trang (từ 15 phút trước giờ bắt đầu tới khi kết thúc; giảng viên vào lúc nào cũng được). Tên phòng ngẫu nhiên, chỉ API mới trả về cho người có quyền.
 - **Bảng điểm Excel**: giảng viên xuất bảng điểm cả lớp ra `.xlsx` (mỗi sinh viên một dòng, mỗi bài tập một cột, điểm trung bình thang 10 và tiến độ).
-- **Giao diện**:
-  - Bố cục kiểu Teams: thanh ứng dụng dọc bên trái, thanh trên cùng có ô tìm kiếm, chuông thông báo và menu tài khoản.
-  - Tông màu "bảng phấn": nền thanh điều hướng xanh bảng đen, nút xanh lá, điểm nhấn vàng phấn. Màu khai báo trong `client/tailwind.config.js` (`brand`, `board`, `chalk`).
-  - Font Be Vietnam Pro, icon lucide-react.
-- **Điện thoại**: thanh tab cố định ở đáy màn hình thay cho thanh bên trái; danh sách chat và khung chat tách thành 2 màn hình; tab lớp học cuộn ngang.
+- **Giao diện "vở ô ly"**:
+  - Điều hướng chính: Trang chủ, Lớp học, Lịch, Bài tập, Tin nhắn, Thông báo (sinh viên thêm *Điểm số*, admin thêm *Người dùng*, *Danh mục*). Mục *Lớp học* có hai chế độ *Lớp của tôi* và *Khám phá lớp*.
+  - Màu chủ đạo xanh mực (`brand`), nền giấy sáng (`canvas`), viền `line`, điểm nhấn vàng bút dạ quang (`chalk`), xanh than (`board`) cho khung đăng nhập. Mỗi lớp có một màu bìa riêng kẻ ô ly mờ (class `notebook`) dùng ở thẻ lớp, đầu trang lớp và trang mời. Khai báo trong `client/tailwind.config.js` và `client/src/index.css`.
+  - Font Be Vietnam Pro (dấu tiếng Việt rõ), cỡ chữ cơ bản 15px; icon lucide-react.
+  - Component dùng chung trong `client/src/components/ui.jsx`: `PageHeader`, `Section`, `Tabs` (chuyển bằng phím mũi tên), `Segmented`, `Skeleton`/`SkeletonRows`/`SkeletonCards` (trạng thái tải), `Empty` (trạng thái trống có nút hành động), `ErrorState` (lỗi kèm nút *Thử lại*), `Alert`, `ProgressBar`.
+  - Trợ năng: link *Bỏ qua, tới nội dung chính*, viền focus rõ khi dùng bàn phím, `aria-current` cho mục đang chọn, nhãn đọc số chưa đọc, màu ảnh đại diện / bìa lớp đủ tương phản với chữ trắng, tôn trọng *giảm chuyển động* của hệ điều hành.
+- **Responsive**: máy tính có thanh bên đầy đủ nhãn; máy tính bảng thu thành thanh biểu tượng có nhãn nhỏ; điện thoại dùng thanh tab ở đáy (Trang chủ, Lớp học, Lịch, Bài tập, Tin nhắn) và chuông thông báo trên thanh trên, các mục phụ nằm trong menu tài khoản. Danh sách chat và khung chat tách thành 2 màn hình; tab lớp học cuộn ngang.
 
 > **Lưu ý Jitsi:** máy chủ công khai `meet.jit.si` chỉ dành cho demo — cuộc họp nhúng có thể bị giới hạn thời lượng và người vào đầu tiên có thể phải đăng nhập để làm chủ phòng. Khi dùng thật, tự cài Jitsi hoặc dùng dịch vụ như 8x8 JaaS rồi đặt `JITSI_DOMAIN`. Trang họp có nút "Mở trong tab mới" làm phương án dự phòng.
 
@@ -227,7 +233,7 @@ Base URL `http://localhost:5000`. Các API (trừ Public) cần header `Authoriz
 
 | Method | Endpoint | Mô tả | Quyền |
 |---|---|---|---|
-| GET | `/api/courses/:id/members` | Thành viên lớp (cho @nhắc tên) | Chủ khóa, Admin, SV đã ghi danh |
+| GET | `/api/courses/:id/members` | Thành viên lớp (cho @nhắc tên, tab Thành viên) | Chủ khóa, Admin, SV đã ghi danh |
 | GET / POST | `/api/courses/:courseId/channels` | Danh sách kênh / tạo kênh (`{ name, description }`) | Thành viên lớp / Chủ khóa, Admin |
 | PUT / DELETE | `/api/channels/:id` | Sửa / xóa kênh (kèm bài đăng; không xóa được kênh Chung) | Chủ khóa, Admin |
 | POST | `/api/courses/join` | Vào lớp bằng mã (`{ code }`); trả `status`: `joined` (201), `pending` (202, khách chờ duyệt), `enrolled` (200) | Student |

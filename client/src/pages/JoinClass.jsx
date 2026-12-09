@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import api, { errorMessage } from '../api/client';
 import { useSocketEvent } from '../realtime/SocketProvider';
-import { CourseTile } from '../components/CourseCard';
+import { courseColor, courseInitials } from '../components/CourseCard';
 import { Alert, Loading } from '../components/ui';
 
 // Trang mở từ link mời /join/:code: xem trước lớp rồi bấm tham gia (giống link mời nhóm của Teams)
@@ -79,16 +79,19 @@ export default function JoinClass() {
   return (
     <div className="mx-auto mt-4 max-w-md sm:mt-10">
       <div className="card overflow-hidden">
-        <div className="bg-board px-6 pb-6 pt-7 text-center text-white">
-          <div className="flex justify-center"><CourseTile course={{ _id: info.courseId, title: info.title }} size="lg" /></div>
-          <p className="mt-4 text-sm text-chalk">{isMember ? 'Lớp học của bạn' : 'Bạn được mời tham gia lớp'}</p>
+        <div className="notebook px-6 pb-6 pt-7 text-center text-white" style={{ backgroundColor: courseColor(info.courseId) }}>
+          <div className="flex justify-center">
+            <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white text-xl font-bold shadow-sm" style={{ color: courseColor(info.courseId) }} aria-hidden="true">
+              {courseInitials(info.title)}
+            </span>
+          </div>
+          <p className="mt-4 text-sm font-medium text-white/85">{isMember ? 'Lớp học của bạn' : 'Bạn được mời tham gia lớp'}</p>
           <h1 className="mt-1 text-2xl font-bold leading-tight tracking-tight">{info.title}</h1>
-          <p className="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-white/70">
+          <p className="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-white/85">
             <span className="inline-flex items-center gap-1.5"><UserRound className="h-3.5 w-3.5" /> {info.teacher?.name}</span>
             <span className="inline-flex items-center gap-1.5"><UsersRound className="h-3.5 w-3.5" /> {info.memberCount} sinh viên</span>
           </p>
         </div>
-        <div className="h-2 bg-board-light" />
         <div className="space-y-4 p-6">
           {info.description && <p className="line-clamp-4 text-center text-sm text-slate-600">{info.description}</p>}
           <Alert>{joinError}</Alert>
