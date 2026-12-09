@@ -1,6 +1,6 @@
 # Tiếp tục dự án Online Classroom trên máy khác
 
-Ghi chú lúc 22:35 ngày 08/12/2026, cập nhật lúc 12:45 ngày 09/12/2026. Toàn bộ code đã được push lên GitHub, và `main` đã gộp hết từ `dev`. Trên máy cũ không còn thay đổi nào chưa push.
+Ghi chú lúc 22:35 ngày 08/12/2026, cập nhật lúc 13:15 ngày 09/12/2026. Toàn bộ code đã được push lên GitHub, và `main` đã gộp hết từ `dev`. Trên máy cũ không còn thay đổi nào chưa push.
 
 > File này có trong repo để clone về là đọc được ngay. Lịch sử chat, ghi nhớ của Claude và bản sao CSDL **không** được đưa lên repo, vì repo đang public. Các mục đó nằm trong file `claude-backup-online-classroom.zip`, phải chuyển sang máy mới bằng cách khác (USB, Drive...). Không có file zip thì bỏ qua mục 1, mục 2 và cách B ở mục 4.
 
@@ -9,7 +9,7 @@ Ghi chú lúc 22:35 ngày 08/12/2026, cập nhật lúc 12:45 ngày 09/12/2026. 
 | Mục | Nội dung |
 |---|---|
 | `TIEP-TUC.md` | File này |
-| `sessions/12e7e76b-….jsonl` | **Đoạn chat chính với Claude Code**, gồm giai đoạn 2 và 3, nhập tài khoản từ Excel và thiết kế lại giao diện (đến trưa 09/12) |
+| `sessions/12e7e76b-….jsonl` | **Đoạn chat chính với Claude Code**, gồm giai đoạn 2 và 3, nhập tài khoản từ Excel, thiết kế lại giao diện và chuẩn bị dùng chung MongoDB Atlas (đến chiều 09/12) |
 | `sessions/8c13e7db-….jsonl` | Phiên bị mất chiều 08/12: plan 8 tính năng, phía server |
 | `memory/` | Ghi nhớ của Claude cho dự án này. Hiện có một quy tắc: commit đứng tên Viluoicode, không có dòng co-author Anthropic |
 | `data/online-classroom.archive.gz` | Bản sao CSDL demo trên máy cũ (lệnh `mongodump`), tài khoản `@example.com` |
@@ -32,7 +32,7 @@ Ghi chú lúc 22:35 ngày 08/12/2026, cập nhật lúc 12:45 ngày 09/12/2026. 
 ## 3. Trạng thái dự án
 
 - **Repo:** https://github.com/thanhbinhk57-2/online-classroom
-- **Nhánh:** `main` (`09d3745`) và `dev` (`4612e1c`) có cùng nội dung (cập nhật trưa 09/12).
+- **Nhánh:** `main` (`1df2ff0`) và `dev` (`4d49c94`) có cùng nội dung (cập nhật chiều 09/12).
 - **Quy trình làm việc:**
   1. Tạo nhánh `feature/...` từ `dev`.
   2. Mở PR vào `dev`; người dùng tự merge trên GitHub.
@@ -57,6 +57,18 @@ Ghi chú lúc 22:35 ngày 08/12/2026, cập nhật lúc 12:45 ngày 09/12/2026. 
 | #16, #17 | Báo cáo bổ sung: mục 6.4 về khách chờ duyệt, Hình 16–18, PDF 25 trang |
 | #19, #20 | **Nhập tài khoản từ Excel** cho admin (xem bên dưới) |
 | #21, #22 | **Thiết kế lại giao diện** "vở ô ly": Trang chủ tổng quan, trang Bài tập, trang Thông báo (xem bên dưới) |
+| #24, #25 | Cập nhật `docs/TIEP-TUC.md` trong repo, thêm cách thử nhiều tài khoản |
+| #26, #27 | **Dùng chung MongoDB Atlas an toàn** (xem bên dưới) |
+
+### Dùng chung MongoDB Atlas (PR #26, mới nhất)
+
+- Nhóm 4 người chuyển sang dùng chung một cluster Atlas M0. Hướng dẫn đầy đủ: `docs/ATLAS.md`.
+- `npm run db:check` (`server/src/scripts/db-check.js`): chỉ đọc, in loại DB (Atlas / local), host, tên database, ping, số document từng collection. Không in user/password.
+- `server/src/utils/mongoUri.js`: nhận diện Atlas / local, che credentials, giải thích lỗi kết nối bằng tiếng Việt (sai mật khẩu, IP chưa whitelist, thiếu tên database, DNS SRV).
+- **`npm run seed` bị chặn** trước khi kết nối nếu `MONGO_URI` không phải local, trừ khi `ALLOW_REMOTE_SEED=yes` (vẫn đếm ngược 5 giây).
+- **`npm test` chỉ chạy với MongoDB local**, database có chữ `test`, không bao giờ dùng `MONGO_URI` chính.
+- **Quy tắc:** không in, log, commit hay ghi vào file bất kỳ giá trị thật của `MONGO_URI`, mật khẩu, `JWT_SECRET`. Không chạy seed / test khi đang trỏ Atlas. Không sửa `server/.env` của người dùng nếu chưa được đồng ý.
+- **Trạng thái lúc ghi chú:** `server/.env` trên máy cũ **vẫn trỏ MongoDB local**, URI Atlas chưa được dán vào, nên chưa kiểm tra trên Atlas thật. Khi `npm run db:check` báo database Atlas TRỐNG thì phải HỎI người dùng trước khi chạy `ALLOW_REMOTE_SEED=yes npm run seed`, chỉ chạy khi họ trả lời "đồng ý".
 
 ### Thiết kế lại giao diện (PR #21, mới nhất)
 
@@ -164,8 +176,9 @@ cp -r data/uploads/. <thư-mục-dự-án>/server/uploads/
   - bảng API, bảng socket, bảng CSDL, phần bảo mật, kiểm thử 26/26, hạn chế, kết luận;
   - Hình 13 chụp lại vì dòng cuối trang đăng nhập đã đổi;
   - PDF in lại, 25 trang.
+- [ ] **Dán URI Atlas vào `server/.env`** (comment dòng local), chạy `npm run db:check`; gửi `MONGO_URI` + `JWT_SECRET` cho 3 bạn qua tin nhắn riêng; thêm IP vào Atlas Network Access; cập nhật Render nếu đã deploy.
 - [ ] **Báo cáo bổ sung chưa có** phần nhập tài khoản từ Excel (PR #19) và giao diện mới (PR #21). Hình trong `docs/img` vẫn là giao diện cũ (tông bảng phấn xanh lá), cần chụp lại rồi in lại PDF.
-- [ ] **`docs/TIEP-TUC.md` trong repo** là bản cũ hơn file này (chưa có PR #19–#22). Muốn đồng bộ thì chép file này vào repo rồi mở PR.
+- [x] **`docs/TIEP-TUC.md` trong repo** đã được đồng bộ với file này (gồm cả mục Atlas) lúc 13:15 ngày 09/12. Lần sau cập nhật ghi chú thì nhớ đồng bộ cả hai nơi.
 - [ ] **Trang bìa báo cáo bổ sung:** thêm họ tên, MSSV, giảng viên vào khối `<section class="cover">`.
 - [ ] **Thử tay** với 2 hoặc 3 trình duyệt:
   - gọi video trong chat (chuông, nút Trả lời, vào phòng Jitsi);
