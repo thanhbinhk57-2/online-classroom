@@ -21,13 +21,16 @@ const loadJitsi = (domain) => {
 };
 
 /* Khung video Jitsi nhúng trong trang (dùng cho buổi họp của lớp và cuộc gọi trong chat).
- * onClose: gọi khi người dùng bấm rời phòng. */
+ * onClose: gọi khi người dùng bấm rời phòng.
+ * onApi: nhận đối tượng Jitsi IFrame API sau khi tạo (và null khi gỡ) để trang cha điều khiển mic / chia sẻ màn hình. */
 export default function JitsiFrame({
-  domain, roomName, subject, user, muted = false, onClose, className = 'h-[75vh]',
+  domain, roomName, subject, user, muted = false, onClose, onApi, className = 'h-[75vh]',
 }) {
   const containerRef = useRef(null);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
+  const apiRef = useRef(onApi);
+  apiRef.current = onApi;
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -51,11 +54,15 @@ export default function JitsiFrame({
           interfaceConfigOverwrite: { MOBILE_APP_PROMO: false },
         });
         api.addListener('readyToClose', () => closeRef.current?.());
+        apiRef.current?.(api);
       })
       .catch((e) => !cancelled && setError(e.message));
     return () => {
       cancelled = true;
-      if (api) api.dispose();
+      if (api) {
+        apiRef.current?.(null);
+        api.dispose();
+      }
     };
   }, [domain, roomName, subject, user?.name, user?.email, muted]);
 

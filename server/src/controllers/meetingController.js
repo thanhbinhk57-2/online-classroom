@@ -9,20 +9,11 @@ const { httpError } = require('../utils/httpError');
 const {
   getCourseOr404, canManage, assertManage, assertCanView, courseMemberIds,
 } = require('../utils/access');
-const { emitToCourse } = require('../realtime/io');
+const { emitToCourse, emitToMeeting } = require('../realtime/io');
 const { notify } = require('../services/notify');
+const { meetingStatus: status, assertJoinable } = require('../utils/meetingStatus');
 
 const JITSI_DOMAIN = () => process.env.JITSI_DOMAIN || 'meet.jit.si';
-// Cho phép vào phòng sớm 15 phút trước giờ bắt đầu
-const EARLY_JOIN_MS = 15 * 60 * 1000;
-
-const status = (m, now = Date.now()) => {
-  const start = new Date(m.startAt).getTime();
-  const end = start + m.durationMin * 60 * 1000;
-  if (now > end) return 'ended';
-  if (now >= start - EARLY_JOIN_MS) return 'live';
-  return 'upcoming';
-};
 
 const serialize = (m) => {
   const obj = m.toObject ? m.toObject() : { ...m };
@@ -92,11 +83,8 @@ exports.deleteMeeting = asyncHandler(async (req, res) => {
 exports.joinMeeting = asyncHandler(async (req, res) => {
   const { meeting, course } = await loadMeeting(req.params.id);
   await assertCanView(course, req.user);
-  const s = status(meeting);
   const manage = canManage(course, req.user);
-  // Giảng viên vào được bất cứ lúc nào; sinh viên chỉ khi buổi họp đang diễn ra
-  if (!manage && s === 'upcoming') throw httpError(400, 'Buổi họp chưa bắt đầu (mở trước 15 phút)');
-  if (!manage && s === 'ended') throw httpError(400, 'Buổi họp đã kết thúc');
+  assertJoinable(meeting, manage);
 
   res.json({
     meeting: { ...serialize(meeting), course: { _id: course._id, title: course.title } },
@@ -105,6 +93,41 @@ exports.joinMeeting = asyncHandler(async (req, res) => {
     isModerator: manage,
     user: { name: req.user.name, email: req.user.email },
   });
+});
+
+const controlsOf = (m) => ({ micLocked: Boolean(m.controls?.micLocked), shareLocked: Boolean(m.controls?.shareLocked) });
+
+// PATCH /api/meetings/:id/controls  { micLocked?, shareLocked? } — giảng viên khóa mic / chặn chia sẻ màn hình
+exports.updateControls = asyncHandler(async (req, res) => {
+  const { meeting, course } = await loadMeeting(req.params.id);
+  assertManage(course, req.user);
+  const keys = ['micLocked', 'shareLocked'].filter((k) => req.body[k] !== undefined);
+  if (!keys.length) throw httpError(400, 'Không có thay đổi nào');
+  keys.forEach((k) => {
+    if (typeof req.body[k] !== 'boolean') throw httpError(400, `${k} phải là true hoặc false`);
+    meeting.set(`controls.${k}`, req.body[k]);
+  });
+  await meeting.save();
+  const controls = controlsOf(meeting);
+  emitToMeeting(meeting._id, 'meeting:controls', { meetingId: String(meeting._id), controls });
+  res.json({ controls });
+});
+
+const MODERATE_ACTIONS = ['mute', 'stopShare'];
+
+// POST /api/meetings/:id/moderate  { action: 'mute' | 'stopShare', userId? } — không có userId thì áp dụng cho mọi sinh viên
+exports.moderate = asyncHandler(async (req, res) => {
+  const { meeting, course } = await loadMeeting(req.params.id);
+  assertManage(course, req.user);
+  const { action, userId } = req.body;
+  if (!MODERATE_ACTIONS.includes(action)) throw httpError(400, 'Thao tác không hợp lệ');
+  if (userId !== undefined && userId !== null && !/^[a-f\d]{24}$/i.test(String(userId))) {
+    throw httpError(400, 'Người dùng không hợp lệ');
+  }
+  emitToMeeting(meeting._id, 'meeting:moderate', {
+    meetingId: String(meeting._id), action, userId: userId ? String(userId) : null, by: req.user.name,
+  });
+  res.json({ ok: true });
 });
 
 // GET /api/calendar?from=<ISO>&to=<ISO> — hạn nộp bài + buổi họp của các lớp mình tham gia

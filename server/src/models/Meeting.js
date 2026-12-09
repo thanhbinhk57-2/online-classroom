@@ -11,6 +11,11 @@ const meetingSchema = new mongoose.Schema(
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     // Tên phòng ngẫu nhiên, chỉ trả về cho người có quyền vào lớp
     roomName: { type: String, required: true, select: false },
+    // Giảng viên khóa mic / chặn chia sẻ màn hình của sinh viên (áp dụng cho người vào họp qua trang web)
+    controls: {
+      micLocked: { type: Boolean, default: false },
+      shareLocked: { type: Boolean, default: false },
+    },
   },
   { timestamps: true }
 );
