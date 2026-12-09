@@ -1,6 +1,7 @@
 const User = require('../models/User');
 const asyncHandler = require('../utils/asyncHandler');
 const { httpError } = require('../utils/httpError');
+const { orgDomains } = require('../utils/orgDomain');
 
 // GET /api/users?role=
 exports.listUsers = asyncHandler(async (req, res) => {
@@ -23,6 +24,24 @@ exports.createUser = asyncHandler(async (req, res) => {
     name, email, password, role,
   });
   res.status(201).json(user);
+});
+
+// POST /api/users/import?dryRun=1 (multipart: file .xlsx) — nhập nhiều tài khoản; dryRun chỉ kiểm tra
+exports.importUsers = asyncHandler(async (req, res) => {
+  if (!req.file) throw httpError(400, 'Vui lòng chọn file Excel (.xlsx)');
+  const { importUsers } = require('../services/userImport'); // exceljs chỉ nạp khi cần
+  const dryRun = ['1', 'true'].includes(String(req.query.dryRun));
+  const result = await importUsers(req.file.buffer, { dryRun });
+  res.status(dryRun ? 200 : 201).json(result);
+});
+
+// GET /api/users/import/template — file Excel mẫu
+exports.importTemplate = asyncHandler(async (req, res) => {
+  const { buildTemplate } = require('../services/userImport');
+  const buffer = await buildTemplate(orgDomains()[0] || 'truong.edu.vn');
+  res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  res.setHeader('Content-Disposition', 'attachment; filename="mau-nhap-tai-khoan.xlsx"');
+  res.send(buffer);
 });
 
 // PATCH /api/users/:id/status   body: { isActive?: boolean } (không gửi = đảo trạng thái)

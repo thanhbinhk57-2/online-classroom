@@ -69,7 +69,15 @@ Ghi chú lúc 22:35 ngày 08/12/2026. Toàn bộ code đã được push lên Gi
   - `server/src/utils/orgDomain.js`, model `JoinRequest`;
   - hàm `requestToJoin` và các API `/requests` trong `courseController.js`;
   - `AdminUsers.jsx`, `JoinClass.jsx`, `StudentsTab.jsx`, `MyCourses.jsx`, `CourseDetail.jsx`, `Register.jsx`.
-- **Test:** 26/26 test API qua.
+- **Test:** 26/26 test API qua (sau khi thêm nhập Excel: 28/28).
+
+### Nhập tài khoản từ Excel (09/12)
+
+- Ở trang *Người dùng* → *Nhập từ Excel*: tải file mẫu, chọn file `.xlsx`, bấm *Kiểm tra file* để xem trước (chưa tạo gì), rồi *Tạo N tài khoản*.
+- Cột nhận diện theo tiêu đề, không phân biệt dấu: Họ tên, Email, Vai trò, Mật khẩu. Tối đa 200 dòng mỗi lần. Mật khẩu để trống thì hệ thống tự tạo.
+- Dòng lỗi bị bỏ qua kèm lý do: thiếu họ tên, email sai, trùng email trong file, email đã có tài khoản, vai trò lạ, mật khẩu dưới 6 ký tự.
+- Tạo xong, bấm *Tải danh sách mật khẩu (.csv)*. Danh sách chỉ hiện một lần.
+- **Phần mã liên quan:** `server/src/services/userImport.js`, route `/api/users/import` trong `userRoutes.js`, `client/src/components/admin/ImportUsers.jsx`.
 
 ## 4. Chạy dự án trên máy mới
 
@@ -125,7 +133,7 @@ cp -r data/uploads/. <thư-mục-dự-án>/server/uploads/
 
 ### Kiểm thử và thử nhiều người cùng lúc
 
-- `cd server && npm test`: mong đợi **26/26** test qua. Test dùng CSDL riêng `online-classroom-test`.
+- `cd server && npm test`: mong đợi **28/28** test qua. Test dùng CSDL riêng `online-classroom-test`.
 - Thử nhiều người không cần deploy: mỗi trình duyệt (hoặc cửa sổ ẩn danh) là một người, ví dụ Chrome thường, Chrome ẩn danh và Edge. Các tab trong cùng một trình duyệt dùng chung một tài khoản.
 - Thử với điện thoại cùng wifi: chạy `npx vite --host` trong `client`, rồi mở `http://<IP máy>:5173`.
 - Link mời lấy theo tên miền đang mở. Chỉ cần deploy khi người ở ngoài mạng của bạn cần vào.
