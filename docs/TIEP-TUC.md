@@ -1,6 +1,6 @@
 # Tiếp tục dự án Online Classroom trên máy khác
 
-Ghi chú lúc 22:35 ngày 08/12/2026, cập nhật lúc 14:15 ngày 09/12/2026. Toàn bộ code đã ở trên GitHub: `main` và `dev` đã gộp hết đến PR #31 (gồm tính năng mới nhất "Điều khiển lớp trong phòng họp"). Trên máy cũ không còn thay đổi nào chưa push.
+Ghi chú lúc 22:35 ngày 08/12/2026, cập nhật lúc 17:20 ngày 10/12/2026. Toàn bộ code đã ở trên GitHub: `main` và `dev` đã gộp hết đến PR #35. Trên máy cũ không còn thay đổi nào chưa push. **Mới nhất (10/12):** rà soát toàn bộ repo, chốt phạm vi đồ án, thêm `CLAUDE.md` (xem mục 3, phần "Rà soát và phạm vi đồ án").
 
 **Bắt đầu nhanh trên máy mới:**
 1. Tải `claude-backup-online-classroom.zip` từ Google Drive về rồi giải nén (thành thư mục `claude-backup`).
@@ -17,7 +17,7 @@ Ghi chú lúc 22:35 ngày 08/12/2026, cập nhật lúc 14:15 ngày 09/12/2026. 
 | Mục | Nội dung |
 |---|---|
 | `TIEP-TUC.md` | File này |
-| `sessions/12e7e76b-….jsonl` | **Đoạn chat chính với Claude Code**, gồm giai đoạn 2 và 3, nhập tài khoản từ Excel, thiết kế lại giao diện, chuẩn bị dùng chung MongoDB Atlas, điều khiển lớp trong phòng họp (đến 14:15 ngày 09/12) |
+| `sessions/12e7e76b-….jsonl` | **Đoạn chat chính với Claude Code**, gồm giai đoạn 2 và 3, nhập tài khoản từ Excel, thiết kế lại giao diện, chuẩn bị dùng chung MongoDB Atlas, điều khiển lớp trong phòng họp, rà soát và chốt phạm vi đồ án (đến 17:20 ngày 10/12) |
 | `sessions/8c13e7db-….jsonl` | Phiên bị mất chiều 08/12: plan 8 tính năng, phía server |
 | `memory/` | Ghi nhớ của Claude cho dự án này. Hiện có một quy tắc: commit đứng tên Viluoicode, không có dòng co-author Anthropic |
 | `data/online-classroom.archive.gz` | Bản sao CSDL demo trên máy cũ (lệnh `mongodump`), tài khoản `@example.com` |
@@ -40,7 +40,8 @@ Ghi chú lúc 22:35 ngày 08/12/2026, cập nhật lúc 14:15 ngày 09/12/2026. 
 ## 3. Trạng thái dự án
 
 - **Repo:** https://github.com/thanhbinhk57-2/online-classroom
-- **Nhánh:** `main` (`4580e2a`) và `dev` (`723c25b`) có cùng nội dung (cập nhật 14:15 ngày 09/12). Không có PR nào đang mở.
+- **Nhánh:** `main` (`782fe92`) và `dev` (`2e382d2`) có cùng nội dung (cập nhật 17:20 ngày 10/12). Không có PR nào đang mở.
+- **`CLAUDE.md`** ở gốc repo (PR #34): quy tắc bất biến cho agent và phạm vi LÕI / NÊN CÓ / ĐÓNG BĂNG. Claude Code tự đọc file này, nên mọi phiên mới đều phải theo.
 - **Quy trình làm việc:**
   1. Tạo nhánh `feature/...` từ `dev`.
   2. Mở PR vào `dev`; người dùng tự merge trên GitHub.
@@ -69,8 +70,46 @@ Ghi chú lúc 22:35 ngày 08/12/2026, cập nhật lúc 14:15 ngày 09/12/2026. 
 | #26, #27 | **Dùng chung MongoDB Atlas an toàn** (xem bên dưới) |
 | #28, #29 | Cập nhật `docs/TIEP-TUC.md` (mục Atlas) |
 | #30, #31 | **Điều khiển lớp trong phòng họp:** giảng viên khóa mic, chặn chia sẻ màn hình của sinh viên (xem bên dưới) |
+| #33 | Cập nhật `docs/TIEP-TUC.md` (điều khiển phòng họp, bắt đầu nhanh trên máy mới) |
+| #34, #35 | Thêm `CLAUDE.md`: quy tắc cho agent và phạm vi đồ án |
 
-### Điều khiển lớp trong phòng họp (PR #30, mới nhất)
+### Rà soát và phạm vi đồ án (10/12, mới nhất)
+
+**Kết quả rà soát** (chỉ đọc, ở nhánh `dev`):
+- **README khớp với code ở hầu hết các mục.** Các chỗ lệch:
+  - README ghi "28 test", thực tế là **32**;
+  - bảng CSDL dòng Meeting thiếu trường `controls`;
+  - sơ đồ thư mục thiếu `JoinRequest`, `realtime/meetingPresence.js`, `client/src/hooks/`, `components/meeting/`;
+  - 2 PDF chưa có PR #19, #21, #26, #30; hình chụp còn là giao diện cũ.
+- **Đề tài ban đầu "whiteboard realtime + live quiz": KHÔNG có trong code**, cũng không có trong lịch sử git của cả 16 nhánh.
+- **`server/.env.example`:** đủ 9 biến mà code đọc.
+- **Client:** `npm start` và `npm run dev` đều chạy `vite`, khớp README.
+- **Sửa / xóa bài đăng:** kiểm ở server (sửa: tác giả; xóa: tác giả, giảng viên phụ trách, admin). Lỗ nhỏ: người đã rời lớp vẫn sửa / xóa được bài cũ của mình.
+- **Socket:** kiểm JWT và tài khoản chưa bị khóa khi kết nối; vào room có kiểm quyền. Hạn chế: kết nối đang mở không bị ngắt khi tài khoản bị khóa hoặc đổi mật khẩu.
+- **Upload:** tối đa 20MB, danh sách đuôi được phép; chỉ kiểm đuôi, chưa kiểm MIME. Ảnh đại diện tối đa 2MB, kiểm cả MIME.
+- **CI:** chưa có `.github/workflows`.
+- **Kiểm tra:** `npm test` đạt 32/32 (phải bật Docker Desktop và `oc-mongo` trước); `npm run build` đạt (cảnh báo bundle 536 kB).
+
+**Người dùng trả lời 5 câu hỏi (10/12):**
+1. Còn 1–2 tuần; chấm bằng demo, báo cáo và vấn đáp.
+2. Whiteboard + live quiz còn bắt buộc hay không: **chưa rõ, phải hỏi giảng viên**.
+3. Nhóm chưa phân công: cần đề xuất chia theo module.
+4. Demo: mỗi người chạy local, dùng chung MongoDB Atlas.
+5. Báo cáo: cập nhật 2 PDF có sẵn.
+
+**Phạm vi:** đã ghi trong `CLAUDE.md`.
+- LÕI: whiteboard + quiz (chỉ khi giảng viên xác nhận); cập nhật 2 PDF; sửa README lệch; demo trên Atlas; mỗi người một module và tự commit.
+- NÊN CÓ: CI, kiểm MIME, ngắt socket khi khóa tài khoản, chặn người đã rời lớp sửa bài, thử Jitsi thật, tách bundle.
+- ĐÓNG BĂNG: thêm tính năng kiểu Teams, JaaS, Redis, S3, Web Push.
+
+**Lịch khoảng 10 ngày:**
+- Ngày 1: hỏi giảng viên, chia việc, cấu hình Atlas.
+- Ngày 2–3: mỗi người đọc module của mình.
+- Ngày 4–8: làm whiteboard / quiz (mỗi cái 2–3 ngày, dùng Socket.IO có sẵn) hoặc các việc NÊN CÓ; viết báo cáo song song.
+- Ngày 9: ngừng sửa code, chạy test và build, tổng duyệt demo.
+- Ngày 10: in PDF, tập vấn đáp.
+
+### Điều khiển lớp trong phòng họp (PR #30)
 
 - **Yêu cầu:** người tạo buổi họp (giảng viên) chặn được chia sẻ màn hình của sinh viên và tắt được mic sinh viên.
 - **Giới hạn của meet.jit.si:** app không cấp được quyền chủ phòng (moderator) cho giảng viên. Người làm chủ phòng phải đăng nhập Google / GitHub trên trang Jitsi. Khung nhúng còn bị ngắt sau khoảng 5 phút, nên nhóm đang họp ở tab Jitsi riêng. Người dùng đã chọn hướng **"Bảng điều khiển trong app"**, không chọn JaaS / JWT.
@@ -203,6 +242,14 @@ cp -r data/uploads/. <thư-mục-dự-án>/server/uploads/
 
 ## 5. Việc còn lại
 
+**Ưu tiên tiếp theo (từ 10/12):**
+- [ ] **Hỏi giảng viên** whiteboard + live quiz còn bắt buộc không. Câu trả lời quyết định có làm hai tính năng này hay không.
+- [ ] **Chốt cách chia module** với nhóm. Mỗi người tự commit và mở PR bằng tài khoản GitHub của mình.
+- [ ] Nếu giảng viên nói **bắt buộc**: thiết kế rồi làm bản tối thiểu cho whiteboard (khung vẽ theo lớp, nét vẽ qua room `course:<id>`, lưu ảnh chụp bảng) và live quiz (giảng viên mở câu hỏi, sinh viên trả lời, bảng xếp hạng trực tiếp), có kiểm quyền và test.
+- [ ] **Sửa README lệch** (số test, bảng Meeting, sơ đồ thư mục).
+- [ ] **CI GitHub Actions** chạy `npm test` và `npm run build` (NÊN CÓ).
+
+**Việc trước đó:**
 - [x] **Báo cáo bổ sung đã có phần PR #12** (09/12):
   - mục 6.4 kèm Hình 16–18;
   - bảng API, bảng socket, bảng CSDL, phần bảo mật, kiểm thử 26/26, hạn chế, kết luận;
@@ -212,7 +259,7 @@ cp -r data/uploads/. <thư-mục-dự-án>/server/uploads/
 - [ ] **Thử điều khiển phòng họp với Jitsi thật** bằng 2 trình duyệt (giảng viên + sinh viên); xem cách thử ở mục 3.
 - [ ] **Dán URI Atlas vào `server/.env`** (comment dòng local), chạy `npm run db:check`; gửi `MONGO_URI` + `JWT_SECRET` cho 3 bạn qua tin nhắn riêng; thêm IP vào Atlas Network Access; cập nhật Render nếu đã deploy.
 - [ ] **Báo cáo bổ sung chưa có** phần nhập tài khoản từ Excel (PR #19), giao diện mới (PR #21), dùng chung Atlas (PR #26) và điều khiển phòng họp (PR #30). Hình trong `docs/img` vẫn là giao diện cũ (tông bảng phấn xanh lá), cần chụp lại rồi in lại PDF.
-- [x] **`docs/TIEP-TUC.md` trong repo** đã đồng bộ với file này (gồm mục điều khiển phòng họp) lúc 14:20 ngày 09/12. Lần sau cập nhật ghi chú thì nhớ đồng bộ cả hai nơi.
+- [x] **`docs/TIEP-TUC.md` trong repo** đã đồng bộ lúc 17:30 ngày 10/12. Một số ghi chú nội bộ của nhóm chỉ nằm trong bản backup, không có trong repo.
 - [ ] **Trang bìa báo cáo bổ sung:** thêm họ tên, MSSV, giảng viên vào khối `<section class="cover">`.
 - [ ] **Thử tay** với 2 hoặc 3 trình duyệt:
   - gọi video trong chat (chuông, nút Trả lời, vào phòng Jitsi);
@@ -253,6 +300,7 @@ Các script chỉ cần Node 24 và Chrome. Chúng điều khiển Chrome headle
 
 ## 7. Ghi chú kỹ thuật cần nhớ
 
+- **Trước khi chạy `npm test`:** bật Docker Desktop và `docker start oc-mongo`. Nếu chưa bật, test báo `ECONNREFUSED 127.0.0.1:27017`.
 - **`npm run seed`** xóa sạch CSDL và file trong `server/uploads`. Muốn thử mà không mất dữ liệu thì dùng CSDL riêng, như `tools/rseed.js`.
 - **Đuôi dòng:** file trong repo lẫn lộn CRLF và LF. Script thay chuỗi phải chuẩn hóa về LF trước, nếu không sẽ thay hụt mà không báo lỗi. `rep.js` đã tự làm việc này.
 - **Vite:** sửa `tailwind.config.js` mà giao diện báo lỗi class lạ (ví dụ `bg-brand-600`) thì tắt và chạy lại `npm start`.
