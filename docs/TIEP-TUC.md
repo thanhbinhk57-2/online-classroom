@@ -1,6 +1,6 @@
 # Tiếp tục dự án Online Classroom trên máy khác
 
-Ghi chú lúc 22:35 ngày 08/12/2026, cập nhật lúc 17:32 ngày 10/12/2026. Toàn bộ code đã ở trên GitHub: `main` và `dev` đã gộp hết đến PR #40. Trên máy cũ không còn thay đổi nào chưa push. **Mới nhất (10/12):** rà soát toàn bộ repo, chốt phạm vi đồ án, thêm `CLAUDE.md`, soạn thiết kế bảng trắng và quiz trực tiếp `docs/THIET-KE-WHITEBOARD-QUIZ.md` (xem mục 3).
+Ghi chú lúc 22:35 ngày 08/12/2026, cập nhật lúc 17:50 ngày 10/12/2026. Toàn bộ code đã ở trên GitHub: `main` và `dev` đã gộp hết đến PR #42. Trên máy cũ không còn thay đổi nào chưa push. **Mới nhất (10/12):** rà soát toàn bộ repo, chốt phạm vi đồ án, thêm `CLAUDE.md`, soạn thiết kế bảng trắng và quiz trực tiếp `docs/THIET-KE-WHITEBOARD-QUIZ.md` (xem mục 3).
 
 **Bắt đầu nhanh trên máy mới:**
 1. Tải `claude-backup-online-classroom.zip` từ Google Drive về rồi giải nén (thành thư mục `claude-backup`).
@@ -17,7 +17,7 @@ Ghi chú lúc 22:35 ngày 08/12/2026, cập nhật lúc 17:32 ngày 10/12/2026. 
 | Mục | Nội dung |
 |---|---|
 | `TIEP-TUC.md` | File này |
-| `sessions/12e7e76b-….jsonl` | **Đoạn chat chính với Claude Code**, gồm giai đoạn 2 và 3, nhập tài khoản từ Excel, thiết kế lại giao diện, chuẩn bị dùng chung MongoDB Atlas, điều khiển lớp trong phòng họp, rà soát và chốt phạm vi đồ án, thiết kế whiteboard + quiz (đến 17:32 ngày 10/12) |
+| `sessions/12e7e76b-….jsonl` | **Đoạn chat chính với Claude Code**, gồm giai đoạn 2 và 3, nhập tài khoản từ Excel, thiết kế lại giao diện, chuẩn bị dùng chung MongoDB Atlas, điều khiển lớp trong phòng họp, rà soát và chốt phạm vi đồ án, thiết kế whiteboard + quiz (đến 17:50 ngày 10/12) |
 | `sessions/8c13e7db-….jsonl` | Phiên bị mất chiều 08/12: plan 8 tính năng, phía server |
 | `memory/` | Ghi nhớ của Claude cho dự án này. Hiện có một quy tắc: commit đứng tên Viluoicode, không có dòng co-author Anthropic |
 | `data/online-classroom.archive.gz` | Bản sao CSDL demo trên máy cũ (lệnh `mongodump`), tài khoản `@example.com` |
@@ -40,7 +40,7 @@ Ghi chú lúc 22:35 ngày 08/12/2026, cập nhật lúc 17:32 ngày 10/12/2026. 
 ## 3. Trạng thái dự án
 
 - **Repo:** https://github.com/thanhbinhk57-2/online-classroom
-- **Nhánh:** `main` (`ce0feb1`) và `dev` (`4a42b19`) có cùng nội dung (cập nhật 17:32 ngày 10/12). Không có PR nào đang mở.
+- **Nhánh:** `main` (`45e13a7`) và `dev` (`c460c6f`) có cùng nội dung (cập nhật 17:50 ngày 10/12). Không có PR nào đang mở.
 - **`CLAUDE.md`** ở gốc repo (PR #34): quy tắc bất biến cho agent và phạm vi LÕI / NÊN CÓ / ĐÓNG BĂNG. Claude Code tự đọc file này, nên mọi phiên mới đều phải theo.
 - **Quy trình làm việc:**
   1. Tạo nhánh `feature/...` từ `dev`.
@@ -74,6 +74,7 @@ Ghi chú lúc 22:35 ngày 08/12/2026, cập nhật lúc 17:32 ngày 10/12/2026. 
 | #34, #35 | Thêm `CLAUDE.md`: quy tắc cho agent và phạm vi đồ án |
 | #36 | Gộp ngược `main` vào `dev` (không có code mới) |
 | #37, #38 | Cập nhật `docs/TIEP-TUC.md`: rà soát repo, phạm vi đồ án (bản repo không có ghi chú nội bộ) |
+| #41, #42 | Cập nhật `docs/TIEP-TUC.md`: tóm tắt thiết kế bảng trắng và quiz |
 | #39, #40 | **Thiết kế bảng trắng realtime và quiz trực tiếp** `docs/THIET-KE-WHITEBOARD-QUIZ.md` (chưa có code, xem bên dưới) |
 
 ### Thiết kế bảng trắng và quiz trực tiếp (PR #39, chưa có code)
@@ -280,7 +281,7 @@ cp -r data/uploads/. <thư-mục-dự-án>/server/uploads/
 - [ ] **Thử điều khiển phòng họp với Jitsi thật** bằng 2 trình duyệt (giảng viên + sinh viên); xem cách thử ở mục 3.
 - [ ] **Dán URI Atlas vào `server/.env`** (comment dòng local), chạy `npm run db:check`; gửi `MONGO_URI` + `JWT_SECRET` cho 3 bạn qua tin nhắn riêng; thêm IP vào Atlas Network Access; cập nhật Render nếu đã deploy.
 - [ ] **Báo cáo bổ sung chưa có** phần nhập tài khoản từ Excel (PR #19), giao diện mới (PR #21), dùng chung Atlas (PR #26) và điều khiển phòng họp (PR #30). Hình trong `docs/img` vẫn là giao diện cũ (tông bảng phấn xanh lá), cần chụp lại rồi in lại PDF.
-- [x] **`docs/TIEP-TUC.md` trong repo** đã đồng bộ lúc 17:32 ngày 10/12 (gồm mục thiết kế whiteboard + quiz). Một số ghi chú nội bộ của nhóm chỉ nằm trong bản backup, không có trong repo.
+- [x] **`docs/TIEP-TUC.md` trong repo** đã đồng bộ lúc 17:55 ngày 10/12 (gồm mục thiết kế whiteboard + quiz, nhánh và PR đến #42). Một số ghi chú nội bộ của nhóm chỉ nằm trong bản backup, không có trong repo.
 - [ ] **Trang bìa báo cáo bổ sung:** thêm họ tên, MSSV, giảng viên vào khối `<section class="cover">`.
 - [ ] **Thử tay** với 2 hoặc 3 trình duyệt:
   - gọi video trong chat (chuông, nút Trả lời, vào phòng Jitsi);
