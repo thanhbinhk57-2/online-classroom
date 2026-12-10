@@ -1,6 +1,6 @@
 # Tiếp tục dự án Online Classroom trên máy khác
 
-Ghi chú lúc 22:35 ngày 08/12/2026, cập nhật lúc 17:20 ngày 10/12/2026. Toàn bộ code đã ở trên GitHub: `main` và `dev` đã gộp hết đến PR #35. Trên máy cũ không còn thay đổi nào chưa push. **Mới nhất (10/12):** rà soát toàn bộ repo, chốt phạm vi đồ án, thêm `CLAUDE.md` (xem mục 3, phần "Rà soát và phạm vi đồ án").
+Ghi chú lúc 22:35 ngày 08/12/2026, cập nhật lúc 17:32 ngày 10/12/2026. Toàn bộ code đã ở trên GitHub: `main` và `dev` đã gộp hết đến PR #40. Trên máy cũ không còn thay đổi nào chưa push. **Mới nhất (10/12):** rà soát toàn bộ repo, chốt phạm vi đồ án, thêm `CLAUDE.md`, soạn thiết kế bảng trắng và quiz trực tiếp `docs/THIET-KE-WHITEBOARD-QUIZ.md` (xem mục 3).
 
 **Bắt đầu nhanh trên máy mới:**
 1. Tải `claude-backup-online-classroom.zip` từ Google Drive về rồi giải nén (thành thư mục `claude-backup`).
@@ -17,7 +17,7 @@ Ghi chú lúc 22:35 ngày 08/12/2026, cập nhật lúc 17:20 ngày 10/12/2026. 
 | Mục | Nội dung |
 |---|---|
 | `TIEP-TUC.md` | File này |
-| `sessions/12e7e76b-….jsonl` | **Đoạn chat chính với Claude Code**, gồm giai đoạn 2 và 3, nhập tài khoản từ Excel, thiết kế lại giao diện, chuẩn bị dùng chung MongoDB Atlas, điều khiển lớp trong phòng họp, rà soát và chốt phạm vi đồ án (đến 17:20 ngày 10/12) |
+| `sessions/12e7e76b-….jsonl` | **Đoạn chat chính với Claude Code**, gồm giai đoạn 2 và 3, nhập tài khoản từ Excel, thiết kế lại giao diện, chuẩn bị dùng chung MongoDB Atlas, điều khiển lớp trong phòng họp, rà soát và chốt phạm vi đồ án, thiết kế whiteboard + quiz (đến 17:32 ngày 10/12) |
 | `sessions/8c13e7db-….jsonl` | Phiên bị mất chiều 08/12: plan 8 tính năng, phía server |
 | `memory/` | Ghi nhớ của Claude cho dự án này. Hiện có một quy tắc: commit đứng tên Viluoicode, không có dòng co-author Anthropic |
 | `data/online-classroom.archive.gz` | Bản sao CSDL demo trên máy cũ (lệnh `mongodump`), tài khoản `@example.com` |
@@ -40,7 +40,7 @@ Ghi chú lúc 22:35 ngày 08/12/2026, cập nhật lúc 17:20 ngày 10/12/2026. 
 ## 3. Trạng thái dự án
 
 - **Repo:** https://github.com/thanhbinhk57-2/online-classroom
-- **Nhánh:** `main` (`782fe92`) và `dev` (`2e382d2`) có cùng nội dung (cập nhật 17:20 ngày 10/12). Không có PR nào đang mở.
+- **Nhánh:** `main` (`ce0feb1`) và `dev` (`4a42b19`) có cùng nội dung (cập nhật 17:32 ngày 10/12). Không có PR nào đang mở.
 - **`CLAUDE.md`** ở gốc repo (PR #34): quy tắc bất biến cho agent và phạm vi LÕI / NÊN CÓ / ĐÓNG BĂNG. Claude Code tự đọc file này, nên mọi phiên mới đều phải theo.
 - **Quy trình làm việc:**
   1. Tạo nhánh `feature/...` từ `dev`.
@@ -72,6 +72,27 @@ Ghi chú lúc 22:35 ngày 08/12/2026, cập nhật lúc 17:20 ngày 10/12/2026. 
 | #30, #31 | **Điều khiển lớp trong phòng họp:** giảng viên khóa mic, chặn chia sẻ màn hình của sinh viên (xem bên dưới) |
 | #33 | Cập nhật `docs/TIEP-TUC.md` (điều khiển phòng họp, bắt đầu nhanh trên máy mới) |
 | #34, #35 | Thêm `CLAUDE.md`: quy tắc cho agent và phạm vi đồ án |
+| #36 | Gộp ngược `main` vào `dev` (không có code mới) |
+| #37, #38 | Cập nhật `docs/TIEP-TUC.md`: rà soát repo, phạm vi đồ án (bản repo không có ghi chú nội bộ) |
+| #39, #40 | **Thiết kế bảng trắng realtime và quiz trực tiếp** `docs/THIET-KE-WHITEBOARD-QUIZ.md` (chưa có code, xem bên dưới) |
+
+### Thiết kế bảng trắng và quiz trực tiếp (PR #39, chưa có code)
+
+- File `docs/THIET-KE-WHITEBOARD-QUIZ.md`. **Chỉ làm khi giảng viên xác nhận còn bắt buộc.** Mỗi tính năng là bản tối thiểu, khoảng 2–3 ngày cho một người, không thêm thư viện.
+- **Nguyên tắc chung:** ghi qua REST rồi phát qua Socket.IO (giống bảng tin); room riêng có kiểm quyền (giống `meetingPresence.js`); dữ liệu trong MongoDB, không dùng `uploads`, nên trên Atlas chung mọi máy thấy giống nhau.
+- **Bảng trắng:**
+  - model `Board` và `BoardStroke` (mỗi nét một document; tọa độ theo tỉ lệ 0–1; 2–2000 điểm mỗi nét, tối đa 5000 nét mỗi bảng);
+  - API `/api/courses/:courseId/boards`, `/api/boards/:id`, `/api/boards/:id/strokes`;
+  - socket: `board:enter` / `board:leave`; `board:drawing` (xem trước khi đang vẽ, volatile, không lưu); `board:stroke`, `board:stroke-removed`, `board:cleared`, `board:updated`;
+  - giảng viên khóa bảng (chỉ giảng viên vẽ) và xóa cả bảng; mỗi người chỉ hoàn tác nét của mình; tải PNG.
+- **Quiz:**
+  - model `Quiz` (questions, status `draft` / `live` / `ended`, phase `lobby` / `question` / `reveal`, `questionEndsAt`) và `QuizAnswer` (unique `quiz + questionIndex + student`);
+  - API `start`, `next`, `reveal`, `end`, `answers`, `results`;
+  - **`correctIndex` không bao giờ gửi cho sinh viên trước bước reveal**; đồng hồ do server quyết định; không cần hẹn giờ ở server (trang giảng viên gọi `reveal` khi hết giờ);
+  - điểm khi trả lời đúng = `round(points × (0,5 + 0,5 × thời gian còn / thời gian câu))`;
+  - socket: `quiz:question` (không có đáp án), `quiz:answers` (chỉ giảng viên), `quiz:reveal`, `quiz:ended`, `quiz:started` (room lớp); thêm loại thông báo `quiz`.
+- **Thứ tự làm:** model / API / test, rồi realtime, rồi giao diện, rồi seed / README / ảnh. Nhánh `feature/whiteboard` và `feature/live-quiz` tách từ `dev`.
+- **Test đã liệt kê sẵn:** 6 test cho bảng trắng, 7 cho quiz; có kịch bản demo bằng 2 trình duyệt.
 
 ### Rà soát và phạm vi đồ án (10/12, mới nhất)
 
@@ -245,7 +266,7 @@ cp -r data/uploads/. <thư-mục-dự-án>/server/uploads/
 **Ưu tiên tiếp theo (từ 10/12):**
 - [ ] **Hỏi giảng viên** whiteboard + live quiz còn bắt buộc không. Câu trả lời quyết định có làm hai tính năng này hay không.
 - [ ] **Chốt cách chia module** với nhóm. Mỗi người tự commit và mở PR bằng tài khoản GitHub của mình.
-- [ ] Nếu giảng viên nói **bắt buộc**: thiết kế rồi làm bản tối thiểu cho whiteboard (khung vẽ theo lớp, nét vẽ qua room `course:<id>`, lưu ảnh chụp bảng) và live quiz (giảng viên mở câu hỏi, sinh viên trả lời, bảng xếp hạng trực tiếp), có kiểm quyền và test.
+- [ ] Nếu giảng viên nói **bắt buộc**: thiết kế rồi làm bản tối thiểu cho whiteboard (khung vẽ theo lớp, nét vẽ qua room `course:<id>`, lưu ảnh chụp bảng) và live quiz (giảng viên mở câu hỏi, sinh viên trả lời, bảng xếp hạng trực tiếp), có kiểm quyền và test. Thiết kế đã có sẵn ở `docs/THIET-KE-WHITEBOARD-QUIZ.md` (PR #39); làm theo 4 bước trong đó.
 - [ ] **Sửa README lệch** (số test, bảng Meeting, sơ đồ thư mục).
 - [ ] **CI GitHub Actions** chạy `npm test` và `npm run build` (NÊN CÓ).
 
@@ -259,7 +280,7 @@ cp -r data/uploads/. <thư-mục-dự-án>/server/uploads/
 - [ ] **Thử điều khiển phòng họp với Jitsi thật** bằng 2 trình duyệt (giảng viên + sinh viên); xem cách thử ở mục 3.
 - [ ] **Dán URI Atlas vào `server/.env`** (comment dòng local), chạy `npm run db:check`; gửi `MONGO_URI` + `JWT_SECRET` cho 3 bạn qua tin nhắn riêng; thêm IP vào Atlas Network Access; cập nhật Render nếu đã deploy.
 - [ ] **Báo cáo bổ sung chưa có** phần nhập tài khoản từ Excel (PR #19), giao diện mới (PR #21), dùng chung Atlas (PR #26) và điều khiển phòng họp (PR #30). Hình trong `docs/img` vẫn là giao diện cũ (tông bảng phấn xanh lá), cần chụp lại rồi in lại PDF.
-- [x] **`docs/TIEP-TUC.md` trong repo** đã đồng bộ lúc 17:30 ngày 10/12. Một số ghi chú nội bộ của nhóm chỉ nằm trong bản backup, không có trong repo.
+- [x] **`docs/TIEP-TUC.md` trong repo** đã đồng bộ lúc 17:32 ngày 10/12 (gồm mục thiết kế whiteboard + quiz). Một số ghi chú nội bộ của nhóm chỉ nằm trong bản backup, không có trong repo.
 - [ ] **Trang bìa báo cáo bổ sung:** thêm họ tên, MSSV, giảng viên vào khối `<section class="cover">`.
 - [ ] **Thử tay** với 2 hoặc 3 trình duyệt:
   - gọi video trong chat (chuông, nút Trả lời, vào phòng Jitsi);
@@ -300,6 +321,7 @@ Các script chỉ cần Node 24 và Chrome. Chúng điều khiển Chrome headle
 
 ## 7. Ghi chú kỹ thuật cần nhớ
 
+- **Thiết kế whiteboard + quiz** nằm ở `docs/THIET-KE-WHITEBOARD-QUIZ.md`. Làm thì bám đúng file đó; đổi thiết kế thì sửa file đó trong cùng PR.
 - **Trước khi chạy `npm test`:** bật Docker Desktop và `docker start oc-mongo`. Nếu chưa bật, test báo `ECONNREFUSED 127.0.0.1:27017`.
 - **`npm run seed`** xóa sạch CSDL và file trong `server/uploads`. Muốn thử mà không mất dữ liệu thì dùng CSDL riêng, như `tools/rseed.js`.
 - **Đuôi dòng:** file trong repo lẫn lộn CRLF và LF. Script thay chuỗi phải chuẩn hóa về LF trước, nếu không sẽ thay hụt mà không báo lỗi. `rep.js` đã tự làm việc này.
