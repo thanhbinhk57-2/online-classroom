@@ -11,7 +11,7 @@ import { markNotificationRead } from '../store/notificationSlice';
 import useMyAssignments from '../hooks/useMyAssignments';
 import AssignmentRow from '../components/AssignmentRow';
 import NotificationItem from '../components/NotificationItem';
-import { CourseTile } from '../components/CourseCard';
+import { CourseTile, courseTheme } from '../components/CourseCard';
 import {
   Empty, ErrorState, Section, SkeletonRows,
 } from '../components/ui';
@@ -84,16 +84,21 @@ function MeetingRow({ e }) {
 }
 
 function ClassItem({ course, showProgress }) {
+  const { color, soft } = courseTheme(course._id);
   return (
-    <Link to={`/courses/${course._id}`} className="group flex items-center gap-3 rounded-xl border border-line p-3 transition-colors hover:border-brand-200 hover:bg-brand-50/40">
+    <Link
+      to={`/courses/${course._id}`}
+      className="group flex items-center gap-3 rounded-xl border border-line p-3 transition-colors hover:border-transparent hover:bg-[var(--soft)]"
+      style={{ '--soft': soft }}
+    >
       <CourseTile course={course} />
       <span className="min-w-0 flex-1">
-        <span className="block truncate font-medium text-slate-900 group-hover:text-brand-700">{course.title}</span>
+        <span className="block truncate font-medium text-slate-900">{course.title}</span>
         <span className="block truncate text-xs text-slate-500">{course.teacher?.name || 'Chưa có giảng viên'}</span>
         {showProgress && (
           <span className="mt-1.5 flex items-center gap-2" title={`Tiến độ ${course.progress || 0}%`}>
             <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100">
-              <span className="block h-full rounded-full bg-brand-600" style={{ width: `${course.progress || 0}%` }} />
+              <span className="block h-full rounded-full" style={{ width: `${course.progress || 0}%`, backgroundColor: color }} />
             </span>
             <span className="text-xs font-medium text-slate-600">{course.progress || 0}%</span>
           </span>
@@ -173,6 +178,7 @@ export default function Home() {
             className="lg:col-span-2"
             title={isTeacher ? 'Bài tập cần theo dõi' : 'Bài tập cần hoàn thành'}
             icon={ClipboardList}
+            tone="amber"
             count={todo.length}
             to="/assignments"
           >
@@ -197,6 +203,7 @@ export default function Home() {
           className={assignments.enabled ? '' : 'lg:col-span-2'}
           title="Lịch học sắp tới"
           icon={CalendarDays}
+          tone="violet"
           to="/calendar"
           linkLabel="Mở lịch"
         >
@@ -217,7 +224,7 @@ export default function Home() {
         </Section>
 
         {isAdmin && (
-          <Section title="Thông báo mới" icon={Bell} to="/notifications">
+          <Section title="Thông báo mới" icon={Bell} tone="rose" to="/notifications">
             <NotificationsPreview n={notifications} onOpen={openNotification} />
           </Section>
         )}
@@ -226,6 +233,7 @@ export default function Home() {
           className="lg:col-span-2"
           title={isAdmin ? 'Lớp đang mở ghi danh' : isTeacher ? 'Lớp tôi dạy' : 'Lớp tôi đang học'}
           icon={LibraryBig}
+          tone="teal"
           to={isAdmin ? '/courses' : '/my-courses'}
         >
           {courses.error ? (
@@ -253,7 +261,7 @@ export default function Home() {
         </Section>
 
         {!isAdmin && (
-          <Section title="Thông báo mới" icon={Bell} to="/notifications">
+          <Section title="Thông báo mới" icon={Bell} tone="rose" to="/notifications">
             <NotificationsPreview n={notifications} onOpen={openNotification} />
           </Section>
         )}
