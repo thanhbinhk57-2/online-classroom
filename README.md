@@ -28,9 +28,10 @@ online-classroom/
 │   └── src/
 │       ├── app.js             # cấu hình Express, gắn routes
 │       ├── seed.js            # tạo dữ liệu demo
+│       ├── scripts/db-check.js # npm run db:check: kiểm tra kết nối (Atlas hay local, host, database)
 │       ├── config/            # kết nối DB, đường dẫn
-│       ├── models/            # User, Category, Course, Enrollment, Assignment, Submission,
-│       │                      # Channel, Post, Conversation, Message, Notification, Meeting
+│       ├── models/            # 13 schema: User, Category, Course, Enrollment, JoinRequest, Assignment,
+│       │                      # Submission, Channel, Post, Conversation, Message, Notification, Meeting
 │       ├── controllers/       # xử lý nghiệp vụ (kể cả channel, chat, search)
 │       ├── routes/            # định nghĩa endpoint
 │       ├── middleware/        # protect, authorize, upload (multer, ảnh đại diện), error handler
@@ -42,10 +43,13 @@ online-classroom/
         ├── api/client.js      # axios + interceptor JWT
         ├── realtime/          # SocketProvider (kết nối, online, trạng thái), RealtimeBridge (thông báo, toast, cuộc gọi đến)
         ├── store/             # Redux Toolkit: auth, categories, courses, notifications
-        ├── components/        # Navbar, Avatar, MentionTextarea, JitsiFrame, IncomingCall, course/* (kênh, tệp, mã lớp...)
-        ├── utils/             # format, presence (trạng thái), browserNotify (thông báo đẩy)
-        └── pages/             # Login, Register, CourseList, MyCourses, CourseDetail, GradeSubmissions, MyGrades,
-                               # Chat, CallRoom, Calendar, MeetingRoom, Search, Profile, admin/*
+        ├── components/        # ui.jsx (component dùng chung), Navbar, CourseCard, Avatar, MentionTextarea, JitsiFrame,
+        │                      # IncomingCall, course/* (kênh, tệp, mã lớp...), meeting/*, admin/*
+        ├── hooks/             # useMyAssignments, useMeetingControls, useAuthBlobUrl, useDismiss
+        ├── utils/             # format, presence (trạng thái), browserNotify (thông báo đẩy), meeting, tones (bảng màu icon)
+        └── pages/             # Login, Register, Home, CourseList, MyCourses, CourseDetail, JoinClass, Assignments,
+                               # GradeSubmissions, MyGrades, Chat, CallRoom, Calendar, MeetingRoom, Notifications,
+                               # Search, Profile, NotFound, admin/*
 ```
 
 ## Cài đặt và chạy cục bộ
@@ -87,7 +91,7 @@ Dữ liệu tạo trước giai đoạn 2 vẫn dùng được: kênh **Chung** 
 
 ```bash
 cd server
-npm test                    # 28 test API; cần MongoDB local, dùng CSDL riêng online-classroom-test (đổi bằng MONGO_URI_TEST, chỉ nhận URI local)
+npm test                    # 32 test API; cần MongoDB local, dùng CSDL riêng online-classroom-test (đổi bằng MONGO_URI_TEST, chỉ nhận URI local)
 ```
 
 ### Tài khoản demo
@@ -175,7 +179,9 @@ Chạy qua **Socket.IO** dùng chung JWT với REST API. Mỗi người dùng �
 - **Bảng điểm Excel**: giảng viên xuất bảng điểm cả lớp ra `.xlsx` (mỗi sinh viên một dòng, mỗi bài tập một cột, điểm trung bình thang 10 và tiến độ).
 - **Giao diện "vở ô ly"**:
   - Điều hướng chính: Trang chủ, Lớp học, Lịch, Bài tập, Tin nhắn, Thông báo (sinh viên thêm *Điểm số*, admin thêm *Người dùng*, *Danh mục*). Mục *Lớp học* có hai chế độ *Lớp của tôi* và *Khám phá lớp*.
-  - Màu chủ đạo xanh mực (`brand`), nền giấy sáng (`canvas`), viền `line`, điểm nhấn vàng bút dạ quang (`chalk`), xanh than (`board`) cho khung đăng nhập. Mỗi lớp có một màu bìa riêng kẻ ô ly mờ (class `notebook`) dùng ở thẻ lớp, đầu trang lớp và trang mời. Khai báo trong `client/tailwind.config.js` và `client/src/index.css`.
+  - Màu chủ đạo xanh mực (`brand`), nền giấy sáng (`canvas`), viền `line`, điểm nhấn vàng bút dạ quang (`chalk`), xanh than (`board`) cho khung đăng nhập. Họa tiết ô ly mờ (class `notebook`) dùng ở logo và khung đăng nhập. Khai báo trong `client/tailwind.config.js` và `client/src/index.css`.
+  - Bìa lớp: mỗi lớp có màu riêng (8 màu) và một trong 6 họa tiết (`cover-bubbles`, `cover-rings`, `cover-dots`, `cover-waves`, `cover-stripes`, `cover-grid`), chọn cố định theo id lớp bằng `courseTheme()` trong `CourseCard.jsx`. Dùng ở thẻ lớp, đầu trang lớp và trang mời; thanh tiến độ và tab trong lớp theo màu của lớp.
+  - Mỗi mục điều hướng và tiêu đề khối ở Trang chủ có ô icon màu riêng (bảng màu trong `client/src/utils/tones.js`).
   - Font Be Vietnam Pro (dấu tiếng Việt rõ), cỡ chữ cơ bản 15px; icon lucide-react.
   - Component dùng chung trong `client/src/components/ui.jsx`: `PageHeader`, `Section`, `Tabs` (chuyển bằng phím mũi tên), `Segmented`, `Skeleton`/`SkeletonRows`/`SkeletonCards` (trạng thái tải), `Empty` (trạng thái trống có nút hành động), `ErrorState` (lỗi kèm nút *Thử lại*), `Alert`, `ProgressBar`.
   - Trợ năng: link *Bỏ qua, tới nội dung chính*, viền focus rõ khi dùng bàn phím, `aria-current` cho mục đang chọn, nhãn đọc số chưa đọc, màu ảnh đại diện / bìa lớp đủ tương phản với chữ trắng, tôn trọng *giảm chuyển động* của hệ điều hành.
@@ -201,7 +207,7 @@ Chạy qua **Socket.IO** dùng chung JWT với REST API. Mỗi người dùng �
 | Conversation | type ∈ {direct, group}, name, directKey (unique — mỗi cặp chỉ 1 chat 1-1), members[] {user, lastReadAt}, lastMessage, callRoom (`select:false`), callStartedAt |
 | Message | conversation → Conversation, sender → User, kind ∈ {text, call}, text, file, fileName, replyTo → Message, mentions[] → User, reactions[] {user, type}, editedAt, deletedAt |
 | Notification | user → User, type, actor → User, title, body, link, read, dedupeKey (unique — chống gửi trùng) |
-| Meeting | course → Course, title, description, startAt, durationMin, createdBy → User, roomName (`select:false`) |
+| Meeting | course → Course, title, description, startAt, durationMin, createdBy → User, roomName (`select:false`), controls {micLocked, shareLocked} (khóa mic / chặn chia sẻ màn hình của sinh viên) |
 
 Tài liệu được nhúng trong Course vì luôn truy xuất cùng khóa học. Tài liệu loại `pdf` là "tệp tải lên" nói chung (PDF, Office, ZIP...).
 
@@ -300,7 +306,8 @@ File upload **không** được phục vụ tĩnh: mọi lượt tải đều đ
 
 Cách đơn giản nhất là 1 dịch vụ Node (Render, Railway...) phục vụ cả API lẫn giao diện:
 
-- Build command: `cd client && npm install && npm run build && cd ../server && npm install`
+- Build command: `cd client && npm install --include=dev && npm run build && cd ../server && npm install`
+  (`--include=dev` cần thiết vì Vite là devDependency, mà khi `NODE_ENV=production` thì `npm install` bỏ qua devDependencies)
 - Start command: `cd server && npm start`
 - Biến môi trường: `NODE_ENV=production`, `MONGO_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN`
 
