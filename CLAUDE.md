@@ -36,4 +36,6 @@ Báo cáo: cập nhật 2 PDF có sẵn trong docs/. Đề tài whiteboard + liv
 
 ### ĐÓNG BĂNG
 - Thêm tính năng kiểu Teams (chat, kênh, gọi video), đổi giao diện tiếp.
+  Ngoại lệ (10/12): một PR làm giao diện có màu sắc hơn, chỉ sửa phần dùng chung (màu và họa tiết bìa lớp,
+  ô icon màu ở thanh bên và tiêu đề khối, `utils/tones.js`), không viết lại bố cục từng trang.
 - Jitsi JWT / JaaS, Redis adapter, S3, Web Push, gửi email mời thật.

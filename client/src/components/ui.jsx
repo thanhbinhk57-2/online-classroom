@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import {
   AlertTriangle, ChevronRight, Inbox, Loader2, RotateCw, X,
 } from 'lucide-react';
+import { tone as toneOf } from '../utils/tones';
 
 // Các thành phần giao diện dùng chung
 
@@ -59,7 +60,7 @@ export function SkeletonCards({ count = 3 }) {
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" role="status" aria-label="Đang tải lớp học">
       {Array.from({ length: count }, (_, i) => (
         <div key={i} className="card overflow-hidden">
-          <Skeleton className="h-20 rounded-none" />
+          <Skeleton className="h-28 rounded-none" />
           <div className="space-y-2.5 p-4">
             <Skeleton className="h-4 w-3/4" />
             <Skeleton className="h-3 w-1/2" />
@@ -101,7 +102,7 @@ export function ErrorState({ message, onRetry, compact = false }) {
   );
 }
 
-export function ProgressBar({ value = 0, label = 'Tiến độ' }) {
+export function ProgressBar({ value = 0, label = 'Tiến độ', color }) {
   return (
     <div>
       <div className="mb-1 flex justify-between text-xs text-slate-500">
@@ -109,7 +110,7 @@ export function ProgressBar({ value = 0, label = 'Tiến độ' }) {
         <span className="font-semibold text-slate-700">{value}%</span>
       </div>
       <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuenow={value} aria-valuemin={0} aria-valuemax={100} aria-label={label}>
-        <div className="h-full rounded-full bg-brand-600 transition-all" style={{ width: `${value}%` }} />
+        <div className={`h-full rounded-full transition-all ${color ? '' : 'bg-brand-600'}`} style={{ width: `${value}%`, ...(color ? { backgroundColor: color } : {}) }} />
       </div>
     </div>
   );
@@ -130,13 +131,18 @@ export function PageHeader({ title, subtitle, children }) {
 
 // Khối nội dung có tiêu đề, dùng trên trang tổng quan
 export function Section({
-  title, icon: Icon, to, linkLabel = 'Xem tất cả', count, children, className = '',
+  title, icon: Icon, to, linkLabel = 'Xem tất cả', count, children, className = '', tone = 'blue',
 }) {
+  const t = toneOf(tone);
   return (
     <section className={`card flex min-w-0 flex-col ${className}`} aria-label={typeof title === 'string' ? title : undefined}>
       <header className="flex items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-5">
-        <h2 className="section-title flex min-w-0 items-center gap-2">
-          {Icon && <Icon className="h-[18px] w-[18px] shrink-0 text-brand-600" />}
+        <h2 className="section-title flex min-w-0 items-center gap-2.5">
+          {Icon && (
+            <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${t.chip}`}>
+              <Icon className="h-[18px] w-[18px]" />
+            </span>
+          )}
           <span className="min-w-0 leading-snug sm:truncate">{title}</span>
           {count > 0 && <span className="badge shrink-0">{count}</span>}
         </h2>
@@ -151,7 +157,10 @@ export function Section({
   );
 }
 
-export function Tabs({ tabs, active, onChange, label = 'Mục' }) {
+// accent: màu riêng (ví dụ màu của lớp) cho vạch dưới tab đang chọn; bỏ trống thì dùng màu chủ đạo
+export function Tabs({
+  tabs, active, onChange, label = 'Mục', accent,
+}) {
   // Phím mũi tên trái/phải để chuyển tab
   const onKeyDown = (e) => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
@@ -180,7 +189,10 @@ export function Tabs({ tabs, active, onChange, label = 'Mục' }) {
           >
             {Icon && <Icon className="h-4 w-4" />}
             {t.label}
-            <span className={`absolute inset-x-2 -bottom-px h-[3px] rounded-t-full bg-brand-600 transition-opacity ${on ? '' : 'opacity-0'}`} />
+            <span
+              className={`absolute inset-x-2 -bottom-px h-[3px] rounded-t-full transition-opacity ${accent ? '' : 'bg-brand-600'} ${on ? '' : 'opacity-0'}`}
+              style={accent ? { backgroundColor: accent } : undefined}
+            />
           </button>
         );
       })}

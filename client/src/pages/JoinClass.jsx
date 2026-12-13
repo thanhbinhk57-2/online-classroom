@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import api, { errorMessage } from '../api/client';
 import { useSocketEvent } from '../realtime/SocketProvider';
-import { courseColor, courseInitials } from '../components/CourseCard';
+import { courseColor, courseInitials, courseTheme } from '../components/CourseCard';
 import { Alert, Loading } from '../components/ui';
 
 // Trang mở từ link mời /join/:code: xem trước lớp rồi bấm tham gia (giống link mời nhóm của Teams)
@@ -79,7 +79,7 @@ export default function JoinClass() {
   return (
     <div className="mx-auto mt-4 max-w-md sm:mt-10">
       <div className="card overflow-hidden">
-        <div className="notebook px-6 pb-6 pt-7 text-center text-white" style={{ backgroundColor: courseColor(info.courseId) }}>
+        <div className={`${courseTheme(info.courseId).pattern} px-6 pb-6 pt-7 text-center text-white`} style={{ backgroundColor: courseColor(info.courseId) }}>
           <div className="flex justify-center">
             <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white text-xl font-bold shadow-sm" style={{ color: courseColor(info.courseId) }} aria-hidden="true">
               {courseInitials(info.title)}
