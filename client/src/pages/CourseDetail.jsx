@@ -15,7 +15,7 @@ import ChannelsView from '../components/course/ChannelsView';
 import FilesTab from '../components/course/FilesTab';
 import MeetingsTab from '../components/course/MeetingsTab';
 import { useCourseRoom, useSocketEvent } from '../realtime/SocketProvider';
-import { courseColor, courseInitials } from '../components/CourseCard';
+import { courseColor, courseInitials, courseTheme } from '../components/CourseCard';
 import {
   BookOpen, ClipboardList, FolderOpen, Hourglass, Lock, LockOpen, MessagesSquare, Pencil, Trash2,
   UserRound, UsersRound, Video,
@@ -185,8 +185,8 @@ export default function CourseDetail() {
           </div>
         ) : (
           <>
-            {/* Đầu trang lớp như bìa vở: màu riêng của lớp, kẻ ô ly */}
-            <div className="notebook relative px-5 pb-6 pt-5 text-white sm:px-7 sm:pt-6" style={{ backgroundColor: courseColor(course._id) }}>
+            {/* Đầu trang lớp như bìa vở: màu và họa tiết riêng của lớp */}
+            <div className={`${courseTheme(course._id).pattern} relative px-5 pb-6 pt-5 text-white sm:px-7 sm:pt-6`} style={{ backgroundColor: courseColor(course._id) }}>
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div className="flex min-w-0 flex-1 items-start gap-4">
                   <span className="hidden h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white text-xl font-bold shadow-sm sm:flex" style={{ color: courseColor(course._id) }} aria-hidden="true">
@@ -247,7 +247,7 @@ export default function CourseDetail() {
                 {(canManage || enrolled) && (
                   <div className="flex flex-col gap-3 md:w-72">
                     {canManage && <ClassCode courseId={id} code={course.code} onChange={(code) => setData((d) => ({ ...d, course: { ...d.course, code } }))} />}
-                    {enrolled && <ProgressBar value={progress} />}
+                    {enrolled && <ProgressBar value={progress} color={courseColor(course._id)} />}
                   </div>
                 )}
                 {actionError && (
@@ -263,7 +263,7 @@ export default function CourseDetail() {
 
       {canView ? (
         <>
-          <Tabs tabs={tabs} active={tab} onChange={setTab} label="Nội dung lớp học" />
+          <Tabs tabs={tabs} active={tab} onChange={setTab} label="Nội dung lớp học" accent={courseColor(course._id)} />
           {tab === 'posts' && <ChannelsView courseId={id} canManage={canManage} activeId={channelId} onSelect={selectChannel} />}
           {tab === 'files' && <FilesTab courseId={id} onOpenChannel={selectChannel} />}
           {tab === 'meetings' && <MeetingsTab courseId={id} canManage={canManage} />}

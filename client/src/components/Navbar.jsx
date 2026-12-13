@@ -16,20 +16,21 @@ import Avatar from './Avatar';
 import NotificationBell from './NotificationBell';
 import { toast } from './Toaster';
 import useDismiss from '../hooks/useDismiss';
+import { tone } from '../utils/tones';
 
-// Mục điều hướng chính. match: các đường dẫn cũng tính là đang ở mục này
-const HOME = { to: '/home', label: 'Trang chủ', icon: House };
-const CALENDAR = { to: '/calendar', label: 'Lịch', icon: CalendarDays };
-const ASSIGNMENTS = { to: '/assignments', label: 'Bài tập', icon: ClipboardList };
-const CHAT = { to: '/chat', label: 'Tin nhắn', icon: MessageSquare, badge: 'chat' };
-const NOTIFICATIONS = { to: '/notifications', label: 'Thông báo', icon: Bell, badge: 'notifications' };
+// Mục điều hướng chính. match: các đường dẫn cũng tính là đang ở mục này; tone: màu riêng của mục (utils/tones.js)
+const HOME = { to: '/home', label: 'Trang chủ', icon: House, tone: 'blue' };
+const CALENDAR = { to: '/calendar', label: 'Lịch', icon: CalendarDays, tone: 'violet' };
+const ASSIGNMENTS = { to: '/assignments', label: 'Bài tập', icon: ClipboardList, tone: 'amber' };
+const CHAT = { to: '/chat', label: 'Tin nhắn', icon: MessageSquare, badge: 'chat', tone: 'sky' };
+const NOTIFICATIONS = { to: '/notifications', label: 'Thông báo', icon: Bell, badge: 'notifications', tone: 'rose' };
 
-const classes = (to) => ({ to, label: 'Lớp học', icon: LibraryBig, match: ['/my-courses', '/courses', '/join'] });
+const classes = (to) => ({ to, label: 'Lớp học', icon: LibraryBig, tone: 'teal', match: ['/my-courses', '/courses', '/join'] });
 
 const NAV = {
   student: {
     main: [HOME, classes('/my-courses'), CALENDAR, ASSIGNMENTS, CHAT, NOTIFICATIONS],
-    extra: { title: 'Học tập', links: [{ to: '/grades', label: 'Điểm số', icon: BookOpenCheck }] },
+    extra: { title: 'Học tập', links: [{ to: '/grades', label: 'Điểm số', icon: BookOpenCheck, tone: 'green' }] },
     mobile: ['/home', '/my-courses', '/calendar', '/assignments', '/chat'],
   },
   teacher: {
@@ -41,8 +42,8 @@ const NAV = {
     extra: {
       title: 'Quản trị',
       links: [
-        { to: '/admin/users', label: 'Người dùng', icon: UserCog },
-        { to: '/admin/categories', label: 'Danh mục', icon: FolderTree },
+        { to: '/admin/users', label: 'Người dùng', icon: UserCog, tone: 'indigo' },
+        { to: '/admin/categories', label: 'Danh mục', icon: FolderTree, tone: 'orange' },
       ],
     },
     mobile: ['/home', '/courses', '/calendar', '/chat'],
@@ -218,19 +219,20 @@ function SideLink({ link, count }) {
   const { pathname } = useLocation();
   const active = isActiveLink(link, pathname);
   const Icon = link.icon;
+  const t = tone(link.tone);
   return (
     <NavLink
       to={link.to}
       aria-current={active ? 'page' : undefined}
       aria-label={badgeLabel(link, count)}
-      className={`group relative flex flex-col items-center gap-1 rounded-xl px-1 py-2 text-center text-xs font-medium transition-colors lg:flex-row lg:gap-3 lg:px-3 lg:py-2.5 lg:text-left lg:text-sm ${
-        active ? 'bg-brand-50 text-brand-700' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+      className={`group relative flex flex-col items-center gap-1 rounded-xl px-1 py-1.5 text-center text-xs font-medium transition-colors lg:flex-row lg:gap-3 lg:px-2 lg:py-1.5 lg:text-left lg:text-sm ${
+        active ? `${t.row} font-semibold` : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
       }`}
     >
-      <span className={`absolute -left-3 bottom-2 top-2 w-1 rounded-r-full bg-brand-600 transition-opacity ${active ? '' : 'opacity-0'}`} aria-hidden="true" />
-      <span className="relative">
-        <Icon className="h-[22px] w-[22px] lg:h-5 lg:w-5" strokeWidth={active ? 2.2 : 1.8} />
-        <CountBadge count={count} className="absolute -right-3 -top-2 ring-2 ring-white lg:hidden" />
+      <span className={`absolute -left-3 bottom-2 top-2 w-1 rounded-r-full transition-opacity ${t.bar} ${active ? '' : 'opacity-0'}`} aria-hidden="true" />
+      <span className={`relative flex h-9 w-9 items-center justify-center rounded-[0.7rem] transition-colors lg:h-8 lg:w-8 lg:rounded-lg ${active ? t.solid : t.chip}`}>
+        <Icon className="h-5 w-5 lg:h-[18px] lg:w-[18px]" strokeWidth={active ? 2.2 : 1.9} />
+        <CountBadge count={count} className="absolute -right-2.5 -top-2 ring-2 ring-white lg:hidden" />
       </span>
       <span className="flex-1 leading-tight">{link.label}</span>
       <CountBadge count={count} className="hidden lg:inline-block" />
@@ -275,15 +277,16 @@ function BottomNav({ nav }) {
         const active = isActiveLink(link, pathname);
         const Icon = link.icon;
         const count = badges[link.badge];
+        const t = tone(link.tone);
         return (
           <NavLink
             key={link.to}
             to={link.to}
             aria-current={active ? 'page' : undefined}
             aria-label={badgeLabel(link, count)}
-            className={`relative flex h-16 flex-col items-center justify-center gap-1 text-xs font-medium ${active ? 'text-brand-700' : 'text-slate-500'}`}
+            className={`relative flex h-16 flex-col items-center justify-center gap-1 text-xs font-medium ${active ? 'font-semibold text-slate-900' : 'text-slate-500'}`}
           >
-            <span className={`flex h-8 w-14 items-center justify-center rounded-full transition-colors ${active ? 'bg-brand-50' : ''}`}>
+            <span className={`flex h-8 w-14 items-center justify-center rounded-full transition-colors ${active ? t.chip : ''}`}>
               <span className="relative">
                 <Icon className="h-[22px] w-[22px]" strokeWidth={active ? 2.2 : 1.8} />
                 <CountBadge count={count} className="absolute -right-3 -top-1.5 ring-2 ring-white" />
